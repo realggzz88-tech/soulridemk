@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 
 vi.mock("@/integrations/supabase/client", () => ({
+  supabaseConfigured: true,
   supabase: {
     auth: {
       onAuthStateChange: (callback: (event: string, session: null) => void) => {
@@ -17,7 +18,34 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
+/**
+ * Pages are React.lazy. findByRole only waits 1s, and the first import of
+ * HomePage (framer-motion plus the catalog) can take longer than that on a
+ * busy CI runner. Load the module first so the assertion waits on render,
+ * not on the bundler.
+ */
+async function preload(path: string) {
+  if (path === "/") {
+    await import("@/components/HomeBelowFold");
+    return import("@/pages/HomePage");
+  }
+  if (path === "/routes") return import("@/pages/RoutesPage");
+  if (path.startsWith("/routes/")) return import("@/pages/RouteDetailPage");
+  if (path === "/spots") return import("@/pages/SpotsPage");
+  if (path.startsWith("/spots/")) return import("@/pages/SpotDetailPage");
+  if (path === "/favorites") return import("@/pages/FavoritesPage");
+  if (path === "/suggest") return import("@/pages/AddGemPage");
+  if (path === "/about") return import("@/pages/AboutPage");
+  if (path === "/login" || path === "/signup") return import("@/pages/AuthPage");
+  if (path === "/chat") {
+    await import("@/pages/ChatPage");
+    return import("@/pages/AuthPage");
+  }
+  return import("@/pages/NotFound");
+}
+
 async function renderAt(path: string) {
+  await preload(path);
   window.history.pushState({}, "", path);
   render(<App />);
 }
@@ -30,21 +58,28 @@ describe("routes", () => {
   it("renders the home page", async () => {
     await renderAt("/");
     expect(await screen.findByRole("heading", { name: /Заборавените/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Истражи ги сите рути" })).toHaveAttribute("href", "/routes");
+    expect(await screen.findByRole("link", { name: "Истражи ги сите рути" })).toHaveAttribute("href", "/routes");
+    await waitFor(() => expect(document.title).toContain("Заборавените патишта"));
   });
 
   it("renders the route catalog", async () => {
     await renderAt("/routes");
-    expect(await screen.findByRole("heading", { level: 1, name: "Истражи ги сите рути" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Eastern Waterfalls Loop/ })).toHaveAttribute(
+    expect(await screen.findByRole("heading", { level: 1, name: "Сите рути" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Рути" })[0]).toHaveAttribute("href", "/routes");
+    expect(screen.getAllByRole("link", { name: "Места" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Омилени" })[0]).toHaveAttribute("href", "/favorites");
+    expect(await screen.findByRole("link", { name: /Источни водопади/ })).toHaveAttribute(
       "href",
       "/routes/eastern-waterfalls-loop",
     );
   });
 
-  it("renders the spots list", async () => {
+  it("renders the spots list without mounting the map", async () => {
     await renderAt("/spots");
     expect(await screen.findByRole("heading", { name: "Explore Spots" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Прикажи ја картата" })).toBeInTheDocument();
+    expect(document.querySelector(".leaflet-container")).toBeNull();
+    await waitFor(() => expect(document.title).toContain("Места за возење"));
   });
 
   it("renders a known spot", async () => {
@@ -89,5 +124,34 @@ describe("routes", () => {
     await renderAt("/nowhere");
     expect(await screen.findByRole("heading", { name: "404" })).toBeInTheDocument();
     expect(screen.getByText(/Изгубен на: \/nowhere/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
+    });
+  });
+
+  it("gives public pages distinct titles", async () => {
+    const expected: Record<string, string> = {
+      "/": "Заборавените патишта",
+      "/spots": "Места за возење",
+      "/spots/galicica-pass": "Galicica Pass",
+      "/routes": "Рути за мотор низ Македонија",
+      "/routes/eastern-waterfalls-loop": "Eastern Waterfalls Loop",
+      "/about": "За SoulRide",
+      "/login": "Најава",
+    };
+    const titles: string[] = [];
+    for (const [path, fragment] of Object.entries(expected)) {
+      window.history.pushState({}, "", path);
+      render(<App />);
+      await screen.findByRole("heading", { level: 1 });
+      await waitFor(() => expect(document.title).toContain(fragment));
+      titles.push(document.title);
+      cleanup();
+    }
+    expect(new Set(titles).size).toBe(titles.length);
+    await renderAt("/login");
+    await waitFor(() => {
+      expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
+    });
   });
 });

@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { User, Bike, MapPin, Plus, Calendar, Route, Pencil, Trash2, Camera, ImagePlus, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import Seo from "@/components/Seo";
+import { profileSeo } from "@/lib/seo";
 
 interface UserRoute {
   id: string;
@@ -21,6 +23,7 @@ interface UserRoute {
   created_at: string;
   likes_count: number;
   route_photo_url: string | null;
+  is_public: boolean;
 }
 
 interface ExtendedProfile {
@@ -55,6 +58,7 @@ const ProfilePage = () => {
   const [newRouteEnd, setNewRouteEnd] = useState("");
   const [newRouteDescription, setNewRouteDescription] = useState("");
   const [newRoutePhotoUrl, setNewRoutePhotoUrl] = useState<string | null>(null);
+  const [newRoutePublic, setNewRoutePublic] = useState(false);
   const [savingRoute, setSavingRoute] = useState(false);
 
   // File input refs
@@ -252,6 +256,7 @@ const ProfilePage = () => {
         end_location: newRouteEnd.trim(),
         description: newRouteDescription.trim(),
         route_photo_url: newRoutePhotoUrl,
+        is_public: newRoutePublic,
       });
     
     if (error) {
@@ -263,13 +268,16 @@ const ProfilePage = () => {
     } else {
       toast({
         title: "Route Added",
-        description: "Your recommended route has been shared",
+        description: newRoutePublic
+          ? "Your route is public."
+          : "Saved as a private route. Only you can see it.",
       });
       setNewRouteTitle("");
       setNewRouteStart("");
       setNewRouteEnd("");
       setNewRouteDescription("");
       setNewRoutePhotoUrl(null);
+      setNewRoutePublic(false);
       setIsAddingRoute(false);
       fetchUserRoutes();
     }
@@ -297,16 +305,21 @@ const ProfilePage = () => {
     }
   };
 
+  const pageSeo = (
+    <Seo title={profileSeo.title} description={profileSeo.description} path={profileSeo.path} noindex />
+  );
+
   if (loading) {
     return (
       <div className="min-h-screen pt-20 flex items-center justify-center">
+        {pageSeo}
         <div className="animate-pulse text-muted-foreground">Loading...</div>
       </div>
     );
   }
 
   if (!user || !profile) {
-    return null;
+    return pageSeo;
   }
 
   return (
@@ -314,6 +327,7 @@ const ProfilePage = () => {
       className="min-h-screen pt-20 pb-16 px-4 grain-overlay"
       style={{ background: 'linear-gradient(180deg, hsl(200 20% 8%) 0%, hsl(180 15% 10%) 50%, hsl(25 12% 10%) 100%)' }}
     >
+      {pageSeo}
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Profile Header with Photos - Vintage Journal Style */}
         <div 
@@ -344,7 +358,8 @@ const ProfilePage = () => {
                 <div className="h-32 w-32 rounded overflow-hidden">
                   {extendedProfile?.profile_photo_url ? (
                     <img 
-                      src={extendedProfile.profile_photo_url} 
+                      src={extendedProfile.profile_photo_url}
+                      loading="lazy" 
                       alt="Profile" 
                       className="h-full w-full object-cover"
                       style={{ filter: 'sepia(10%) saturate(90%)' }}
@@ -550,7 +565,8 @@ const ProfilePage = () => {
                 {extendedProfile?.ride_photo_url ? (
                   <>
                     <img 
-                      src={extendedProfile.ride_photo_url} 
+                      src={extendedProfile.ride_photo_url}
+                      loading="lazy" 
                       alt="My Ride" 
                       className="w-full h-full object-cover"
                       style={{ filter: 'sepia(10%) saturate(90%)' }}
@@ -732,7 +748,7 @@ const ProfilePage = () => {
                       <Label>Route Photo (Optional)</Label>
                       {newRoutePhotoUrl ? (
                         <div className="relative aspect-video rounded-lg overflow-hidden">
-                          <img src={newRoutePhotoUrl} alt="Route" className="w-full h-full object-cover" />
+                          <img src={newRoutePhotoUrl} alt="Route" loading="lazy" className="w-full h-full object-cover" />
                           <button
                             onClick={() => setNewRoutePhotoUrl(null)}
                             className="absolute top-2 right-2 p-1.5 rounded-full bg-background/80 hover:bg-background text-destructive"
@@ -782,12 +798,20 @@ const ProfilePage = () => {
                         className="bg-muted/50 resize-none"
                       />
                     </div>
+                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        checked={newRoutePublic}
+                        onChange={(e) => setNewRoutePublic(e.target.checked)}
+                      />
+                      List this route publicly. Leave it off and only you can see it.
+                    </label>
                     <Button 
                       onClick={handleAddRoute} 
                       disabled={savingRoute}
                       className="w-full bg-gradient-to-r from-earth-green to-soul-amber hover:from-earth-green/90 hover:to-soul-amber/90"
                     >
-                      {savingRoute ? "Adding..." : "Share This Route"}
+                      {savingRoute ? "Adding..." : newRoutePublic ? "Publish this route" : "Save private route"}
                     </Button>
                   </div>
                 </DialogContent>
@@ -836,7 +860,8 @@ const ProfilePage = () => {
                         }}
                       >
                         <img 
-                          src={route.route_photo_url} 
+                          src={route.route_photo_url}
+                          loading="lazy" 
                           alt={route.route_title}
                           className="w-full h-full object-cover"
                           style={{ filter: 'sepia(15%) saturate(85%)' }}
@@ -875,6 +900,9 @@ const ProfilePage = () => {
                           >
                             {route.route_title}
                           </h4>
+                          <p className="text-xs text-muted-foreground">
+                            {route.is_public ? "Public" : "Private"}
+                          </p>
                           <p 
                             className="flex items-center gap-1 mt-1 text-sm"
                             style={{ 

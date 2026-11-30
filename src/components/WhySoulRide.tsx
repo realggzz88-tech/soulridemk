@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { 
   Mountain, 
@@ -11,17 +11,22 @@ import {
   TreePine
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { spots } from "@/data/spots";
+import { useUiSpots } from "@/lib/content";
+import { SmartImage } from "./SmartImage";
 
-// Featured spots for the beauties carousel
-const featuredSpots = [
-  spots.find(s => s.id === "st-jovan-kaneo-overlook"),
-  spots.find(s => s.id === "matka-canyon-overlook"),
-  spots.find(s => s.id === "galicica-pass"),
-  spots.find(s => s.id === "mavrovo-lake-loop"),
-].filter(Boolean);
+const FEATURED_SPOT_IDS = [
+  "st-jovan-kaneo-overlook",
+  "matka-canyon-overlook",
+  "galicica-pass",
+  "mavrovo-lake-loop",
+];
 
 const WhySoulRide = () => {
+  const spots = useUiSpots();
+  const featuredSpots = useMemo(
+    () => FEATURED_SPOT_IDS.map((id) => spots.find((spot) => spot.id === id)).filter(Boolean),
+    [spots],
+  );
   const [activeBeauty, setActiveBeauty] = useState(0);
 
   const features = [
@@ -145,15 +150,15 @@ const WhySoulRide = () => {
                 <div className="mt-4 space-y-3">
                   <div className="relative h-32 rounded-xl overflow-hidden">
                     {featuredSpots.map((spot, i) => (
-                      <img
+                      <div
                         key={spot?.id}
-                        src={spot?.images[0]}
-                        alt={spot?.title}
                         className={cn(
-                          "absolute inset-0 w-full h-full object-cover transition-all duration-700",
+                          "absolute inset-0 transition-opacity duration-700",
                           i === activeBeauty ? "opacity-100" : "opacity-0"
                         )}
-                      />
+                      >
+                        <SmartImage photo={spot?.photos[0]} alt={spot?.photos[0]?.alt.mk || spot?.title} variant="card" />
+                      </div>
                     ))}
                     <div 
                       className="absolute inset-0"

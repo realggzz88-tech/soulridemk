@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { allTags, regions, type Region } from "@/data/spots";
+import { allTags, regions, type Region } from "@/lib/content";
 import { Filter, MapPin } from "lucide-react";
 
 interface TagFilterProps {
@@ -39,8 +39,8 @@ const TagFilter = ({
                     className={cn(
                       "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300",
                       selectedRegion === region
-                        ? "bg-soul-amber text-primary-foreground shadow-[0_0_20px_hsl(var(--amber-soul)/0.3)]"
-                        : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
+                        ? "bg-primary text-primary-foreground shadow-glow"
+                        : "bg-muted text-foreground border border-border/50 hover:bg-secondary"
                     )}
                   >
                     {region === "All" ? "Whole Country" : `${region}ern Macedonia`}

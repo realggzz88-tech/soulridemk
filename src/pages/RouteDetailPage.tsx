@@ -1,22 +1,30 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { getRouteById, routes } from "@/data/routes";
-import { spots as allSpots } from "@/data/spots";
+import { useUiRoute, useUiRoutes, useUiSpots } from "@/lib/content";
+import { SmartImage } from "@/components/SmartImage";
 import { 
   ArrowLeft, Clock, MapPin, Mountain, ChevronRight, Star, Navigation, 
   Share2, Copy, Compass, AlertTriangle, Check, Utensils, Route, Eye, Info,
   Fuel, Sun, TrendingUp, Coffee, Bed, Camera
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState, useEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo } from "react";
 import { toast } from "@/hooks/use-toast";
-import RouteMap from "@/components/RouteMap";
 import { StartRouteButton } from "@/components/StartDrivingButton";
 import RoutePhotoSlider from "@/components/RoutePhotoSlider";
+import { DeferMount } from "@/components/DeferMount";
+import { MapPlaceholder } from "@/components/MapPlaceholder";
+import Seo from "@/components/Seo";
+import { routeSeo } from "@/lib/seo";
+
+const RouteMap = lazy(() => import("@/components/RouteMap"));
+const routeMapFrame = "h-[300px] sm:h-[400px] md:h-[500px]";
 
 const RouteDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const route = getRouteById(id || "");
+  const route = useUiRoute(id);
+  const routes = useUiRoutes();
+  const allSpots = useUiSpots();
   const [copied, setCopied] = useState(false);
 
   // Scroll to top on mount
@@ -30,7 +38,7 @@ const RouteDetailPage = () => {
     return route.spotIds
       .map(spotId => allSpots.find(s => s.id === spotId))
       .filter((spot): spot is NonNullable<typeof spot> => spot !== undefined);
-  }, [route]);
+  }, [route, allSpots]);
 
   // Generate photos for slider from route spots
   const sliderPhotos = useMemo(() => {
@@ -43,18 +51,24 @@ const RouteDetailPage = () => {
       "Nature's masterpiece unfolds",
     ];
     
-    return routeSpots.slice(0, 6).flatMap((spot, spotIndex) => 
-      spot.images.slice(0, 1).map((img, imgIndex) => ({
-        url: img,
+    return routeSpots.slice(0, 6).flatMap((spot, spotIndex) =>
+      spot.photos.slice(0, 1).map((photo) => ({
+        photo,
         title: spot.title,
-        caption: `${poeticCaptions[spotIndex % poeticCaptions.length]}: ${spot.title.split(' ').slice(0, 3).join(' ')}`
-      }))
+        caption: `${poeticCaptions[spotIndex % poeticCaptions.length]}: ${spot.title.split(" ").slice(0, 3).join(" ")}`,
+      })),
     );
   }, [routeSpots]);
 
   if (!route) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+        <Seo
+          title="Рутата не е пронајдена"
+          description="Оваа рута го нема во SoulRide. Врати се на списокот и избери друга рута низ Македонија."
+          path={`/routes/${id ?? ""}`}
+          noindex
+        />
         <div className="text-center animate-fade-up">
           <h1 className="font-display text-4xl mb-4">Route Not Found</h1>
           <p className="text-muted-foreground mb-6">The soul route you seek has wandered off the map.</p>
@@ -88,8 +102,11 @@ const RouteDetailPage = () => {
     }
   };
 
+  const meta = routeSeo(route);
+
   return (
-    <div className="min-h-screen page-enter grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
+    <div className="min-h-screen grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
+      <Seo title={meta.title} description={meta.description} path={meta.path} />
       {/* Hero Photo Slider - Immediate Visual Impact */}
       <RoutePhotoSlider photos={sliderPhotos} routeTitle={route.title} />
       {/* Compact Header with Route Info */}
@@ -180,7 +197,13 @@ const RouteDetailPage = () => {
             />
           </div>
           
-          <RouteMap spots={routeSpots} routeTitle={route.title} />
+          <DeferMount
+            fallback={(activate) => <MapPlaceholder onActivate={activate} className={routeMapFrame} />}
+          >
+            <Suspense fallback={<MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />}>
+              <RouteMap spots={routeSpots} routeTitle={route.title} />
+            </Suspense>
+          </DeferMount>
 
           {/* Mobile Start Button */}
           <div className="mt-4 flex justify-center md:hidden">
@@ -443,10 +466,11 @@ const RouteDetailPage = () => {
                   to={`/routes/${otherRoute.id}`}
                   className="group relative h-[200px] rounded-xl overflow-hidden border border-border/30 hover:border-earth-green/50 transition-all duration-300"
                 >
-                  <img
-                    src={otherRoute.mainImage}
-                    alt={otherRoute.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                  <SmartImage
+                    photo={otherRoute.photos[0]}
+                    alt={otherRoute.photos[0]?.alt.mk || otherRoute.title}
+                    variant="card"
+                    imgClassName="group-hover:scale-110 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
                   <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 40px 10px hsl(0 0% 0% / 0.4)' }} />
