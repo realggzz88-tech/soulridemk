@@ -7,4 +7,5 @@ interface ImportMetaEnv {
   readonly VITE_OPENWEATHER_API_KEY?: string;
   /** `static` (default) or `supabase`. Supabase stays off unless this is exactly `supabase`. */
   readonly VITE_CONTENT_SOURCE?: string;
+  readonly VITE_FONTS?: string;
 }
