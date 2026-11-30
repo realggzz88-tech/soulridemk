@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check:images": "node scripts/check-images.mjs",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed:gen": "node --experimental-strip-types scripts/gen-seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
