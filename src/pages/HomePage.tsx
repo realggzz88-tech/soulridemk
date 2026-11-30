@@ -8,7 +8,7 @@ const HomeBelowFold = lazy(() => import("@/components/HomeBelowFold"));
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Seo title={homeSeo.title} description={homeSeo.description} path={homeSeo.path} />
       <HeroSection />
       <DeferMount

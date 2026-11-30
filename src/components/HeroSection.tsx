@@ -1,24 +1,40 @@
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import heroBackground from "@/assets/hero-bg.jpg";
+
+const heroBase = import.meta.env.BASE_URL;
+const heroSmall = `${heroBase}hero/bg-800.webp`;
+const heroLarge = `${heroBase}hero/bg-1600.webp`;
 
 const HeroSection = () => {
+  const bootHero = typeof document !== "undefined" && document.getElementById("boot-hero");
+  const titleSlot = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const title = document.getElementById("boot-title");
+    const slot = titleSlot.current;
+    if (!title || !slot || title.parentElement === slot) return;
+    title.removeAttribute("style");
+    slot.prepend(title);
+  }, []);
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent">
       <div className="absolute inset-0">
-        <img
-          src={heroBackground}
-          alt="Пат на зајдисонце низ планини"
-          className="w-full h-full object-cover"
-          ref={(node) => node?.setAttribute("fetchpriority", "high")}
-          loading="eager"
-          decoding="sync"
-          width={1920}
-          height={1080}
-          style={{
-            filter: "brightness(0.85) saturate(1.1)",
-          }}
-        />
+        {bootHero ? null : (
+          <img
+            src={heroSmall}
+            srcSet={`${heroSmall} 800w, ${heroLarge} 1600w`}
+            sizes="100vw"
+            alt="Пат на зајдисонце низ планини"
+            className="w-full h-full object-cover"
+            width={1920}
+            height={1080}
+            decoding="async"
+            ref={(node) => node?.setAttribute("fetchpriority", "high")}
+            style={{ filter: "brightness(0.85) saturate(1.1)" }}
+          />
+        )}
         <div
           className="absolute inset-0"
           style={{
@@ -59,17 +75,21 @@ const HeroSection = () => {
           </span>
         </div>
 
-        <h1 className="hero-title text-5xl sm:text-6xl md:text-7xl lg:text-8xl mb-6">
-          Заборавените
-          <br />
-          <span className="relative">
-            Патишта
-            <span
-              className="absolute -bottom-2 left-0 right-0 h-1 rounded-full"
-              style={{ background: "linear-gradient(90deg, transparent, hsl(15 70% 55%), transparent)" }}
-            />
-          </span>
-        </h1>
+        <div ref={titleSlot}>
+          {bootHero ? null : (
+            <h1 className="hero-title text-5xl sm:text-6xl md:text-7xl lg:text-8xl mb-6">
+              Заборавените
+              <br />
+              <span className="relative">
+                Патишта
+                <span
+                  className="absolute -bottom-2 left-0 right-0 h-1 rounded-full"
+                  style={{ background: "linear-gradient(90deg, transparent, hsl(15 70% 55%), transparent)" }}
+                />
+              </span>
+            </h1>
+          )}
+        </div>
 
         <p className="hero-subtitle text-2xl sm:text-3xl mb-12" style={{ color: "hsl(35 20% 75%)" }}>
           "Патот ги памети оние што возат со срце"

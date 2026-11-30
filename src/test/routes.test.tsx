@@ -25,7 +25,10 @@ vi.mock("@/integrations/supabase/client", () => ({
  * not on the bundler.
  */
 async function preload(path: string) {
-  if (path === "/") return import("@/pages/HomePage");
+  if (path === "/") {
+    await import("@/components/HomeBelowFold");
+    return import("@/pages/HomePage");
+  }
   if (path === "/routes") return import("@/pages/RoutesPage");
   if (path.startsWith("/routes/")) return import("@/pages/RouteDetailPage");
   if (path === "/spots") return import("@/pages/SpotsPage");

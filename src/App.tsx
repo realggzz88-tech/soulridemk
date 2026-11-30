@@ -43,7 +43,7 @@ function Frame() {
   const { pathname } = useLocation();
   const gemFlow = pathname === "/suggest";
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col">
       {!gemFlow && <Navbar />}
       {!supabaseConfigured && (
         <div

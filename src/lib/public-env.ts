@@ -66,7 +66,8 @@ export function resolveSupabasePublicConfig(
   if (url && publishableKey && !isPlaceholder(url, publishableKey)) {
     return { url, publishableKey, configured: true };
   }
-  console.error(
+  const report = import.meta.env.PROD ? console.warn : console.error;
+  report(
     "[SoulRide] Backend not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to the Free Supabase project. Missing values and CI placeholders do not connect anywhere.",
   );
   return { url: null, publishableKey: null, configured: false };

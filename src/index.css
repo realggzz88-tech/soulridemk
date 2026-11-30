@@ -14,6 +14,17 @@
   body {
     overflow-x: hidden;
   }
+
+  body {
+    background-color: hsl(var(--background));
+  }
+
+  /* The home hero photograph is painted behind the app. Keep #root transparent
+     so that picture stays the LCP element instead of being covered. */
+  #root {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 @layer components {

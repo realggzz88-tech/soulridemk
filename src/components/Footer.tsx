@@ -41,12 +41,12 @@ const Footer = () => {
 
           {/* Navigation */}
           <div className="space-y-4">
-            <h4 
+            <p 
               className="text-sm font-semibold uppercase tracking-wider"
               style={{ color: 'hsl(170 60% 55%)' }}
             >
               Истражи
-            </h4>
+            </p>
             <nav className="flex flex-col gap-3">
               {[
                 { to: "/", label: "Почетна" },
@@ -71,12 +71,12 @@ const Footer = () => {
 
           {/* Social */}
           <div className="space-y-4">
-            <h4 
+            <p 
               className="text-sm font-semibold uppercase tracking-wider"
               style={{ color: 'hsl(170 60% 55%)' }}
             >
               Поврзи се
-            </h4>
+            </p>
             <div className="flex gap-3">
               {socialLinks.map((social) => (
                 <a
@@ -115,12 +115,12 @@ const Footer = () => {
 
           {/* Share */}
           <div className="space-y-4">
-            <h4 
+            <p 
               className="text-sm font-semibold uppercase tracking-wider"
               style={{ color: 'hsl(170 60% 55%)' }}
             >
               Сподели го патувањето
-            </h4>
+            </p>
             <ShareButtons variant="compact" />
             <p 
               className="text-xs mt-2"
