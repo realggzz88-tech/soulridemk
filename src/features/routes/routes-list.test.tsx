@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import RoutesPage from "@/pages/RoutesPage";
@@ -75,9 +76,9 @@ describe("route list model", () => {
 describe("routes page", () => {
   it("renders the Macedonian list with fallback art and no hotlinked photos", async () => {
     render(
-      <MemoryRouter initialEntries={["/routes"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/routes"]}>
         <RoutesPage />
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
 
     expect(await screen.findByRole("heading", { level: 1, name: "Сите рути" })).toBeInTheDocument();
@@ -103,9 +104,9 @@ describe("routes page", () => {
 
   it("filters from the difficulty chips and announces the new count", async () => {
     render(
-      <MemoryRouter initialEntries={["/routes"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/routes"]}>
         <RoutesPage />
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     const easy = await screen.findByRole("button", { name: /Лесна \(1\)/ });
     expect(easy).toHaveAttribute("aria-pressed", "false");
@@ -119,9 +120,9 @@ describe("routes page", () => {
 
   it("shows the empty state and clears it", async () => {
     render(
-      <MemoryRouter initialEntries={["/routes?d=easy&r=east"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/routes?d=easy&r=east"]}>
         <RoutesPage />
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(await screen.findByRole("heading", { name: "Нема рути за овие филтри" })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Исчисти филтри" })[0]);
@@ -131,7 +132,7 @@ describe("routes page", () => {
   it("shows an error state and retries", async () => {
     let calls = 0;
     render(
-      <MemoryRouter initialEntries={["/routes"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/routes"]}>
         <RoutesPage
           loadRouteList={() => {
             calls += 1;
@@ -139,7 +140,7 @@ describe("routes page", () => {
             return loadRouteList();
           }}
         />
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(await screen.findByRole("heading", { name: "Нешто тргна наопаку" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Обиди се повторно" }));

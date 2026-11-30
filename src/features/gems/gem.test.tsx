@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import AddGemPage from "@/pages/AddGemPage";
@@ -134,11 +135,11 @@ describe("add gem location", () => {
       value: { getCurrentPosition: spy },
     });
     render(
-      <MemoryRouter initialEntries={["/suggest?state=location"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/suggest?state=location"]}>
         <Routes>
           <Route path="/suggest" element={<AddGemPage signedIn />} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(spy).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Користи ја мојата локација" }));
@@ -147,11 +148,11 @@ describe("add gem location", () => {
 
   it("disables continue inside a strict reserve", () => {
     render(
-      <MemoryRouter initialEntries={["/suggest?state=location-blocked"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/suggest?state=location-blocked"]}>
         <Routes>
           <Route path="/suggest" element={<AddGemPage signedIn />} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(screen.getByRole("button", { name: "Продолжи" })).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("Езерани");
@@ -159,11 +160,11 @@ describe("add gem location", () => {
 
   it("shows a 30-day appeal on my suggestions", () => {
     render(
-      <MemoryRouter initialEntries={["/suggest?state=pending"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/suggest?state=pending"]}>
         <Routes>
           <Route path="/suggest" element={<AddGemPage signedIn />} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(screen.getByText(/30 дена/)).toBeInTheDocument();
     expect(screen.queryByText(/6 месеци/)).not.toBeInTheDocument();
@@ -173,42 +174,42 @@ describe("add gem location", () => {
 
   it("starts empty and keeps the demo spot inside the dev preview only", () => {
     const { unmount } = render(
-      <MemoryRouter initialEntries={["/suggest"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/suggest"]}>
         <Routes>
           <Route path="/suggest" element={<AddGemPage signedIn />} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(screen.queryByDisplayValue("Видиковец над Трпејца")).not.toBeInTheDocument();
     expect(screen.queryByText(/Од превојот се гледа/)).not.toBeInTheDocument();
     unmount();
     render(
-      <MemoryRouter initialEntries={["/suggest?state=details"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/suggest?state=details"]}>
         <Routes>
           <Route path="/suggest" element={<AddGemPage signedIn />} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(screen.getByDisplayValue("Видиковец над Трпејца")).toBeInTheDocument();
   });
 
   it("shows per-photo progress and the upload-failed state", () => {
     const { unmount } = render(
-      <MemoryRouter initialEntries={["/suggest?state=photos-compress"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/suggest?state=photos-compress"]}>
         <Routes>
           <Route path="/suggest" element={<AddGemPage signedIn />} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(screen.getByText(/Компресирање 64%/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Се компресира…" })).toBeDisabled();
     unmount();
     render(
-      <MemoryRouter initialEntries={["/suggest?state=upload-failed"]}>
+      <HelmetProvider><MemoryRouter initialEntries={["/suggest?state=upload-failed"]}>
         <Routes>
           <Route path="/suggest" element={<AddGemPage signedIn />} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter></HelmetProvider>,
     );
     expect(screen.getByText(/Нема интернет/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Се прикачува… 1 од 3" })).toBeDisabled();

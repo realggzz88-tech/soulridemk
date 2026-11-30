@@ -126,8 +126,10 @@ export function SmartImage({
           width={photo.width}
           height={photo.height}
           loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
           decoding="async"
+          ref={(node) => {
+            node?.setAttribute("fetchpriority", priority ? "high" : "auto");
+          }}
           onLoad={() => setLoaded(true)}
           onError={() => {
             if (import.meta.env.DEV) console.warn("[SoulRide] image failed", photo.key);

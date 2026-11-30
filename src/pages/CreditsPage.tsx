@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { PhotoCredit, SmartImage } from "@/components/SmartImage";
 import { useCredits, type CreditGroup } from "@/lib/content";
+import Seo from "@/components/Seo";
+import { creditsSeo } from "@/lib/seo";
 
 const LICENCES = [
   { name: "CC0", href: "https://creativecommons.org/publicdomain/zero/1.0/" },
@@ -21,6 +23,7 @@ const CreditsPage = () => {
 
   return (
     <div className="min-h-screen px-4 pb-16 pt-24 sm:px-6 sm:pt-28" style={{ backgroundColor: "hsl(20 15% 8%)" }}>
+      <Seo title={creditsSeo.title} description={creditsSeo.description} path={creditsSeo.path} />
       <div className="mx-auto max-w-5xl">
         <header className="mb-10 max-w-3xl">
           <h1 className="mb-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Фотографии и лиценци</h1>

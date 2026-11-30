@@ -1,13 +1,17 @@
 import { Link } from "react-router-dom";
 import { useFavorites } from "@/hooks/use-favorites";
-import { spots } from "@/data/spots";
+import { useUiSpots } from "@/lib/content";
+import Seo from "@/components/Seo";
+import { favoritesSeo } from "@/lib/seo";
 
 const FavoritesPage = () => {
   const { favorites } = useFavorites();
+  const spots = useUiSpots();
   const saved = spots.filter((spot) => favorites.includes(spot.id));
 
   return (
     <div className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 lg:px-8">
+      <Seo title={favoritesSeo.title} description={favoritesSeo.description} path={favoritesSeo.path} noindex />
       <h1 className="font-display text-[31px] font-extrabold text-foreground">Омилени</h1>
       {saved.length === 0 ? (
         <div className="mt-10 flex max-w-md flex-col items-start gap-4">

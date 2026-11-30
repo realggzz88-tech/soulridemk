@@ -43,7 +43,7 @@ export function RouteCard({ item, priority = false, forceFail = false }: RouteCa
   const [failed, setFailed] = useState(forceFail);
   const title = routeTitle(lang, item.id);
   const unavailable = translate(lang, "common.photoUnavailable");
-  const src = `${import.meta.env.BASE_URL}img/routes/${item.id}.jpg`;
+  const src = `${import.meta.env.BASE_URL}img/routes/${item.id}.webp`;
   const showFail = failed || forceFail;
 
   return (

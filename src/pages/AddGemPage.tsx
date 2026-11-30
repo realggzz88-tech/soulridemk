@@ -38,6 +38,8 @@ import {
 import { nearestSpot, zoneAt } from "@/features/gems/zones";
 import { copy as licenceMk } from "@/features/gems/licence-copy";
 import { clearGemDraft, loadGemDraft, previewHarnessEnabled, saveGemDraft, type Season } from "@/features/gems/draft";
+import Seo from "@/components/Seo";
+import { suggestSeo } from "@/lib/seo";
 
 const SUBCATEGORIES: Record<GemCategory, Array<{ id: string; mk: string; en: string }>> = {
   nature: [
@@ -371,7 +373,7 @@ function demoPhotos(): CompressedPhoto[] {
     bytes: 1_800_000,
     width: 800,
     height: 450,
-    previewUrl: `${base}img/routes/${id}.jpg`,
+    previewUrl: `${base}img/routes/${id}.webp`,
   }));
 }
 
@@ -767,7 +769,8 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
   if (screen === "spot") {
     return (
       <div className="mx-auto max-w-3xl px-4 py-4 pb-28">
-        <img src={`${import.meta.env.BASE_URL}img/routes/western-lakes-tour.jpg`} alt={name} className="aspect-hero w-full rounded-lg object-cover" />
+        <Seo title={suggestSeo.title} description={suggestSeo.description} path={suggestSeo.path} noindex />
+        <img src={`${import.meta.env.BASE_URL}img/routes/western-lakes-tour.webp`} alt={name} className="aspect-hero w-full rounded-lg object-cover" />
         <h1 className="mt-3 font-display text-[28px] font-extrabold">{name}</h1>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-lg font-bold">{t.storyHeading}</h2>
@@ -1039,6 +1042,7 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
 function Shell({ title, stepLabel, progress = 0, onClose, back, showProgress = true, steps = [], closeLabel = "Close", backLabel = "Back", children }: { title: string; stepLabel: string; progress?: number; onClose: () => void; back?: boolean; showProgress?: boolean; steps?: readonly string[]; closeLabel?: string; backLabel?: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Seo title={suggestSeo.title} description={suggestSeo.description} path={suggestSeo.path} noindex />
       <header className="sticky top-0 z-header border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-2 lg:h-16 lg:px-8">
           <button type="button" className="grid h-11 w-11 place-items-center" aria-label={back ? backLabel : closeLabel} onClick={onClose}>{back ? <ArrowLeft /> : <X />}</button>

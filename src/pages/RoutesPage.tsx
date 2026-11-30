@@ -9,6 +9,7 @@ import { applyRouteQuery, hasActiveQuery, paramsFromQuery, queryFromParams, type
 import type { RouteListItem } from "@/features/routes/model";
 import { loadRouteList as loadDefault } from "@/features/routes/source";
 import { RouteMapPanel } from "@/features/routes/RouteMapPanel";
+import Seo from "@/components/Seo";
 
 interface RoutesPageProps {
   loadRouteList?: () => Promise<RouteListItem[]>;
@@ -28,18 +29,6 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
-
-  useEffect(() => {
-    const previousTitle = document.title;
-    const meta = document.querySelector('meta[name="description"]');
-    const previousDescription = meta?.getAttribute("content") ?? null;
-    document.title = translate(lang, "routes.meta.title");
-    meta?.setAttribute("content", translate(lang, "routes.meta.description"));
-    return () => {
-      document.title = previousTitle;
-      if (previousDescription !== null) meta?.setAttribute("content", previousDescription);
-    };
-  }, [lang]);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,6 +67,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
 
   return (
     <div className={`bg-background ${mapOn ? "xl:pr-0" : ""}`}>
+      <Seo title={t("routes.meta.title")} description={t("routes.meta.description")} path="/routes" />
       <div className="mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8">
         <header className="pb-4 pt-6 md:pb-6 md:pt-10">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-primary">
