@@ -118,26 +118,32 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           navigate("/");
         }
       } else {
-        const { error } = await signUp(email, password, username);
+        const { error, needsConfirmation } = await signUp(email, password, username);
         if (error) {
           if (error.message.includes("already registered")) {
             toast({
-              title: "Сметката постои",
-              description: "Сметка со оваа е-пошта веќе постои. Обидете се да се најавите.",
+              title: t("auth.accountExists"),
+              description: t("auth.accountExistsBody"),
               variant: "destructive",
             });
           } else {
             toast({
-              title: "Неуспешна регистрација",
+              title: t("auth.signUpFailed"),
               description: error.message,
               variant: "destructive",
             });
           }
+        } else if (needsConfirmation) {
+          toast({
+            title: t("auth.confirmTitle"),
+            description: t("auth.confirmBody"),
+          });
         } else {
           toast({
-            title: "Проверете ја вашата е-пошта",
-            description: "Ви испративме линк за потврда. Проверете го вашето сандаче.",
+            title: t("auth.signedUpTitle"),
+            description: t("auth.signedUpBody"),
           });
+          navigate("/");
         }
       }
     } finally {

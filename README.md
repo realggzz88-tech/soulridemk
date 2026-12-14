@@ -34,6 +34,17 @@ The dev server listens on port 8080.
 
 This repo does not run Supabase migrations for you. SQL history is in `supabase/migrations/`. Do not apply it to the hosted project unless you own that database and mean to change it.
 
+The live project `soulride` (`ghabitkxvxemjaxmglge`, eu-central-1) already has these migrations applied. They were applied through the Management API, which stored its own timestamps in `supabase_migrations.schema_migrations` instead of the versions in the filenames. Before CI runs `supabase db push` against that project, repair the history so the remote versions match the filenames. Otherwise `db push` tries to run SQL that is already in the database.
+
+```sh
+supabase link --project-ref ghabitkxvxemjaxmglge
+supabase migration list
+supabase migration repair --status reverted <api-timestamp> --linked
+supabase migration repair --status applied <filename-version> --linked
+```
+
+`migration list` shows each mismatch. Mark every API-only timestamp reverted, and mark every filename version that is already in the database applied. Repeat until local and remote versions agree, then let CI push.
+
 ## Environment variables
 
 | Variable | Required | Purpose |

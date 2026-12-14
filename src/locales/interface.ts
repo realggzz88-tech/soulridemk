@@ -440,6 +440,19 @@ export const ui = {
     badCredentials: { mk: "Невалидна е-пошта или лозинка. Обидете се повторно.", en: "Invalid email or password. Try again." },
     unconfirmed: { mk: "Е-поштата не е потврдена", en: "Email not confirmed" },
     checkEmail: { mk: "Проверете ја вашата е-пошта и потврдете ја сметката.", en: "Check your email and confirm the account." },
+    confirmTitle: { mk: "Проверете ја е-поштата", en: "Check your email" },
+    confirmBody: {
+      mk: "Ви испративме линк за потврда. Отворете го сандачето, па најавете се.",
+      en: "We sent a confirmation link. Open your inbox, then sign in.",
+    },
+    signedUpTitle: { mk: "Сметката е отворена", en: "Account created" },
+    signedUpBody: { mk: "Добредојде. Патот те очекува.", en: "Welcome. The road is waiting." },
+    signUpFailed: { mk: "Неуспешна регистрација", en: "Sign-up failed" },
+    accountExists: { mk: "Сметката постои", en: "Account already exists" },
+    accountExistsBody: {
+      mk: "Сметка со оваа е-пошта веќе постои. Обидете се да се најавите.",
+      en: "An account with this email already exists. Try signing in.",
+    },
   },
   chat: {
     title: { mk: "Душевен разговор", en: "Soul chat" },

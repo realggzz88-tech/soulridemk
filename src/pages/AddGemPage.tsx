@@ -1054,27 +1054,44 @@ const AddGemPage = ({ client, signedIn }: AddGemPageProps) => {
   );
 };
 
+function turnstileSiteKey(): string {
+  return import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() ?? "";
+}
+
 function Turnstile({ onToken }: { onToken: (token: string) => void }) {
   const t = usePhrase();
-  const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+  const siteKey = turnstileSiteKey();
   const holder = useRef<HTMLDivElement>(null);
+  const [broken, setBroken] = useState(false);
   useEffect(() => {
     if (!siteKey || !holder.current) return;
+    let cancelled = false;
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
+    script.onerror = () => {
+      if (!cancelled) setBroken(true);
+    };
     script.onload = () => {
-      const widget = (window as unknown as { turnstile?: { render: (el: HTMLElement, opts: object) => void } }).turnstile;
-      if (!holder.current) return;
-      widget?.render(holder.current, { sitekey: siteKey, callback: onToken });
+      try {
+        const widget = (window as unknown as { turnstile?: { render: (el: HTMLElement, opts: object) => void } }).turnstile;
+        if (!holder.current || !widget?.render) {
+          setBroken(true);
+          return;
+        }
+        widget.render(holder.current, { sitekey: siteKey, callback: onToken });
+      } catch {
+        if (!cancelled) setBroken(true);
+      }
     };
     document.head.appendChild(script);
     return () => {
+      cancelled = true;
       script.remove();
     };
   }, [onToken, siteKey]);
-  if (!siteKey) {
-    return <p className="text-sm text-muted-foreground">{t("turnstile.missing")}</p>;
+  if (!siteKey || broken) {
+    return <p role="status" className="text-sm text-muted-foreground">{t("turnstile.missing")}</p>;
   }
   return <div ref={holder} />;
 }
