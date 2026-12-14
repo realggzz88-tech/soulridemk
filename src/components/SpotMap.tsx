@@ -3,6 +3,7 @@ import type { FeatureGroup, Map as LeafletMap, Marker } from "leaflet";
 import type { Spot } from "@/lib/content";
 import { Compass, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import { createMarkerClusterGroup } from "@/lib/leaflet-plugins";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 import { cn } from "@/lib/utils";
 import MapLoadingSpinner from "./MapLoadingSpinner";
 import "leaflet/dist/leaflet.css";
@@ -98,8 +99,8 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
       }).setView([SKOPJE_COORDS.lat, SKOPJE_COORDS.lng], DEFAULT_ZOOM);
       
       // Vintage earthy dark tiles
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      L.tileLayer(MAP_TILE_URL, {
+        attribution: MAP_TILE_ATTRIBUTION,
         maxZoom: 18,
         updateWhenIdle: true,
         keepBuffer: 4,
@@ -540,8 +541,8 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
         zoomControl: false,
       }).setView([spot.coordinates.lat, spot.coordinates.lng], 13);
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      L.tileLayer(MAP_TILE_URL, {
+        attribution: MAP_TILE_ATTRIBUTION,
         maxZoom: 18,
       }).addTo(map);
 

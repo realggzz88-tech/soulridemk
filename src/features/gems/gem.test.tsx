@@ -17,9 +17,10 @@ vi.mock("@/hooks/useAuth", () => ({
 }));
 
 describe("gem rules", () => {
-  it("blocks a strict reserve and only warns in other protected areas", () => {
-    expect(zoneAt(40.9668, 21.0402)?.kind).toBe("strict");
-    expect(zoneAt(41.1897, 20.7965)?.kind).toBe("protected");
+  it("rejects points inside OpenStreetMap protected areas", () => {
+    expect(zoneAt(41.0117, 21.0213)?.kind).toBe("strict");
+    expect(zoneAt(41.0117, 21.0213)?.nameMk).toContain("Езерани");
+    expect(zoneAt(41.0, 20.85)?.kind).toBe("protected");
     expect(zoneAt(41.99, 21.43)).toBeNull();
   });
 

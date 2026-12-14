@@ -84,7 +84,7 @@ describe("routes", () => {
 
   it("renders a known spot", async () => {
     await renderAt("/spots/galicica-pass");
-    expect(await screen.findByRole("heading", { name: "Galicica Pass" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Превој Галичица" })).toBeInTheDocument();
   });
 
   it("renders a missing spot as not found", async () => {
@@ -95,7 +95,7 @@ describe("routes", () => {
   it("renders a known route", async () => {
     await renderAt("/routes/eastern-waterfalls-loop");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Eastern Waterfalls Loop" }),
+      await screen.findByRole("heading", { level: 1, name: "Источни водопади" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Vodoča Monastery" })).toBeInTheDocument();
   });
@@ -133,9 +133,9 @@ describe("routes", () => {
     const expected: Record<string, string> = {
       "/": "Заборавените патишта",
       "/spots": "Места за возење",
-      "/spots/galicica-pass": "Galicica Pass",
+      "/spots/galicica-pass": "Превој Галичица",
       "/routes": "Рути за мотор низ Македонија",
-      "/routes/eastern-waterfalls-loop": "Eastern Waterfalls Loop",
+      "/routes/eastern-waterfalls-loop": "Источни водопади",
       "/about": "За SoulRide",
       "/login": "Најава",
     };

@@ -74,3 +74,30 @@ export const mockGemClient: GemSubmissionClient = {
     return row;
   },
 };
+
+/** Real submit. The server verifies Turnstile and the database enforces the rest. */
+export function createServerGemClient(turnstileToken: string): GemSubmissionClient {
+  return {
+    async submit(input) {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const session = (await supabase.auth.getSession()).data.session;
+      if (!session) throw new Error("sign_in");
+      const response = await fetch("/api/submit-spot", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ ...input, turnstileToken }),
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(payload.error || "rejected");
+      }
+      const payload = (await response.json()) as { id: string };
+      const row = toSubmission(input);
+      recordSend();
+      return { ...row, id: payload.id };
+    },
+  };
+}

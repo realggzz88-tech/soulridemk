@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync } from "fs";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -11,9 +11,8 @@ function githubPagesBase(): string {
   return withLeading.endsWith("/") ? withLeading : `${withLeading}/`;
 }
 
-function quotedIds(file: string): string[] {
-  const source = readFileSync(path.resolve(__dirname, file), "utf8");
-  return [...source.matchAll(/id:\s*"([^"]+)"/g)].map((match) => match[1]);
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
 
 /**
@@ -27,28 +26,82 @@ function spaFallbackPlugin(): Plugin {
     closeBundle() {
       const dist = path.resolve(__dirname, "dist");
       const index = path.join(dist, "index.html");
-      copyFileSync(index, path.join(dist, "404.html"));
-      if (githubPagesBase() === "/") return;
-      const pages = [
-        "routes.html",
-        "spots.html",
-        "about.html",
-        "credits.html",
-        "login.html",
-        "signup.html",
-        "chat.html",
-        "profile.html",
-        ...quotedIds("src/data/routes.ts").map((id) => `routes/${id}.html`),
-        ...quotedIds("src/data/spots.ts").map((id) => `spots/${id}.html`),
+      const shell = readFileSync(index, "utf8");
+      const origin = readFileSync(path.resolve(__dirname, "src/lib/site.ts"), "utf8").match(
+        /PRODUCTION_ORIGIN = "([^"]+)"/,
+      )?.[1] ?? "https://soulride.mk";
+      const withMeta = (html: string, title: string, description: string, pagePath: string, noindex = false) => {
+        const url = `${origin}${pagePath === "/" ? "/" : pagePath}`;
+        const robots = noindex ? "noindex, nofollow" : "index, follow";
+        const next = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
+        const tags = [
+          `<meta name="description" content="${description}" />`,
+          `<meta name="robots" content="${robots}" />`,
+          `<link rel="canonical" href="${url}" />`,
+          `<meta property="og:url" content="${url}" />`,
+          `<meta property="og:title" content="${title}" />`,
+          `<meta property="og:description" content="${description}" />`,
+        ].join("\n    ");
+        return next.replace("</head>", `    ${tags}\n  </head>`);
+      };
+      const home = withMeta(
+        shell,
+        "SoulRide · Заборавените патишта на Македонија",
+        "Мото и планинарење низ Северна Македонија: скриени места, планински превои, езера и рути.",
+        "/",
+      );
+        writeFileSync(index, home);
+      writeFileSync(path.join(dist, "404.html"), withMeta(shell, "Страницата не е пронајдена · SoulRide", "Оваа адреса не постои на SoulRide.", "/404", true));
+      const staticPages: Array<[string, string, string, boolean]> = [
+        ["spots.html", "Места за возење и планинарење · SoulRide", "Сите места за мото и пешачење во Македонија.", false],
+        ["routes.html", "Рути за мотор низ Македонија · SoulRide", "Рути со растојание, тежина и постојки.", false],
+        ["about.html", "За SoulRide", "Водич за мото-патувања и планинарење низ Македонија.", false],
+        ["credits.html", "Фотографии и лиценци · SoulRide", "Автор и лиценца за секоја фотографија.", false],
+        ["login.html", "Најава · SoulRide", "Најави се на SoulRide.", true],
+        ["signup.html", "Регистрација · SoulRide", "Отвори профил на SoulRide.", true],
+        ["suggest.html", "Предложи скриено место · SoulRide", "Испрати место што го знаеш.", true],
+        ["admin.html", "Модерација · SoulRide", "Ред за преглед на предложени места.", true],
+        ["favorites.html", "Омилени места · SoulRide", "Зачувани места на овој уред.", true],
       ];
+      const records = (file: string) => {
+        const source = readFileSync(path.resolve(__dirname, file), "utf8");
+        return source.split(/id:\s*"/).slice(1).map((chunk) => ({
+          id: chunk.slice(0, chunk.indexOf('"')),
+          title: /title:\s*"([^"]+)"/.exec(chunk)?.[1] ?? "",
+          description: /description:\s*"([^"]+)"/.exec(chunk)?.[1] ?? "",
+        }));
+      };
+      const pages = [
+        ...staticPages.map(([file, title, description, noindex]) => ({ file, title, description, noindex, pagePath: `/${file.replace(/\.html$/, "")}` })),
+        ...records("src/data/spots.ts").map((spot) => ({
+          file: `spots/${spot.id}.html`,
+          title: `${spot.title} · Место за возење · SoulRide`,
+          description: spot.description,
+          noindex: false,
+          pagePath: `/spots/${spot.id}`,
+        })),
+        ...records("src/data/routes.ts").map((route) => ({
+          file: `routes/${route.id}.html`,
+          title: `${route.title} · Рута · SoulRide`,
+          description: route.description,
+          noindex: false,
+          pagePath: `/routes/${route.id}`,
+        })),
+      ];
+      const urls = [`${origin}/`];
       for (const page of pages) {
-        const target = path.join(dist, page);
+        const html = withMeta(shell, escapeHtml(page.title), escapeHtml(page.description), page.pagePath, page.noindex);
+        const target = path.join(dist, page.file);
         mkdirSync(path.dirname(target), { recursive: true });
-        copyFileSync(index, target);
-        const slashDir = path.join(dist, page.replace(/\.html$/, ""));
-        mkdirSync(slashDir, { recursive: true });
-        copyFileSync(index, path.join(slashDir, "index.html"));
+        writeFileSync(target, html);
+        if (!page.noindex) urls.push(`${origin}${page.pagePath}`);
       }
+      writeFileSync(
+        path.join(dist, "sitemap.xml"),
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+          .map((url) => `  <url><loc>${url}</loc></url>`)
+          .join("\n")}\n</urlset>\n`,
+      );
     },
   };
 }

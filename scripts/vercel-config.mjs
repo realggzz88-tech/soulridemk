@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const STATIC_SPA_PATHS = [
+  "/admin",
   "/about",
   "/chat",
   "/credits",
@@ -17,13 +18,7 @@ const STATIC_SPA_PATHS = [
   "/suggest",
 ];
 
-const TILE_ORIGINS = [
-  "https://a.basemaps.cartocdn.com",
-  "https://b.basemaps.cartocdn.com",
-  "https://basemaps.cartocdn.com",
-  "https://c.basemaps.cartocdn.com",
-  "https://d.basemaps.cartocdn.com",
-];
+const TILE_ORIGINS = ["https://tile.openstreetmap.org"];
 
 export function quotedIds(relativeFile) {
   const source = readFileSync(path.join(root, relativeFile), "utf8");
@@ -77,12 +72,13 @@ export function contentSecurityPolicy(imageUrls) {
     "object-src 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "script-src 'self'",
+    "script-src 'self' https://challenges.cloudflare.com",
+    "frame-src https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     `img-src 'self' data: blob: ${images}`,
     "media-src 'self' blob: https://*.supabase.co",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.openweathermap.org https://router.project-osrm.org",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.openweathermap.org https://router.project-osrm.org https://challenges.cloudflare.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "upgrade-insecure-requests",
@@ -92,6 +88,14 @@ export function contentSecurityPolicy(imageUrls) {
 export function createVercelConfig(spotIds, routeIds, imageUrls) {
   return {
     trailingSlash: false,
+    redirects: [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.soulride.mk" }],
+        destination: "https://soulride.mk/:path*",
+        permanent: true,
+      },
+    ],
     rewrites: knownSpaPaths(spotIds, routeIds).map((source) => ({
       source,
       destination: "/index.html",

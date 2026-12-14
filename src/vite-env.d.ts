@@ -8,4 +8,5 @@ interface ImportMetaEnv {
   /** `static` (default) or `supabase`. Supabase stays off unless this is exactly `supabase`. */
   readonly VITE_CONTENT_SOURCE?: string;
   readonly VITE_FONTS?: string;
+  readonly VITE_TURNSTILE_SITE_KEY?: string;
 }

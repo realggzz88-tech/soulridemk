@@ -62,6 +62,12 @@ const Navbar = () => {
                 </Link>
               );
             })}
+            <Link to="/chat" className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground">
+              {lang === "en" ? "Community" : "Заедница"}
+            </Link>
+            <Link to="/about" className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground">
+              {lang === "en" ? "About" : "За нас"}
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <LangSwitch lang={lang} setLang={setLang} label={t("nav.language")} />
@@ -70,10 +76,9 @@ const Navbar = () => {
             ) : (
               <Link
                 to="/login"
-                aria-label={t("nav.profile")}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground"
+                className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-semibold text-foreground"
               >
-                <User aria-hidden className="h-4 w-4" />
+                {lang === "en" ? "Sign in" : "Најава"}
               </Link>
             )}
           </div>

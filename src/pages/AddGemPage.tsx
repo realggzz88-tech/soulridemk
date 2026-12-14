@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -17,8 +17,9 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
 import { useLang } from "@/features/shell/lang";
-import { mockGemClient, type GemSubmission, type GemSubmissionClient } from "@/features/gems/client";
+import { createServerGemClient, type GemSubmission, type GemSubmissionClient } from "@/features/gems/client";
 import { listSpotPins, loadSpotPins, type SpotPin } from "@/features/gems/catalog";
 import { dailyLimit, formatRetry, isTrustedAccount, retryInMs, sendsToday } from "@/features/gems/limits";
 import { compressPhoto, PhotoTooLargeError, type CompressedPhoto } from "@/features/gems/photos";
@@ -104,10 +105,10 @@ const copy = {
     locErrorTitle: "Не ја најдовме твојата локација",
     locErrorBody: "Дозволи пристап до локацијата во прелистувачот или помести ја мапата рачно.",
     protectedTitle: "Ова е во заштитено подрачје",
-    protectedBody: (name: string) => `${name}. Можеш да продолжиш — вози само по означени патишта и почитувај ги правилата на паркот.`,
+    protectedBody: (name: string) => `${name}. Не примаме нови места внатре во границите.`,
     blockedTitle: "Тука не може да се додаде место",
     blockedBody: (name: string) =>
-      `Иглата е во строгиот природен резерват ${name}. Таму пристапот е дозволен само за научни истражувања, па не објавуваме места за посета. Помести ја иглата надвор од црвената зона.`,
+      `Иглата е во ${name}. Границите се од OpenStreetMap. Не примаме места внатре. Помести ја иглата надвор.`,
     duplicateTitle: (meters: number) => `Слично место веќе постои на ${meters} м`,
     duplicateBody: "Провери дали е истото — можеш да додадеш фотографии таму наместо ново место.",
     open: "Отвори",
@@ -243,10 +244,10 @@ const copy = {
     locErrorTitle: "We couldn't find your location",
     locErrorBody: "Allow location access in the browser, or move the map yourself.",
     protectedTitle: "This is a protected area",
-    protectedBody: (name: string) => `${name}. You can continue — stick to marked roads and follow the park rules.`,
+    protectedBody: (name: string) => `${name}. New places inside the boundary are not accepted.`,
     blockedTitle: "You can't add a place here",
     blockedBody: (name: string) =>
-      `The pin is inside the ${name} strict nature reserve, where access is allowed for research only, so we don't publish places to visit. Move the pin outside the red zone.`,
+      `The pin is inside ${name}. The boundary is from OpenStreetMap. Places inside it are not accepted. Move the pin outside.`,
     duplicateTitle: (meters: number) => `A similar spot already exists ${meters} m away`,
     duplicateBody: "Check whether it is the same place — you can add photos there instead of a new spot.",
     open: "Open",
@@ -382,7 +383,7 @@ interface AddGemPageProps {
   signedIn?: boolean;
 }
 
-const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
+const AddGemPage = ({ client, signedIn }: AddGemPageProps) => {
   const auth = useAuth();
   const user = signedIn ?? Boolean(auth.user);
   const { lang } = useLang();
@@ -390,6 +391,9 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const preview = params.get("state");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const serverClient = useMemo(() => createServerGemClient(turnstileToken), [turnstileToken]);
+  const submitter = client ?? serverClient;
   const harness = previewHarnessEnabled(import.meta.env.DEV, preview);
   const filled = harness && ["details", "photos", "photos-compress", "photos-err", "upload-failed", "story", "review", "success", "spot", "pending"].includes(preview ?? "");
   const showDemoPhotos = harness && ["photos", "photos-err", "photos-compress", "upload-failed", "story", "review"].includes(preview ?? "");
@@ -407,8 +411,8 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
   }, []);
 
   const [step, setStep] = useState<Step>(!harness ? "location" : preview === "details" || preview === "details-err" ? "details" : preview === "photos" || preview === "photos-err" || preview === "photos-compress" || preview === "upload-failed" ? "photos" : preview === "story" ? "story" : preview === "review" ? "review" : "location");
-  const [lat, setLat] = useState(!harness ? 41.6 : preview === "location-blocked" ? 40.9668 : preview === "duplicate" ? 41.0304 : 41.1897);
-  const [lng, setLng] = useState(!harness ? 21.43 : preview === "location-blocked" ? 21.0402 : preview === "duplicate" ? 20.7506 : 20.7965);
+  const [lat, setLat] = useState(!harness ? 41.6 : preview === "location-blocked" ? 41.0117 : preview === "duplicate" ? 41.0304 : 41.1897);
+  const [lng, setLng] = useState(!harness ? 21.43 : preview === "location-blocked" ? 21.0213 : preview === "duplicate" ? 20.7506 : 20.7965);
   const [accuracy, setAccuracy] = useState<number | null>(harness ? 12 : null);
   const [locError, setLocError] = useState(harness && preview === "location-err");
   const [ackDuplicate, setAckDuplicate] = useState(false);
@@ -524,7 +528,7 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
 
   const zone = zoneAt(lat, lng);
   const nearby = nearestSpot(lat, lng, pins);
-  const blocked = zone?.kind === "strict";
+  const blocked = zone !== null;
   const cat = CATEGORIES.find((item) => item.id === category);
   const stepIndex = STEPS.indexOf(step) + 1;
 
@@ -634,7 +638,7 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
       setStep("review");
       return;
     }
-    if (zoneAt(lat, lng)?.kind === "strict") {
+    if (zoneAt(lat, lng)) {
       setStep("location");
       return;
     }
@@ -643,7 +647,7 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
       return;
     }
     try {
-      const row = await client.submit({
+      const row = await submitter.submit({
         name: name.trim(),
         category: category ?? "nature",
         subcategories,
@@ -659,6 +663,15 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
         licence: "non-exclusive",
         privacy: true,
       });
+      if (supabaseConfigured && auth.user) {
+        await Promise.all(
+          photos.map((photo, index) =>
+            supabase.storage.from("spot-submissions").upload(`${auth.user!.id}/${row.id}/${index}.webp`, photo.blob, {
+              contentType: "image/webp",
+            }),
+          ),
+        );
+      }
       setSent(row);
       await clearGemDraft();
       setScreen("success");
@@ -1028,16 +1041,41 @@ const AddGemPage = ({ client = mockGemClient, signedIn }: AddGemPageProps) => {
               </div>
             </article>
             <Note tone="info" title={t.nextWhat} body={t.nextBody} />
+            <Turnstile onToken={setTurnstileToken} />
           </div>
         )}
       </div>
       <div className="fixed bottom-0 left-0 right-0 z-header flex gap-2 border-t border-border bg-background px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:right-auto lg:left-1/2 lg:w-full lg:max-w-5xl lg:-translate-x-1/2 lg:px-8">
         {step !== "location" && <button type="button" className="inline-flex h-[52px] items-center justify-center rounded-lg border border-input px-4 font-semibold" onClick={() => setStep(STEPS[stepIndex - 2])}>{t.back}</button>}
-        <button type="button" disabled={blocked || photosBusy} className="inline-flex h-[52px] flex-1 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50 lg:flex-none lg:min-w-[200px]" onClick={() => { if (nearby && !ackDuplicate && step === "location") { setAckDuplicate(true); return; } void goNext(); }}>{continueLabel}</button>
+        <button type="button" disabled={blocked || photosBusy || (step === "review" && !turnstileToken)} className="inline-flex h-[52px] flex-1 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50 lg:flex-none lg:min-w-[200px]" onClick={() => { if (nearby && !ackDuplicate && step === "location") { setAckDuplicate(true); return; } void goNext(); }}>{continueLabel}</button>
       </div>
     </Shell>
   );
 };
+
+function Turnstile({ onToken }: { onToken: (token: string) => void }) {
+  const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+  const holder = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!siteKey || !holder.current) return;
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = () => {
+      const widget = (window as unknown as { turnstile?: { render: (el: HTMLElement, opts: object) => void } }).turnstile;
+      if (!holder.current) return;
+      widget?.render(holder.current, { sitekey: siteKey, callback: onToken });
+    };
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [onToken, siteKey]);
+  if (!siteKey) {
+    return <p className="text-sm text-muted-foreground">Turnstile не е поставен. Испраќањето чека клуч од Cloudflare.</p>;
+  }
+  return <div ref={holder} />;
+}
 
 function Shell({ title, stepLabel, progress = 0, onClose, back, showProgress = true, steps = [], closeLabel = "Close", backLabel = "Back", children }: { title: string; stepLabel: string; progress?: number; onClose: () => void; back?: boolean; showProgress?: boolean; steps?: readonly string[]; closeLabel?: string; backLabel?: string; children: ReactNode }) {
   return (

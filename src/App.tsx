@@ -25,6 +25,7 @@ const ChatPage = lazy(() => import("@/pages/ChatPage"));
 const ProfilePage = lazy(() => import("@/pages/ProfilePage"));
 const FavoritesPage = lazy(() => import("@/pages/FavoritesPage"));
 const AddGemPage = lazy(() => import("@/pages/AddGemPage"));
+const AdminQueuePage = lazy(() => import("@/pages/AdminQueuePage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const queryClient = new QueryClient({
@@ -63,6 +64,7 @@ function Frame() {
             <Route path="/routes/:id" element={<RouteDetailPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/suggest" element={<AddGemPage />} />
+            <Route path="/admin" element={<AdminQueuePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/credits" element={<CreditsPage />} />
             <Route path="/login" element={<AuthPage mode="login" />} />

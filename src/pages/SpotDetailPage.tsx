@@ -12,6 +12,8 @@ import { DeferMount } from "@/components/DeferMount";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
 import Seo from "@/components/Seo";
 import { spotSeo } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
+import { spotText } from "@/lib/place-copy";
 
 const SpotDetailMap = lazy(() =>
   import("@/components/SpotMap").then((module) => ({ default: module.SpotDetailMap })),
@@ -21,6 +23,8 @@ const ScenicRoute = lazy(() => import("@/components/ScenicRoute"));
 const SpotDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const spot = useUiSpot(id);
+  const { lang } = useLang();
+  const text = spotText(spot?.id, lang, spot);
   const [showRideSummary, setShowRideSummary] = useState(false);
 
   // Scroll to top on page load
@@ -61,13 +65,13 @@ const SpotDetailPage = () => {
   }
 
   // Generate ride summary
-  const rideSummary = `Soulride to ${spot.title}: ~${Math.floor(20 + Math.random() * 80)} km of twisty beauty from Ohrid. ${spot.tags.includes("twisty") ? "Expect hairpins and curves that awaken your spirit." : "A scenic journey through Macedonia's hidden landscapes."}`;
+  const rideSummary = `Soulride to ${text.title}: ~${Math.floor(20 + Math.random() * 80)} km of twisty beauty from Ohrid. ${spot.tags.includes("twisty") ? "Expect hairpins and curves that awaken your spirit." : "A scenic journey through Macedonia's hidden landscapes."}`;
 
   const meta = spotSeo(spot);
 
   return (
     <div className="min-h-screen pt-20 grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
-      <Seo title={meta.title} description={meta.description} path={meta.path} />
+      <Seo title={lang === "mk" ? `${text.title} · Место за возење` : meta.title} description={lang === "mk" ? text.description : meta.description} path={meta.path} />
       {/* Back Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
         <Link
@@ -83,8 +87,8 @@ const SpotDetailPage = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ImageCarousel 
           photos={spot.photos} 
-          title={spot.title} 
-          poeticTagline={spot.poeticTagline}
+          title={text.title} 
+          poeticTagline={text.tagline}
         />
         {spot.photos.length > 0 ? (
           <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
@@ -112,7 +116,7 @@ const SpotDetailPage = () => {
             <span className="font-medium sm:hidden">Plan Route</span>
           </button>
 
-          <ShareButtons variant="compact" spotName={spot.title} />
+          <ShareButtons variant="compact" spotName={text.title} />
         </div>
 
         {/* Weather Widget */}
@@ -124,7 +128,7 @@ const SpotDetailPage = () => {
           <WeatherWidget 
             lat={spot.coordinates.lat} 
             lng={spot.coordinates.lng} 
-            spotName={spot.title}
+            spotName={text.title}
           />
         </div>
 
@@ -153,7 +157,7 @@ const SpotDetailPage = () => {
 
         {/* Poetic Tagline */}
         <p className="text-earth-green-glow italic text-lg mb-4 font-light tracking-wide">
-          "{spot.poeticTagline}"
+          "{text.tagline}"
         </p>
 
         {/* Tags */}
@@ -167,13 +171,13 @@ const SpotDetailPage = () => {
 
         {/* Title */}
         <h1 className="font-display text-4xl sm:text-5xl md:text-6xl tracking-wider mb-4 sm:mb-6 text-gradient-subtle">
-          {spot.title}
+          {text.title}
         </h1>
 
         {/* Description */}
         <div className="prose prose-invert prose-lg max-w-none mb-8 sm:mb-12">
           <p className="text-foreground/90 leading-relaxed text-lg tracking-wide">
-            {spot.longDescription}
+            {text.long}
           </p>
         </div>
 
@@ -187,7 +191,7 @@ const SpotDetailPage = () => {
               <h2 className="font-display text-2xl tracking-wider">RIDER TIPS</h2>
             </div>
             <ul className="space-y-4">
-              {spot.riderTips.map((tip, index) => (
+              {text.tips.map((tip, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <span className="text-earth-green-glow mt-1">•</span>
                   <span className="text-muted-foreground tracking-wide">{tip}</span>
@@ -219,7 +223,7 @@ const SpotDetailPage = () => {
               <StartDrivingButton
                 destinationLat={spot.coordinates.lat}
                 destinationLng={spot.coordinates.lng}
-                destinationName={spot.title}
+                destinationName={text.title}
                 variant="hero"
               />
             </div>
@@ -247,7 +251,7 @@ const SpotDetailPage = () => {
 
         {/* Share Section */}
         <div className="mt-12 pt-8 border-t border-border/30">
-          <ShareButtons title={spot.title} spotName={spot.title} />
+          <ShareButtons title={text.title} spotName={text.title} />
         </div>
       </div>
     </div>

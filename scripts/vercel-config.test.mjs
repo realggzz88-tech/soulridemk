@@ -62,7 +62,7 @@ describe("vercel hosting", () => {
     expect(csp).not.toContain("unsafe-eval");
     expect(csp).toContain("https://fonts.googleapis.com");
     expect(csp).toContain("https://fonts.gstatic.com");
-    expect(csp).toContain("https://a.basemaps.cartocdn.com");
+    expect(csp).toContain("https://tile.openstreetmap.org");
     expect(csp).not.toContain("https://upload.wikimedia.org");
     expect(csp).not.toContain("https://live.staticflickr.com");
     expect(csp).not.toContain("https://www.beinmacedonia.com");

@@ -6,6 +6,7 @@ import { Compass, Navigation, Loader2, Maximize2, Minimize2, ZoomIn, ZoomOut } f
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import MapLoadingSpinner from "./MapLoadingSpinner";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 
 interface RouteMapProps {
   spots: Spot[];
@@ -147,9 +148,9 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
 
     // Vintage earthy dark tiles with sepia filter applied via CSS
     L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      MAP_TILE_URL,
       {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
+        attribution: MAP_TILE_ATTRIBUTION,
         maxZoom: 19,
         className: 'vintage-map-tiles',
       }

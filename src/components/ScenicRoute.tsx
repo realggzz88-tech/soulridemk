@@ -3,6 +3,7 @@ import type { Map as LeafletMap, Marker } from "leaflet";
 import type { Spot } from "@/lib/content";
 import { MapPin, Navigation, Compass, Clock, Route, Share2, Copy, Check, Smartphone, ExternalLink } from "lucide-react";
 import { createOsrmRouter, createRoutingControl, readRouteSummary, type RoutingControl } from "@/lib/leaflet-plugins";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 import { cn } from "@/lib/utils";
 import "leaflet/dist/leaflet.css";
 
@@ -90,8 +91,8 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
         zoomControl: true,
       }).setView([centerLat, centerLng], 9);
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      L.tileLayer(MAP_TILE_URL, {
+        attribution: MAP_TILE_ATTRIBUTION,
       }).addTo(map);
 
       // Destination marker (the spot)

@@ -1,3 +1,4 @@
+import areasDoc from "@/data/protected-areas.json";
 import { listSpotPins, type SpotPin } from "./catalog";
 
 export type ZoneKind = "ok" | "protected" | "strict";
@@ -7,38 +8,50 @@ export interface Zone {
   kind: Exclude<ZoneKind, "ok">;
   nameMk: string;
   nameEn: string;
-  minLat: number;
-  maxLat: number;
-  minLng: number;
-  maxLng: number;
 }
 
-/**
- * Approximate boxes. Strict wins over protected.
- * TODO(backend): replace with OSM / WDPA reserve polygons when Dev Backend ships them.
- */
-export const ZONES: Zone[] = [
-  {
-    id: "ezerani",
-    kind: "strict",
-    nameMk: "Езерани",
-    nameEn: "Ezerani",
-    minLat: 40.94,
-    maxLat: 40.99,
-    minLng: 21.01,
-    maxLng: 21.08,
-  },
-  {
-    id: "galicica",
-    kind: "protected",
-    nameMk: "НП Галичица",
-    nameEn: "Galičica NP",
-    minLat: 40.9,
-    maxLat: 41.25,
-    minLng: 20.7,
-    maxLng: 20.95,
-  },
-];
+interface AreaFile {
+  source: string;
+  areas: Array<{
+    id: string;
+    kind: "strict" | "protected";
+    nameMk: string;
+    nameEn: string;
+    geometry: { type: "MultiPolygon"; coordinates: number[][][][] };
+  }>;
+}
+
+const areas = (areasDoc as AreaFile).areas;
+
+/** OpenStreetMap contributors, ODbL, via the public Nominatim polygon API. */
+export const PROTECTED_AREA_SOURCE = (areasDoc as AreaFile).source;
+
+function ringContains(lng: number, lat: number, ring: number[][]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const crosses = yi > lat !== yj > lat;
+    if (!crosses) continue;
+    const x = ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (lng < x) inside = !inside;
+  }
+  return inside;
+}
+
+export function zoneAt(lat: number, lng: number): Zone | null {
+  let found: Zone | null = null;
+  for (const area of areas) {
+    const hit = area.geometry.coordinates.some((polygon) => ringContains(lng, lat, polygon[0]));
+    if (!hit) continue;
+    const zone: Zone = { id: area.id, kind: area.kind, nameMk: area.nameMk, nameEn: area.nameEn };
+    if (zone.kind === "strict") return zone;
+    found = zone;
+  }
+  return found;
+}
 
 export function distanceMeters(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const r = 6371000;
@@ -48,13 +61,6 @@ export function distanceMeters(aLat: number, aLng: number, bLat: number, bLng: n
   const lat2 = (bLat * Math.PI) / 180;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
   return 2 * r * Math.asin(Math.min(1, Math.sqrt(h)));
-}
-
-export function zoneAt(lat: number, lng: number): Zone | null {
-  const hits = ZONES.filter(
-    (zone) => lat >= zone.minLat && lat <= zone.maxLat && lng >= zone.minLng && lng <= zone.maxLng,
-  );
-  return hits.find((zone) => zone.kind === "strict") ?? hits[0] ?? null;
 }
 
 export interface NearbySpot {

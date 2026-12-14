@@ -15,6 +15,8 @@ import { DeferMount } from "@/components/DeferMount";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
 import Seo from "@/components/Seo";
 import { routeSeo } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
+import { routeText } from "@/lib/place-copy";
 
 const RouteMap = lazy(() => import("@/components/RouteMap"));
 const routeMapFrame = "h-[300px] sm:h-[400px] md:h-[500px]";
@@ -23,6 +25,8 @@ const RouteDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const route = useUiRoute(id);
+  const { lang } = useLang();
+  const text = routeText(route?.id, lang, route);
   const routes = useUiRoutes();
   const allSpots = useUiSpots();
   const [copied, setCopied] = useState(false);
@@ -82,7 +86,7 @@ const RouteDetailPage = () => {
 
   // Share functionality
   const handleShare = async () => {
-    const shareText = `🏍️ ${route.title} | Soulride Macedonia\n\n"${route.poeticTagline}"\n\n📍 ${route.distance} • ⏱️ ${route.duration} • 🎯 ${route.spotIds.length} stops\n\n`;
+    const shareText = `🏍️ ${text.title} | Soulride Macedonia\n\n"${text.tagline}"\n\n📍 ${route.distance} • ⏱️ ${route.duration} • 🎯 ${route.spotIds.length} stops\n\n`;
     const shareUrl = window.location.href;
 
     try {
@@ -106,9 +110,9 @@ const RouteDetailPage = () => {
 
   return (
     <div className="min-h-screen grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
-      <Seo title={meta.title} description={meta.description} path={meta.path} />
+      <Seo title={lang === "mk" ? `${text.title} · Рута` : meta.title} description={lang === "mk" ? text.description : meta.description} path={meta.path} />
       {/* Hero Photo Slider - Immediate Visual Impact */}
-      <RoutePhotoSlider photos={sliderPhotos} routeTitle={route.title} />
+      <RoutePhotoSlider photos={sliderPhotos} routeTitle={text.title} />
       {/* Compact Header with Route Info */}
       <section className="pt-24 pb-6 px-4 md:px-8 bg-gradient-to-b from-background via-secondary/10 to-transparent">
         <div className="max-w-7xl mx-auto">
@@ -141,10 +145,10 @@ const RouteDetailPage = () => {
 
               {/* Title & Tagline */}
               <p className="text-earth-green-glow text-sm italic mb-2 tracking-wider">
-                "{route.poeticTagline}"
+                "{text.tagline}"
               </p>
               <h1 className="font-display text-3xl md:text-4xl lg:text-5xl tracking-wider text-gradient-glow">
-                {route.title}
+                {text.title}
               </h1>
             </div>
 
@@ -201,7 +205,7 @@ const RouteDetailPage = () => {
             fallback={(activate) => <MapPlaceholder onActivate={activate} className={routeMapFrame} />}
           >
             <Suspense fallback={<MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />}>
-              <RouteMap spots={routeSpots} routeTitle={route.title} />
+              <RouteMap spots={routeSpots} routeTitle={text.title} />
             </Suspense>
           </DeferMount>
 
@@ -424,7 +428,7 @@ const RouteDetailPage = () => {
                 </p>
                 
                 <ul className="space-y-3">
-                  {route.riderTips.map((tip, index) => (
+                  {text.tips.map((tip, index) => (
                     <li key={index} className="flex items-start gap-3 text-sm p-3 rounded-lg bg-soul-amber/5 border border-soul-amber/10">
                       <span className="text-soul-amber font-display mt-0.5">{index + 1}.</span>
                       <span className="text-foreground/90">{tip}</span>
@@ -445,7 +449,7 @@ const RouteDetailPage = () => {
             <h3 className="font-display text-xl tracking-wider text-gradient-card">THE JOURNEY</h3>
           </div>
           <p className="text-foreground/90 leading-relaxed text-lg tracking-wide italic">
-            {route.longDescription}
+            {text.long}
           </p>
         </div>
       </section>

@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Spot } from "@/lib/content";
+import { useLang } from "@/features/shell/lang";
+import { spotText } from "@/lib/place-copy";
 import { SmartImage } from "./SmartImage";
 import { ArrowRight } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
@@ -11,6 +13,8 @@ interface SpotCardProps {
 }
 
 const SpotCard = ({ spot, index }: SpotCardProps) => {
+  const { lang } = useLang();
+  const text = spotText(spot.id, lang, spot);
   return (
     <div
       className="group block rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
@@ -57,7 +61,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
                   fontSize: '1rem',
                 }}
               >
-                "{spot.poeticTagline}"
+                "{text.tagline}"
               </p>
             </div>
           </div>
@@ -104,13 +108,13 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
             className="text-xl sm:text-2xl font-bold tracking-tight mb-2 transition-colors"
             style={{ color: 'hsl(0 0% 100%)' }}
           >
-            {spot.title}
+            {text.title}
           </h3>
           <p 
             className="text-sm leading-relaxed mb-4 line-clamp-2"
             style={{ color: 'hsl(30 10% 60%)' }}
           >
-            {spot.description}
+            {text.description}
           </p>
           
           {/* CTA */}

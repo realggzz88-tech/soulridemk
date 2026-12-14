@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { foodDrinkStops, macedonianLocations, type Spot } from "@/lib/content";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 
 interface JourneyRouteMapProps {
   startLocation: typeof macedonianLocations[0];
@@ -31,8 +32,8 @@ const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: Journ
     mapInstanceRef.current = map;
 
     // Vintage earthy dark tiles
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    L.tileLayer(MAP_TILE_URL, {
+      attribution: MAP_TILE_ATTRIBUTION,
       subdomains: "abcd",
       maxZoom: 19,
       className: 'vintage-journey-tiles',
