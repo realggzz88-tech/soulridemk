@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState } from "react";
 import { Navigation, ExternalLink, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ const StartDrivingButton = ({
   className,
   variant = "primary",
 }: StartDrivingButtonProps) => {
+  const t = usePhrase();
   const [isLoading, setIsLoading] = useState(false);
 
   const openGoogleMaps = (originLat: number, originLng: number) => {
@@ -104,7 +106,7 @@ const StartDrivingButton = ({
         )}
         
         <span className="relative z-10">
-          {isLoading ? "Getting Location..." : "Start Driving Now"}
+          {isLoading ? t("drive.locating") : t("drive.now")}
         </span>
         
         <ExternalLink 
@@ -116,7 +118,7 @@ const StartDrivingButton = ({
       {/* Helper note */}
       {isHero && (
         <p className="text-xs text-muted-foreground/70 tracking-wide text-center">
-          Opens Google Maps — perfect for your ride
+          {t("drive.maps")}
         </p>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState } from "react";
 import { Share2, Link2, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -68,6 +69,7 @@ const ShareButtons = ({
   variant = "inline",
   spotName,
 }: ShareButtonsProps) => {
+  const t = usePhrase();
   const [copied, setCopied] = useState(false);
   const shareUrl = url || window.location.href;
   const shareText = spotName 
@@ -118,8 +120,8 @@ const ShareButtons = ({
       <div className={cn("flex items-center gap-2", className)}>
         <button
           onClick={handleCopyLink}
-          className={iconButtonClass}
-          aria-label="Copy link"
+          className={cn(iconButtonClass, "inline-flex h-11 w-11 items-center justify-center")}
+          aria-label={t("share.copy")}
         >
           {copied ? (
             <Check size={16} className="text-earth-green-glow" />
@@ -129,22 +131,22 @@ const ShareButtons = ({
         </button>
         <button
           onClick={handleWhatsAppShare}
-          className={iconButtonClass}
-          aria-label="Share on WhatsApp"
+          className={cn(iconButtonClass, "inline-flex h-11 w-11 items-center justify-center")}
+          aria-label={t("share.whatsapp")}
         >
           <WhatsAppIcon size={16} className={cn(iconClass, "text-muted-foreground group-hover/share:text-earth-green-glow")} />
         </button>
         <button
           onClick={handleFacebookShare}
-          className={iconButtonClass}
-          aria-label="Share on Facebook"
+          className={cn(iconButtonClass, "inline-flex h-11 w-11 items-center justify-center")}
+          aria-label={t("share.facebook")}
         >
           <FacebookIcon size={16} className={cn(iconClass, "text-muted-foreground group-hover/share:text-soul-amber")} />
         </button>
         <button
           onClick={handleInstagramShare}
-          className={iconButtonClass}
-          aria-label="Share on Instagram"
+          className={cn(iconButtonClass, "inline-flex h-11 w-11 items-center justify-center")}
+          aria-label={t("share.instagram")}
         >
           <InstagramIcon size={16} className={cn(iconClass, "text-muted-foreground group-hover/share:text-soul-amber")} />
         </button>
@@ -156,7 +158,7 @@ const ShareButtons = ({
     <div className={cn("space-y-4", className)}>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Share2 size={14} className="text-earth-green-glow" />
-        <span className="font-medium tracking-wide">Share this Soul Spot</span>
+        <span className="font-medium tracking-wide">{t("share.title")}</span>
       </div>
       <div className="flex items-center gap-3">
         <button
@@ -174,33 +176,33 @@ const ShareButtons = ({
           {copied ? (
             <>
               <Check size={16} />
-              <span>Copied!</span>
+              <span>{t("share.copied")}</span>
             </>
           ) : (
             <>
               <Link2 size={16} />
-              <span>Copy Link</span>
+              <span>{t("share.copy")}</span>
             </>
           )}
         </button>
         <button
           onClick={handleWhatsAppShare}
           className={cn(iconButtonClass, "w-11 h-11 flex items-center justify-center")}
-          aria-label="Share on WhatsApp"
+          aria-label={t("share.whatsapp")}
         >
           <WhatsAppIcon size={18} className={cn(iconClass, "text-muted-foreground group-hover/share:text-earth-green-glow")} />
         </button>
         <button
           onClick={handleFacebookShare}
           className={cn(iconButtonClass, "w-11 h-11 flex items-center justify-center")}
-          aria-label="Share on Facebook"
+          aria-label={t("share.facebook")}
         >
           <FacebookIcon size={18} className={cn(iconClass, "text-muted-foreground group-hover/share:text-soul-amber")} />
         </button>
         <button
           onClick={handleInstagramShare}
           className={cn(iconButtonClass, "w-11 h-11 flex items-center justify-center")}
-          aria-label="Share on Instagram"
+          aria-label={t("share.instagram")}
         >
           <InstagramIcon size={18} className={cn(iconClass, "text-muted-foreground group-hover/share:text-soul-amber")} />
         </button>

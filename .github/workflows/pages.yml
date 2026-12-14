@@ -1,7 +1,7 @@
 name: GitHub Pages
 
 # Publishes this repo's static build to GitHub Pages.
-# Does not deploy soulridemk.lovable.app or soulridemk.vercel.app.
+# Does not deploy production.
 on:
   push:
     branches:

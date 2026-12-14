@@ -1,8 +1,9 @@
+import { usePhrase } from "@/locales/phrase";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Spot } from "@/data/spots";
-import { macedonianLocations, foodDrinkStops } from "@/data/journeyData";
+import { foodDrinkStops, macedonianLocations, type Spot } from "@/lib/content";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 
 interface JourneyRouteMapProps {
   startLocation: typeof macedonianLocations[0];
@@ -12,6 +13,7 @@ interface JourneyRouteMapProps {
 }
 
 const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: JourneyRouteMapProps) => {
+  const t = usePhrase();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
 
@@ -32,8 +34,8 @@ const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: Journ
     mapInstanceRef.current = map;
 
     // Vintage earthy dark tiles
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    L.tileLayer(MAP_TILE_URL, {
+      attribution: MAP_TILE_ATTRIBUTION,
       subdomains: "abcd",
       maxZoom: 19,
       className: 'vintage-journey-tiles',
@@ -137,7 +139,7 @@ const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: Journ
       .addTo(map)
       .bindPopup(`
         <div style="text-align: center; padding: 8px; font-family: 'Bitter', serif;">
-          <strong style="color: hsl(140 22% 50%);">Start</strong>
+          <strong style="color: hsl(140 22% 50%);">${t("map.start")}</strong>
           <p style="margin: 4px 0 0; font-weight: 500; color: hsl(40 30% 92%);">${startLocation.name}</p>
         </div>
       `, { className: 'vintage-journey-popup' });
@@ -151,7 +153,7 @@ const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: Journ
         .addTo(map)
         .bindPopup(`
           <div style="min-width: 200px; padding: 8px; font-family: 'Libre Baskerville', serif;">
-            <img src="${spot.images[0]}" alt="${spot.title}" style="width: 100%; height: 80px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; filter: sepia(10%) saturate(90%);" />
+            <img src="${spot.images[0] ?? ""}" alt="${spot.title.replace(/"/g, "")}" loading="lazy" style="width: 100%; height: 80px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; filter: sepia(10%) saturate(90%);" onerror="this.onerror=null;this.src='${import.meta.env.BASE_URL}image-fallback.svg'" />
             <strong style="display: block; margin-bottom: 4px; color: hsl(40 30% 92%); font-family: 'Bitter', serif;">${spot.title}</strong>
             <em style="color: hsl(20 45% 55%); font-size: 12px; font-family: 'Caveat', cursive;">"${spot.poeticTagline}"</em>
           </div>
@@ -179,7 +181,7 @@ const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: Journ
       .addTo(map)
       .bindPopup(`
         <div style="text-align: center; padding: 8px; font-family: 'Bitter', serif;">
-          <strong style="color: hsl(20 45% 55%);">Destination</strong>
+          <strong style="color: hsl(20 45% 55%);">${t("map.destination")}</strong>
           <p style="margin: 4px 0 0; font-weight: 500; color: hsl(40 30% 92%);">${endLocation.name}</p>
         </div>
       `, { className: 'vintage-journey-popup' });

@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState, useRef, useEffect } from "react";
 import { MapPin, ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ const LocationCombobox = ({
   label,
   iconColor = "text-earth-green-glow",
 }: LocationComboboxProps) => {
+  const t = usePhrase();
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState(value);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -127,7 +129,7 @@ const LocationCombobox = ({
           <div className="absolute top-full left-0 right-0 mt-2 bg-background border border-border/50 rounded-xl shadow-2xl z-50 max-h-60 overflow-y-auto">
             {filteredLocations.length === 0 ? (
               <div className="px-4 py-3 text-sm text-muted-foreground">
-                Нема пронајдени локации. Внесете слободно за прилагодена локација.
+                {t("planner.none")}
               </div>
             ) : (
               filteredLocations.map((loc) => (

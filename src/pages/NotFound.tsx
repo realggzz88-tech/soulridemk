@@ -1,9 +1,15 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Home, MapPin, Compass } from "lucide-react";
+import Seo from "@/components/Seo";
+import { notFoundSeo, seoLine } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
 
 const NotFound = () => {
+  const t = usePhrase();
+  const { lang } = useLang();
   const location = useLocation();
 
   useEffect(() => {
@@ -13,6 +19,12 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: 'hsl(20 15% 8%)' }}>
+      <Seo
+        title={seoLine(lang, notFoundSeo.title)}
+        description={seoLine(lang, notFoundSeo.description)}
+        path={location.pathname}
+        noindex
+      />
       <div className="text-center max-w-lg">
         {/* Lost rider illustration */}
         <div 
@@ -47,7 +59,7 @@ const NotFound = () => {
             fontSize: '1.5rem',
           }}
         >
-          "Патот што го барате талка некаде надвор од картата..."
+          {t("notFound.quote")}
         </p>
 
         <p 
@@ -57,7 +69,7 @@ const NotFound = () => {
             lineHeight: '1.7',
           }}
         >
-          Дури и најдобрите возачи понекогаш залутуваат. Ајде да ве вратиме на патиштата со душа.
+          {t("notFound.body")}
         </p>
 
         {/* Navigation options */}
@@ -67,7 +79,7 @@ const NotFound = () => {
             className="btn-primary inline-flex items-center justify-center gap-2"
           >
             <Home size={18} />
-            Врати се дома
+            {t("notFound.home")}
           </Link>
           
           <Link 
@@ -75,7 +87,7 @@ const NotFound = () => {
             className="btn-secondary inline-flex items-center justify-center gap-2"
           >
             <MapPin size={18} />
-            Истражи места
+            {t("notFound.spots")}
           </Link>
         </div>
 

@@ -1,22 +1,36 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { getRouteById, routes } from "@/data/routes";
-import { spots as allSpots } from "@/data/spots";
+import { useUiRoute, useUiRoutes, useUiSpots } from "@/lib/content";
+import { SmartImage } from "@/components/SmartImage";
 import { 
   ArrowLeft, Clock, MapPin, Mountain, ChevronRight, Star, Navigation, 
   Share2, Copy, Compass, AlertTriangle, Check, Utensils, Route, Eye, Info,
   Fuel, Sun, TrendingUp, Coffee, Bed, Camera
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState, useEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo } from "react";
 import { toast } from "@/hooks/use-toast";
-import RouteMap from "@/components/RouteMap";
 import { StartRouteButton } from "@/components/StartDrivingButton";
 import RoutePhotoSlider from "@/components/RoutePhotoSlider";
+import { DeferMount } from "@/components/DeferMount";
+import { MapPlaceholder } from "@/components/MapPlaceholder";
+import Seo from "@/components/Seo";
+import { routeSeo } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
+import { routeText } from "@/lib/place-copy";
+import { usePhrase } from "@/locales/phrase";
+
+const RouteMap = lazy(() => import("@/components/RouteMap"));
+const routeMapFrame = "h-[300px] sm:h-[400px] md:h-[500px]";
 
 const RouteDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const route = getRouteById(id || "");
+  const route = useUiRoute(id);
+  const { lang } = useLang();
+  const t = usePhrase();
+  const text = routeText(route?.id, lang, route);
+  const routes = useUiRoutes();
+  const allSpots = useUiSpots();
   const [copied, setCopied] = useState(false);
 
   // Scroll to top on mount
@@ -30,7 +44,7 @@ const RouteDetailPage = () => {
     return route.spotIds
       .map(spotId => allSpots.find(s => s.id === spotId))
       .filter((spot): spot is NonNullable<typeof spot> => spot !== undefined);
-  }, [route]);
+  }, [route, allSpots]);
 
   // Generate photos for slider from route spots
   const sliderPhotos = useMemo(() => {
@@ -43,23 +57,29 @@ const RouteDetailPage = () => {
       "Nature's masterpiece unfolds",
     ];
     
-    return routeSpots.slice(0, 6).flatMap((spot, spotIndex) => 
-      spot.images.slice(0, 1).map((img, imgIndex) => ({
-        url: img,
+    return routeSpots.slice(0, 6).flatMap((spot, spotIndex) =>
+      spot.photos.slice(0, 1).map((photo) => ({
+        photo,
         title: spot.title,
-        caption: `${poeticCaptions[spotIndex % poeticCaptions.length]}: ${spot.title.split(' ').slice(0, 3).join(' ')}`
-      }))
+        caption: `${poeticCaptions[spotIndex % poeticCaptions.length]}: ${spot.title.split(" ").slice(0, 3).join(" ")}`,
+      })),
     );
   }, [routeSpots]);
 
   if (!route) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+        <Seo
+          title={t("missing.routeTitle")}
+          description="Оваа рута го нема во SoulRide. Врати се на списокот и избери друга рута низ Македонија."
+          path={`/routes/${id ?? ""}`}
+          noindex
+        />
         <div className="text-center animate-fade-up">
-          <h1 className="font-display text-4xl mb-4">Route Not Found</h1>
-          <p className="text-muted-foreground mb-6">The soul route you seek has wandered off the map.</p>
+          <h1 className="font-display text-4xl mb-4">{t("missing.routeTitle")}</h1>
+          <p className="text-muted-foreground mb-6">{t("missing.routeBody")}</p>
           <Link to="/" className="text-earth-green-glow hover:underline">
-            Return to homepage
+            {t("missing.routeHome")}
           </Link>
         </div>
       </div>
@@ -68,7 +88,7 @@ const RouteDetailPage = () => {
 
   // Share functionality
   const handleShare = async () => {
-    const shareText = `🏍️ ${route.title} | Soulride Macedonia\n\n"${route.poeticTagline}"\n\n📍 ${route.distance} • ⏱️ ${route.duration} • 🎯 ${route.spotIds.length} stops\n\n`;
+    const shareText = `🏍️ ${text.title} | Soulride Macedonia\n\n"${text.tagline}"\n\n📍 ${route.distance} • ⏱️ ${route.duration} • 🎯 ${route.spotIds.length} stops\n\n`;
     const shareUrl = window.location.href;
 
     try {
@@ -88,10 +108,13 @@ const RouteDetailPage = () => {
     }
   };
 
+  const meta = routeSeo(route);
+
   return (
-    <div className="min-h-screen page-enter grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
+    <div className="min-h-screen grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
+      <Seo title={lang === "mk" ? `${text.title} · Рута` : meta.title} description={lang === "mk" ? text.description : meta.description} path={meta.path} />
       {/* Hero Photo Slider - Immediate Visual Impact */}
-      <RoutePhotoSlider photos={sliderPhotos} routeTitle={route.title} />
+      <RoutePhotoSlider photos={sliderPhotos} routeTitle={text.title} />
       {/* Compact Header with Route Info */}
       <section className="pt-24 pb-6 px-4 md:px-8 bg-gradient-to-b from-background via-secondary/10 to-transparent">
         <div className="max-w-7xl mx-auto">
@@ -101,7 +124,7 @@ const RouteDetailPage = () => {
             className="flex items-center gap-2 px-4 py-2 mb-4 rounded-full bg-muted/30 backdrop-blur-sm border border-border/50 text-foreground hover:bg-muted/50 transition-all"
           >
             <ArrowLeft size={18} />
-            <span className="text-sm">Back</span>
+            <span className="text-sm">{t("missing.back")}</span>
           </button>
 
           {/* Route Header */}
@@ -124,10 +147,10 @@ const RouteDetailPage = () => {
 
               {/* Title & Tagline */}
               <p className="text-earth-green-glow text-sm italic mb-2 tracking-wider">
-                "{route.poeticTagline}"
+                {`“${text.tagline}”`}
               </p>
               <h1 className="font-display text-3xl md:text-4xl lg:text-5xl tracking-wider text-gradient-glow">
-                {route.title}
+                {text.title}
               </h1>
             </div>
 
@@ -166,7 +189,7 @@ const RouteDetailPage = () => {
               <div className="p-2 rounded-lg bg-earth-green/20">
                 <Compass size={20} className="text-earth-green-glow" />
               </div>
-              <h2 className="font-display text-xl md:text-2xl tracking-wider">ROUTE MAP</h2>
+              <h2 className="font-display text-xl md:text-2xl tracking-wider">{t("detail.routeMap")}</h2>
             </div>
             
             {/* Start Route Button - Desktop */}
@@ -180,7 +203,13 @@ const RouteDetailPage = () => {
             />
           </div>
           
-          <RouteMap spots={routeSpots} routeTitle={route.title} />
+          <DeferMount
+            fallback={(activate) => <MapPlaceholder onActivate={activate} className={routeMapFrame} />}
+          >
+            <Suspense fallback={<MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />}>
+              <RouteMap spots={routeSpots} routeTitle={text.title} />
+            </Suspense>
+          </DeferMount>
 
           {/* Mobile Start Button */}
           <div className="mt-4 flex justify-center md:hidden">
@@ -195,7 +224,7 @@ const RouteDetailPage = () => {
 
           {/* Map Note */}
           <p className="text-xs text-muted-foreground text-center mt-3 tracking-wide">
-            📍 Enable GPS for routes from your location • Green-amber line shows your journey
+            {t("detail.gpsNote")}
           </p>
         </div>
       </section>
@@ -207,7 +236,7 @@ const RouteDetailPage = () => {
           {/* Poetic Intro */}
           <div className="text-center mb-10">
             <p className="text-earth-green-glow italic text-lg tracking-wide">
-              ✦ Savor the soul of the ride with these stops ✦
+              {t("detail.savor")}
             </p>
           </div>
 
@@ -220,11 +249,11 @@ const RouteDetailPage = () => {
                   <div className="flex items-center gap-3 mb-2">
                     <Eye size={20} className="text-soul-amber" style={{ filter: "drop-shadow(0 0 6px hsl(32 85% 52% / 0.5))" }} />
                     <h3 className="font-display text-xl tracking-wider text-gradient-card">
-                      VIEWS & SPOTS ON THIS ROUTE
+                      {t("detail.viewsOnRoute")}
                     </h3>
                   </div>
                   <p className="text-xs text-muted-foreground mb-5 ml-8">
-                    Scenic viewpoints in sequence — each a reason to pause
+                    {t("detail.viewpoints")}
                   </p>
                   
                   <div className="space-y-0">
@@ -281,11 +310,11 @@ const RouteDetailPage = () => {
                   <div className="flex items-center gap-3 mb-2">
                     <Coffee size={20} className="text-earth-green-glow" style={{ filter: "drop-shadow(0 0 6px hsl(160 50% 45% / 0.5))" }} />
                     <h3 className="font-display text-lg tracking-wider text-gradient-card">
-                      EAT & REST STOPS
+                      {t("detail.eat")}
                     </h3>
                   </div>
                   <p className="text-xs text-muted-foreground mb-5 ml-8">
-                    Refuel body and soul along the way
+                    {t("detail.refuel")}
                   </p>
                   
                   <ul className="space-y-4">
@@ -332,11 +361,11 @@ const RouteDetailPage = () => {
                 <div className="flex items-center gap-3 mb-2">
                   <Route size={20} className="text-mountain-blue" style={{ filter: "drop-shadow(0 0 6px hsl(215 50% 55% / 0.5))" }} />
                   <h3 className="font-display text-lg tracking-wider text-gradient-card">
-                    ROUTE ESSENTIALS
+                    {t("detail.essentials")}
                   </h3>
                 </div>
                 <p className="text-xs text-muted-foreground mb-5 ml-8">
-                  Know the road before you ride
+                  {t("detail.know")}
                 </p>
                 
                 {/* Table-style details */}
@@ -344,42 +373,42 @@ const RouteDetailPage = () => {
                   <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <MapPin size={14} className="text-soul-amber" />
-                      Distance
+                      {t("detail.distance")}
                     </span>
                     <span className="font-medium text-foreground">{route.distance}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Clock size={14} className="text-earth-green-glow" />
-                      Duration
+                      {t("detail.duration")}
                     </span>
                     <span className="font-medium text-foreground">{route.duration}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <TrendingUp size={14} className="text-mountain-blue" />
-                      Elevation
+                      {t("detail.elevation")}
                     </span>
                     <span className="font-medium text-foreground text-right max-w-[55%]">{route.routeDetails.elevation}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Route size={14} className="text-muted-foreground" />
-                      Road
+                      {t("detail.road")}
                     </span>
                     <span className="font-medium text-foreground text-right max-w-[55%]">{route.routeDetails.roadCondition}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Sun size={14} className="text-soul-amber" />
-                      Best Season
+                      {t("detail.season")}
                     </span>
                     <span className="font-medium text-earth-green-glow">{route.routeDetails.bestSeason}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Fuel size={14} className="text-destructive" />
-                      Fuel
+                      {t("detail.fuel")}
                     </span>
                     <span className="font-medium text-soul-amber text-right max-w-[55%]">{route.routeDetails.fuelStops}</span>
                   </div>
@@ -393,15 +422,15 @@ const RouteDetailPage = () => {
                 <div className="flex items-center gap-3 mb-2">
                   <AlertTriangle size={20} className="text-soul-amber" style={{ filter: "drop-shadow(0 0 6px hsl(32 85% 52% / 0.5))" }} />
                   <h3 className="font-display text-lg tracking-wider text-soul-amber">
-                    RIDER TIPS
+                    {t("detail.riderTips")}
                   </h3>
                 </div>
                 <p className="text-xs text-muted-foreground mb-5 ml-8">
-                  Wisdom from those who've ridden before
+                  {t("detail.wisdom")}
                 </p>
                 
                 <ul className="space-y-3">
-                  {route.riderTips.map((tip, index) => (
+                  {text.tips.map((tip, index) => (
                     <li key={index} className="flex items-start gap-3 text-sm p-3 rounded-lg bg-soul-amber/5 border border-soul-amber/10">
                       <span className="text-soul-amber font-display mt-0.5">{index + 1}.</span>
                       <span className="text-foreground/90">{tip}</span>
@@ -419,10 +448,10 @@ const RouteDetailPage = () => {
         <div className="max-w-4xl mx-auto text-center">
           <div className="flex items-center justify-center gap-3 mb-6">
             <Info size={20} className="text-earth-green-glow" />
-            <h3 className="font-display text-xl tracking-wider text-gradient-card">THE JOURNEY</h3>
+            <h3 className="font-display text-xl tracking-wider text-gradient-card">{t("detail.journey")}</h3>
           </div>
           <p className="text-foreground/90 leading-relaxed text-lg tracking-wide italic">
-            {route.longDescription}
+            {text.long}
           </p>
         </div>
       </section>
@@ -431,7 +460,7 @@ const RouteDetailPage = () => {
       <section className="py-12 px-4 md:px-8 bg-gradient-to-b from-secondary/20 to-background">
         <div className="max-w-7xl mx-auto">
           <h2 className="font-display text-2xl tracking-wider mb-8 text-center text-gradient-subtle">
-            MORE SOUL ROUTES
+            {t("detail.more")}
           </h2>
           <div className="grid md:grid-cols-3 gap-6 mb-10">
             {routes
@@ -443,10 +472,11 @@ const RouteDetailPage = () => {
                   to={`/routes/${otherRoute.id}`}
                   className="group relative h-[200px] rounded-xl overflow-hidden border border-border/30 hover:border-earth-green/50 transition-all duration-300"
                 >
-                  <img
-                    src={otherRoute.mainImage}
+                  <SmartImage
+                    photo={otherRoute.photos[0]}
                     alt={otherRoute.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    variant="card"
+                    imgClassName="group-hover:scale-110 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
                   <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 40px 10px hsl(0 0% 0% / 0.4)' }} />
@@ -470,7 +500,7 @@ const RouteDetailPage = () => {
               className="group flex items-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-r from-earth-green/20 via-muted/30 to-soul-amber/20 border border-border/50 hover:border-earth-green/50 transition-all duration-300 hover:shadow-[0_0_30px_hsl(160_40%_28%/0.3)]"
             >
               <ArrowLeft size={18} className="text-earth-green-glow group-hover:-translate-x-1 transition-transform" />
-              <span className="font-display tracking-wider text-foreground">BACK TO ALL ROUTES</span>
+              <span className="font-display tracking-wider text-foreground">{t("detail.backRoutes")}</span>
               <Compass size={16} className="text-soul-amber" />
             </Link>
           </div>

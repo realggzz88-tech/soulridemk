@@ -1,26 +1,30 @@
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, X, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Photo } from "@/lib/content";
+import { SmartImage } from "@/components/SmartImage";
 
 interface ImageCarouselProps {
-  images: string[];
+  photos: Photo[];
   title: string;
   poeticTagline?: string;
 }
 
-// Poetic captions for carousel images
-const poeticCaptions = [
-  "The moment the horizon opens",
-  "Where silence speaks in colors",
-  "A breath before the infinite",
-  "Time pauses, beauty remains",
-  "The road's secret whispered here",
-  "Where earth meets sky in reverence",
-  "A view that changes everything",
-  "The world, distilled to wonder",
+const captionKeys = [
+  "carousel.caption0",
+  "carousel.caption1",
+  "carousel.caption2",
+  "carousel.caption3",
+  "carousel.caption4",
+  "carousel.caption5",
+  "carousel.caption6",
+  "carousel.caption7",
 ];
 
-const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => {
+const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselProps) => {
+  const t = usePhrase();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -75,9 +79,7 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isFullscreen, goToPrevious, goToNext]);
 
-  const getCaption = (index: number) => {
-    return poeticCaptions[index % poeticCaptions.length];
-  };
+  const getCaption = (index: number) => t(captionKeys[index % captionKeys.length] ?? "carousel.caption0");
 
   const parallaxOffset = scrollY * 0.3;
 
@@ -97,7 +99,7 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
         <div className="relative w-full h-full flex items-center justify-center p-8 md:p-16">
           {images.map((image, index) => (
             <div
-              key={index}
+              key={image.key}
               className={cn(
                 "absolute inset-8 md:inset-16 transition-all duration-700 ease-out",
                 index === currentIndex 
@@ -105,10 +107,12 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
                   : "opacity-0 scale-95"
               )}
             >
-              <img
-                src={image}
-                alt={`${title} - Image ${index + 1}`}
-                className="w-full h-full object-contain"
+              <SmartImage
+                photo={image}
+                variant="gallery"
+                alt={title}
+                imgClassName="object-contain"
+                showCredit
               />
             </div>
           ))}
@@ -121,7 +125,7 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
                 isTransitioning ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"
               )}
             >
-              "{getCaption(currentIndex)}"
+              {`“${getCaption(currentIndex)}”`}
             </p>
             <p className="text-muted-foreground text-sm mt-2">{title}</p>
           </div>
@@ -174,7 +178,7 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
       >
         {images.map((image, index) => (
           <div
-            key={index}
+            key={image.key}
             className={cn(
               "absolute inset-0 transition-all duration-700 ease-in-out",
               index === currentIndex 
@@ -182,11 +186,13 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
                 : "opacity-0 scale-105"
             )}
           >
-            <img
-              src={image}
-              alt={`${title} - Image ${index + 1}`}
-              className="w-full h-full object-cover"
-              style={{ transform: `scale(${1 + parallaxOffset * 0.0003})` }}
+            <SmartImage
+              photo={image}
+              variant="gallery"
+              alt={title}
+              imgClassName="object-cover"
+              imgStyle={{ transform: `scale(${1 + parallaxOffset * 0.0003})` }}
+              showCredit={index === currentIndex}
             />
           </div>
         ))}
@@ -211,7 +217,7 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
           )}
           style={{ textShadow: '0 2px 10px hsl(0 0% 0% / 0.6)' }}
         >
-          "{getCaption(currentIndex)}"
+          {`“${getCaption(currentIndex)}”`}
         </p>
       </div>
 
@@ -231,7 +237,7 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
       <button
         onClick={() => setIsFullscreen(true)}
         className="absolute top-6 right-6 p-2 rounded-full bg-background/50 backdrop-blur-sm border border-border/50 text-foreground hover:bg-background/80 transition-all duration-300 opacity-0 group-hover:opacity-100"
-        aria-label="View fullscreen"
+        aria-label={t("carousel.fullscreen")}
       >
         <Maximize2 size={18} />
       </button>
@@ -240,14 +246,14 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
       <button
         onClick={goToPrevious}
         className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-background/50 backdrop-blur-sm border border-border/50 text-foreground hover:bg-background/80 transition-all duration-300 opacity-60 sm:opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-95"
-        aria-label="Previous image"
+        aria-label={t("carousel.previousImage")}
       >
         <ChevronLeft size={20} className="sm:w-6 sm:h-6" />
       </button>
       <button
         onClick={goToNext}
         className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-background/50 backdrop-blur-sm border border-border/50 text-foreground hover:bg-background/80 transition-all duration-300 opacity-60 sm:opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-95"
-        aria-label="Next image"
+        aria-label={t("carousel.nextImage")}
       >
         <ChevronRight size={20} className="sm:w-6 sm:h-6" />
       </button>
@@ -269,7 +275,7 @@ const ImageCarousel = ({ images, title, poeticTagline }: ImageCarouselProps) => 
                 ? "bg-soul-amber w-6 sm:w-8 shadow-[0_0_12px_hsl(var(--amber-soul)/0.6)]"
                 : "bg-foreground/30 w-1.5 sm:w-2 hover:bg-foreground/50"
             )}
-            aria-label={`Go to image ${index + 1}`}
+            aria-label={fill(t("carousel.goToImage"), { n: index + 1 })}
           />
         ))}
       </div>

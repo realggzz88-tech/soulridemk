@@ -1,9 +1,13 @@
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Photo } from "@/lib/content";
+import { SmartImage } from "./SmartImage";
 
 interface RoutePhoto {
-  url: string;
+  photo: Photo;
   title: string;
   caption: string;
 }
@@ -14,6 +18,7 @@ interface RoutePhotoSliderProps {
 }
 
 const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
+  const t = usePhrase();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -58,20 +63,17 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
       {/* Photo Slides */}
       {photos.map((photo, index) => (
         <div
-          key={`${photo.url}-${index}`}
+          key={`${photo.photo.key}-${index}`}
           className={cn(
             "absolute inset-0 transition-all duration-[800ms] ease-out",
             index === currentIndex ? "opacity-100" : "opacity-0"
           )}
         >
-          <img
-            src={photo.url}
+          <SmartImage
+            photo={photo.photo}
             alt={photo.title}
-            className="w-full h-full object-cover"
-            style={{ 
-              filter: 'brightness(0.5) contrast(1.1) saturate(0.9)',
-              objectPosition: 'center 40%'
-            }}
+            variant="hero"
+            imgStyle={{ filter: "brightness(0.5) contrast(1.1) saturate(0.9)" }}
           />
         </div>
       ))}
@@ -90,7 +92,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
 
       {/* Content Overlay */}
       <div className="absolute inset-0 flex flex-col items-center justify-center z-10 px-4">
-        {/* Route Title */}
+        {/* {t("profile.routeTitle")} */}
         <p 
           className="text-xs md:text-sm uppercase tracking-[0.3em] mb-3"
           style={{ 
@@ -136,14 +138,14 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
           <button
             onClick={goToPrevious}
             className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-[hsl(220_20%_10%/0.5)] backdrop-blur-sm border border-[hsl(0_0%_100%/0.1)] text-[hsl(0_0%_90%)] hover:bg-[hsl(220_20%_15%/0.7)] hover:border-[hsl(32_50%_50%/0.3)] transition-all duration-300"
-            aria-label="Previous photo"
+            aria-label={t("carousel.previous")}
           >
             <ChevronLeft size={20} />
           </button>
           <button
             onClick={goToNext}
             className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-[hsl(220_20%_10%/0.5)] backdrop-blur-sm border border-[hsl(0_0%_100%/0.1)] text-[hsl(0_0%_90%)] hover:bg-[hsl(220_20%_15%/0.7)] hover:border-[hsl(32_50%_50%/0.3)] transition-all duration-300"
-            aria-label="Next photo"
+            aria-label={t("carousel.next")}
           >
             <ChevronRight size={20} />
           </button>
@@ -169,7 +171,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
                   : "w-2 h-2 bg-[hsl(0_0%_100%/0.3)] hover:bg-[hsl(0_0%_100%/0.5)]"
               )}
               style={index === currentIndex ? { boxShadow: '0 0 12px hsl(32 55% 45% / 0.5)' } : {}}
-              aria-label={`Go to photo ${index + 1}`}
+              aria-label={fill(t("carousel.goToPhoto"), { n: index + 1 })}
             />
           ))}
         </div>

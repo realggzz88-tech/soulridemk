@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
-import { allTags, regions, type Region } from "@/data/spots";
+import { allTags, regions, type Region } from "@/lib/content";
 import { Filter, MapPin } from "lucide-react";
+import { usePhrase } from "@/locales/phrase";
 
 interface TagFilterProps {
   selectedTags: string[];
@@ -17,7 +18,9 @@ const TagFilter = ({
   selectedRegion = "All",
   onRegionChange
 }: TagFilterProps) => {
+  const t = usePhrase();
   const filterTags = ["Viewpoints", "Views", "Roads", "Nature", "Cultural", "Waterfalls", "Fortress", "Mountain", "Adventure", "Hidden Gem"];
+  const regionLabel = (region: string) => (region === "All" ? t("spots.wholeCountry") : t(`spots.${region.toLowerCase()}`));
 
   return (
     <div className="relative space-y-4">
@@ -28,7 +31,7 @@ const TagFilter = ({
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MapPin size={18} className="text-soul-amber" />
-                <span className="text-sm font-medium uppercase tracking-wider">Region</span>
+                <span className="text-sm font-medium uppercase tracking-wider">{t("spots.region")}</span>
               </div>
               
               <div className="flex flex-wrap gap-2">
@@ -39,11 +42,11 @@ const TagFilter = ({
                     className={cn(
                       "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300",
                       selectedRegion === region
-                        ? "bg-soul-amber text-primary-foreground shadow-[0_0_20px_hsl(var(--amber-soul)/0.3)]"
-                        : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
+                        ? "bg-primary text-primary-foreground shadow-glow"
+                        : "bg-muted text-foreground border border-border/50 hover:bg-secondary"
                     )}
                   >
-                    {region === "All" ? "Whole Country" : `${region}ern Macedonia`}
+                    {regionLabel(region)}
                   </button>
                 ))}
               </div>
@@ -59,7 +62,7 @@ const TagFilter = ({
             {/* Label */}
             <div className="flex items-center gap-2 text-muted-foreground">
               <Filter size={18} />
-              <span className="text-sm font-medium uppercase tracking-wider">Filter by</span>
+              <span className="text-sm font-medium uppercase tracking-wider">{t("spots.filterBy")}</span>
             </div>
 
             {/* Tags */}
@@ -75,7 +78,7 @@ const TagFilter = ({
                       : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
                   )}
                 >
-                  {tag}
+                  {t(`tags.${tag}`)}
                 </button>
               ))}
             </div>
@@ -86,7 +89,7 @@ const TagFilter = ({
                 onClick={onClearAll}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-4"
               >
-                Clear all
+                {t("spots.clearShort")}
               </button>
             )}
           </div>
@@ -95,16 +98,16 @@ const TagFilter = ({
           {(selectedTags.length > 0 || selectedRegion !== "All") && (
             <div className="mt-4 pt-4 border-t border-border/50">
               <p className="text-sm text-muted-foreground">
-                Showing spots
+                {t("spots.showing")}
                 {selectedRegion !== "All" && (
-                  <span> in <span className="text-soul-amber">{selectedRegion}ern Macedonia</span></span>
+                  <span> {t("spots.inRegion")} <span className="text-soul-amber">{regionLabel(selectedRegion)}</span></span>
                 )}
                 {selectedTags.length > 0 && (
                   <span>
-                    {selectedRegion !== "All" ? " with: " : " with: "}
+                    {" "}{t("spots.withTags")}{" "}
                     {selectedTags.map((tag, i) => (
                       <span key={tag}>
-                        <span className="text-earth-green-glow">{tag}</span>
+                        <span className="text-earth-green-glow">{t(`tags.${tag}`)}</span>
                         {i < selectedTags.length - 1 && ", "}
                       </span>
                     ))}

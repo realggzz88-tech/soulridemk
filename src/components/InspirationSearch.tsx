@@ -1,10 +1,14 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, ArrowRight, Search, Compass } from "lucide-react";
 import { motion } from "framer-motion";
-import { spots, type Spot } from "@/data/spots";
+import { useUiSpots, type Spot } from "@/lib/content";
+import { SmartImage } from "./SmartImage";
 
 const InspirationSearch = () => {
+  const t = usePhrase();
+  const spots = useUiSpots();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Spot[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
@@ -132,7 +136,7 @@ const InspirationSearch = () => {
                 color: 'hsl(140 22% 60%)',
               }}
             >
-              Soul-Powered Discovery
+              {t("showcase.seekOverline")}
             </span>
           </motion.div>
           
@@ -149,7 +153,7 @@ const InspirationSearch = () => {
               textShadow: '2px 2px 0 hsl(0 0% 0% / 0.4)',
             }}
           >
-            SEEK YOUR RIDE
+            {t("showcase.seekTitle")}
           </motion.h2>
           
           <motion.p 
@@ -163,7 +167,7 @@ const InspirationSearch = () => {
               color: 'hsl(35 50% 55%)',
             }}
           >
-            Whisper your wanderlust and let the road reveal itself
+            {t("showcase.seekLead")}
           </motion.p>
         </div>
 
@@ -188,7 +192,7 @@ const InspirationSearch = () => {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Whisper your ride mood... 'sunset twists', 'serene hidden lake'"
+                  placeholder={t("showcase.mood")}
                   className="flex-1 bg-transparent py-3 focus:outline-none text-base md:text-lg"
                   style={{
                     fontFamily: "'Special Elite', monospace",
@@ -202,11 +206,11 @@ const InspirationSearch = () => {
                 className="btn-soul-primary flex items-center justify-center gap-2 px-6 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSearching ? (
-                  <span className="animate-pulse">Seeking...</span>
+                  <span className="animate-pulse">{t("showcase.seeking")}</span>
                 ) : (
                   <>
                     <Sparkles size={16} />
-                    <span>Seek Inspiration</span>
+                    <span>{t("showcase.seek")}</span>
                   </>
                 )}
               </button>
@@ -229,7 +233,7 @@ const InspirationSearch = () => {
                 color: 'hsl(35 15% 50%)',
               }}
             >
-              Try:
+              {t("showcase.try")}
             </span>
             {suggestedQueries.map((suggestion) => (
               <button
@@ -269,7 +273,7 @@ const InspirationSearch = () => {
                         color: 'hsl(40 30% 94%)',
                       }}
                     >
-                      SOUL MATCHES
+                      {t("showcase.matches")}
                     </h3>
                     <Sparkles size={18} style={{ color: 'hsl(35 50% 55%)' }} />
                     <div className="h-px w-12" style={{ background: 'linear-gradient(90deg, hsl(140 22% 42% / 0.5), transparent)' }} />
@@ -299,7 +303,7 @@ const InspirationSearch = () => {
                       color: 'hsl(140 22% 55%)',
                     }}
                   >
-                    <span>Seek again</span>
+                    <span>{t("showcase.seekAgain")}</span>
                   </button>
                 </div>
                 
@@ -323,11 +327,12 @@ const InspirationSearch = () => {
                       >
                         {/* Image with sepia */}
                         <div className="relative aspect-[3/2] overflow-hidden">
-                          <img
-                            src={spot.images[0]}
+                          <SmartImage
+                            photo={spot.photos[0]}
                             alt={spot.title}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                            style={{ filter: 'sepia(15%) saturate(85%)' }}
+                            variant="card"
+                            imgClassName="transition-transform duration-700 group-hover:scale-110"
+                            imgStyle={{ filter: "sepia(15%) saturate(85%)" }}
                           />
                           
                           <div 
@@ -407,7 +412,7 @@ const InspirationSearch = () => {
                       color: 'hsl(140 22% 55%)',
                     }}
                   >
-                    <span>Explore all destinations</span>
+                    <span>{t("showcase.allDestinations")}</span>
                     <ArrowRight size={18} className="arrow-icon transition-transform" />
                   </Link>
                 </div>
@@ -428,14 +433,14 @@ const InspirationSearch = () => {
                     color: 'hsl(40 15% 55%)',
                   }}
                 >
-                  No spots matched your vision, but the road has more secrets...
+                  {t("showcase.noVision")}
                 </p>
                 <Link
                   to="/spots"
                   className="inline-flex items-center gap-2 transition-colors"
                   style={{ color: 'hsl(140 22% 55%)' }}
                 >
-                  <span>Explore all spots</span>
+                  <span>{t("showcase.allSpots")}</span>
                   <ArrowRight size={16} />
                 </Link>
               </div>

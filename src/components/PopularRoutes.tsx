@@ -1,11 +1,15 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Clock, Route, ChevronRight, Star, Mountain, MapPin, Compass } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { popularRoutes } from "@/data/journeyData";
+import { popularRoutes, useUiSpots } from "@/lib/content";
+import { SmartImage } from "./SmartImage";
 
 const PopularRoutes = () => {
+  const t = usePhrase();
+  const spots = useUiSpots();
   const [hoveredRoute, setHoveredRoute] = useState<string | null>(null);
 
   const difficultyStyles = {
@@ -67,7 +71,7 @@ const PopularRoutes = () => {
                 color: 'hsl(35 50% 60%)',
               }}
             >
-              Омилени рути
+              {t("popular.overline")}
             </span>
           </motion.div>
           
@@ -85,7 +89,7 @@ const PopularRoutes = () => {
               textShadow: '2px 2px 0 hsl(0 0% 0% / 0.4)',
             }}
           >
-            НАЈОМИЛЕНИ РУТИ
+            {t("popular.title")}
           </motion.h2>
           
           {/* Handwritten subtitle */}
@@ -100,7 +104,7 @@ const PopularRoutes = () => {
               color: 'hsl(140 22% 55%)',
             }}
           >
-            Селектирани рути тестирани од возачи со душа. Кликни на рута за да го пополниш планерот.
+            {t("popular.body")}
           </motion.p>
         </div>
 
@@ -108,6 +112,9 @@ const PopularRoutes = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {popularRoutes.map((route, index) => {
             const difficulty = difficultyStyles[route.difficulty];
+            const photo = route.spotIds
+              .map((id) => spots.find((spot) => spot.id === id)?.photos[0])
+              .find((item) => item);
             return (
               <motion.div
                 key={route.id}
@@ -134,11 +141,12 @@ const PopularRoutes = () => {
               >
                 {/* Polaroid-style image with sepia */}
                 <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={route.image}
+                  <SmartImage
+                    photo={photo}
                     alt={route.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    style={{ filter: 'sepia(15%) saturate(85%)' }}
+                    variant="card"
+                    imgClassName="transition-transform duration-700 group-hover:scale-110"
+                    imgStyle={{ filter: "sepia(15%) saturate(85%)" }}
                   />
                   {/* Vintage gradient overlay */}
                   <div 
@@ -276,7 +284,7 @@ const PopularRoutes = () => {
                     }}
                   >
                     <Compass size={14} />
-                    <span className="text-sm">Планирај го ова патување</span>
+                    <span className="text-sm">{t("popular.plan")}</span>
                   </button>
                 </div>
               </motion.div>
@@ -294,7 +302,7 @@ const PopularRoutes = () => {
               fontFamily: "'Bitter', serif",
             }}
           >
-            <span>Истражи ги сите рути</span>
+            <span>{t("home.allRoutes")}</span>
             <ChevronRight size={18} className="arrow-icon transition-transform" />
           </Link>
         </div>

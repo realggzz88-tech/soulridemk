@@ -1,8 +1,10 @@
+import { usePhrase } from "@/locales/phrase";
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { Map as LeafletMap, Marker } from "leaflet";
-import type { Spot } from "@/data/spots";
+import type { Spot } from "@/lib/content";
 import { MapPin, Navigation, Compass, Clock, Route, Share2, Copy, Check, Smartphone, ExternalLink } from "lucide-react";
 import { createOsrmRouter, createRoutingControl, readRouteSummary, type RoutingControl } from "@/lib/leaflet-plugins";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 import { cn } from "@/lib/utils";
 import "leaflet/dist/leaflet.css";
 
@@ -32,6 +34,7 @@ interface RouteInfo {
 }
 
 const ScenicRoute = ({ spot }: ScenicRouteProps) => {
+  const t = usePhrase();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
   const routingControlRef = useRef<RoutingControl | null>(null);
@@ -90,8 +93,8 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
         zoomControl: true,
       }).setView([centerLat, centerLng], 9);
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      L.tileLayer(MAP_TILE_URL, {
+        attribution: MAP_TILE_ATTRIBUTION,
       }).addTo(map);
 
       // Destination marker (the spot)
@@ -134,7 +137,7 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
         icon: spotIcon,
       }).addTo(map).bindPopup(`
         <div style="padding: 8px; text-align: center;">
-          <span style="color: hsl(160, 50%, 45%); font-size: 0.75rem;">🏁 DESTINATION</span>
+          <span style="color: hsl(160, 50%, 45%); font-size: 0.75rem;">${t("map.destination")}</span>
           <h3 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-top: 4px;">${spot.title}</h3>
         </div>
       `);
@@ -210,7 +213,7 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
         zIndexOffset: 1000,
       }).addTo(mapInstanceRef.current).bindPopup(`
         <div style="padding: 6px; text-align: center;">
-          <span style="color: hsl(32, 85%, 52%); font-size: 0.75rem;">📍 Your Position</span>
+          <span style="color: hsl(32, 85%, 52%); font-size: 0.75rem;">${t("map.yourPosition")}</span>
         </div>
       `);
     };
@@ -312,9 +315,9 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
       icon: startIcon,
     }).addTo(mapInstanceRef.current).bindPopup(`
       <div style="padding: 6px; text-align: center;">
-        <span style="color: hsl(215, 50%, 50%); font-size: 0.75rem;">🚀 START</span>
+        <span style="color: hsl(215, 50%, 50%); font-size: 0.75rem;">${t("map.start")}</span>
         <p style="font-size: 0.7rem; color: hsl(220, 10%, 55%); margin-top: 2px;">
-          ${routeType === "user" ? "Your Location" : "Skopje"}
+          ${routeType === "user" ? t("showcase.yourLocation") : "Skopje"}
         </p>
       </div>
     `);
@@ -354,13 +357,13 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
         <div className="p-2 rounded-lg bg-soul-amber/20" style={{ boxShadow: '0 0 15px hsl(32 85% 52% / 0.2)' }}>
           <Route className="w-5 h-5 text-soul-amber" />
         </div>
-        <h2 className="font-display text-2xl tracking-wider">PLAN RIDE FROM YOUR LOCATION</h2>
+        <h2 className="font-display text-2xl tracking-wider">{t("scenic.plan")}</h2>
       </div>
 
       {/* Note about geolocation */}
       <div className="p-3 rounded-lg bg-muted/20 border border-border/30">
         <p className="text-xs text-muted-foreground tracking-wide">
-          <span className="text-soul-amber font-medium">🧭 Dynamic routing:</span>{" "}
+          <span className="text-soul-amber font-medium">{t("scenic.dynamic")}</span>{" "}
           Click "Route from My Location" to use GPS. Falls back to Skopje if no permission granted.
         </p>
       </div>
@@ -400,7 +403,7 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
           )}
         >
           <MapPin size={18} className="text-foreground/80" />
-          <span className="font-medium tracking-wide">Route from Skopje</span>
+          <span className="font-medium tracking-wide">{t("scenic.fromSkopje")}</span>
         </button>
       </div>
 
@@ -409,7 +412,7 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
         <div className="flex items-center justify-center gap-3 p-4 rounded-xl bg-muted/20 border border-border/30">
           <div className="route-loading-spinner" />
           <span className="text-sm text-muted-foreground tracking-wide animate-pulse">
-            Calculating scenic route...
+            {t("scenic.calculating")}
           </span>
         </div>
       )}
@@ -421,14 +424,14 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
             <div className="flex items-center gap-2">
               <Route size={16} className="text-earth-green-glow" />
               <span className="text-sm tracking-wide">
-                <span className="text-muted-foreground">Distance:</span>{" "}
+                <span className="text-muted-foreground">{t("scenic.distance")}</span>{" "}
                 <span className="text-foreground font-medium">{routeInfo.distance} km</span>
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Clock size={16} className="text-soul-amber" />
               <span className="text-sm tracking-wide">
-                <span className="text-muted-foreground">Est. Time:</span>{" "}
+                <span className="text-muted-foreground">{t("scenic.time")}</span>{" "}
                 <span className="text-foreground font-medium">
                   {Math.floor(routeInfo.duration / 60)}h {routeInfo.duration % 60}min
                 </span>
@@ -437,14 +440,14 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
             <div className="flex items-center gap-2">
               <Navigation size={16} className="text-mountain-blue" />
               <span className="text-sm text-muted-foreground tracking-wide italic">
-                Scenic route via OSRM
+                {t("scenic.via")}
               </span>
             </div>
           </div>
 
           {/* Share Ride Plan Section */}
           <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-muted/20 border border-border/30">
-            <span className="text-sm text-muted-foreground font-medium tracking-wide">Share This Ride:</span>
+            <span className="text-sm text-muted-foreground font-medium tracking-wide">{t("share.thisRide")}</span>
             
             {/* Copy Button */}
             <button
@@ -459,12 +462,12 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
               {copied ? (
                 <>
                   <Check size={14} className="text-earth-green-glow" />
-                  <span className="text-xs font-medium tracking-wide text-earth-green-glow">Copied!</span>
+                  <span className="text-xs font-medium tracking-wide text-earth-green-glow">{t("share.copied")}</span>
                 </>
               ) : (
                 <>
                   <Copy size={14} className="text-earth-green-glow" />
-                  <span className="text-xs font-medium tracking-wide text-earth-green-glow">Copy Plan</span>
+                  <span className="text-xs font-medium tracking-wide text-earth-green-glow">{t("share.copyPlan")}</span>
                 </>
               )}
             </button>
@@ -478,7 +481,7 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
                   window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${window.location.href}`)}`, "_blank");
                 }}
                 className="group p-2.5 rounded-full bg-muted/30 border border-border/40 hover:bg-earth-green/20 hover:border-earth-green/40 hover:shadow-[0_0_15px_hsl(var(--earth-green)/0.3)] transition-all duration-300"
-                aria-label="Share on WhatsApp"
+                aria-label={t("share.whatsapp")}
               >
                 <WhatsAppIcon size={14} className="text-muted-foreground group-hover:text-earth-green-glow transition-colors" />
               </button>
@@ -488,7 +491,7 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
                   window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodeURIComponent(text)}`, "_blank", "width=600,height=400");
                 }}
                 className="group p-2.5 rounded-full bg-muted/30 border border-border/40 hover:bg-soul-amber/20 hover:border-soul-amber/40 hover:shadow-[0_0_15px_hsl(var(--amber-soul)/0.3)] transition-all duration-300"
-                aria-label="Share on Facebook"
+                aria-label={t("share.facebook")}
               >
                 <FacebookIcon size={14} className="text-muted-foreground group-hover:text-soul-amber transition-colors" />
               </button>
@@ -511,11 +514,11 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
           <div className="space-y-1.5 text-xs">
             <div className="flex items-center gap-2">
               <div className="w-4 h-1 rounded-full bg-earth-green" style={{ boxShadow: '0 0 6px hsl(160, 50%, 45%)' }} />
-              <span className="text-muted-foreground">Main Route</span>
+              <span className="text-muted-foreground">{t("scenic.main")}</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-4 h-1 rounded-full bg-soul-amber opacity-60" style={{ background: 'repeating-linear-gradient(90deg, hsl(32, 85%, 52%) 0px, hsl(32, 85%, 52%) 3px, transparent 3px, transparent 6px)' }} />
-              <span className="text-muted-foreground">Alternative</span>
+              <span className="text-muted-foreground">{t("scenic.alternative")}</span>
             </div>
           </div>
         </div>
@@ -556,14 +559,14 @@ const ScenicRoute = ({ spot }: ScenicRouteProps) => {
       <div className="flex items-start gap-3 p-4 rounded-xl bg-mountain-blue/10 border border-mountain-blue/20">
         <Smartphone size={18} className="text-mountain-blue mt-0.5 flex-shrink-0" />
         <p className="text-sm text-muted-foreground tracking-wide">
-          <span className="text-foreground font-medium">Preview twisty beauty:</span> For real GPS navigation, export routes to{" "}
-          <span className="text-earth-green-glow">OsmAnd</span> or use phone navigation apps. Soulride shows scenic previews!
+          <span className="text-foreground font-medium">{t("scenic.preview")}</span> For real GPS navigation, export routes to{" "}
+          <span className="text-earth-green-glow">OsmAnd</span> {t("scenic.previewBody")}
         </p>
       </div>
 
       {/* Scenic note */}
       <p className="text-sm text-muted-foreground italic tracking-wide text-center">
-        ✨ Routes via Leaflet Routing Machine (OSM) – embrace the journey, not just the destination
+        {t("scenic.machine")}
       </p>
     </div>
   );

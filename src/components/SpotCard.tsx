@@ -1,5 +1,9 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
-import type { Spot } from "@/data/spots";
+import type { Spot } from "@/lib/content";
+import { useLang } from "@/features/shell/lang";
+import { spotText } from "@/lib/place-copy";
+import { SmartImage } from "./SmartImage";
 import { ArrowRight } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
 import ShareButtons from "./ShareButtons";
@@ -10,6 +14,9 @@ interface SpotCardProps {
 }
 
 const SpotCard = ({ spot, index }: SpotCardProps) => {
+  const t = usePhrase();
+  const { lang } = useLang();
+  const text = spotText(spot.id, lang, spot);
   return (
     <div
       className="group block rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
@@ -23,10 +30,11 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
       <Link to={`/spots/${spot.id}`}>
         {/* Image Container */}
         <div className="relative aspect-[4/3] overflow-hidden">
-          <img
-            src={spot.images[0]}
-            alt={spot.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          <SmartImage
+            photo={spot.photos[0]}
+            alt={text.title}
+            variant="card"
+            imgClassName="transition-transform duration-700 group-hover:scale-110"
           />
           
           {/* Gradient Overlay */}
@@ -55,7 +63,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
                   fontSize: '1rem',
                 }}
               >
-                "{spot.poeticTagline}"
+                {`“${text.tagline}”`}
               </p>
             </div>
           </div>
@@ -71,7 +79,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
                 fontSize: '11px',
               }}
             >
-              {spot.region === "West" ? "Запад" : spot.region === "East" ? "Исток" : "Централна"}
+              {spot.region === "West" ? t("spots.west") : spot.region === "East" ? t("spots.east") : t("spots.central")}
             </span>
             {spot.tags.slice(0, 2).map((tag) => (
               <span 
@@ -84,7 +92,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
                   fontSize: '11px',
                 }}
               >
-                {tag}
+                {t(`tags.${tag}`).startsWith("tags.") ? tag : t(`tags.${tag}`)}
               </span>
             ))}
           </div>
@@ -102,13 +110,13 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
             className="text-xl sm:text-2xl font-bold tracking-tight mb-2 transition-colors"
             style={{ color: 'hsl(0 0% 100%)' }}
           >
-            {spot.title}
+            {text.title}
           </h3>
           <p 
             className="text-sm leading-relaxed mb-4 line-clamp-2"
             style={{ color: 'hsl(30 10% 60%)' }}
           >
-            {spot.description}
+            {text.description}
           </p>
           
           {/* CTA */}
@@ -116,7 +124,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
             className="flex items-center gap-2 text-sm font-medium tracking-wide arrow-animate"
             style={{ color: 'hsl(15 70% 55%)' }}
           >
-            <span>Истражи</span>
+            <span>{t("spots.explore")}</span>
             <ArrowRight 
               size={16} 
               className="arrow-icon transition-transform duration-300" 
