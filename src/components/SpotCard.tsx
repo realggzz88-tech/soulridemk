@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import type { Spot } from "@/lib/content";
 import { useLang } from "@/features/shell/lang";
@@ -13,6 +14,7 @@ interface SpotCardProps {
 }
 
 const SpotCard = ({ spot, index }: SpotCardProps) => {
+  const t = usePhrase();
   const { lang } = useLang();
   const text = spotText(spot.id, lang, spot);
   return (
@@ -122,7 +124,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
             className="flex items-center gap-2 text-sm font-medium tracking-wide arrow-animate"
             style={{ color: 'hsl(15 70% 55%)' }}
           >
-            <span>Истражи</span>
+            <span>{t("spots.explore")}</span>
             <ArrowRight 
               size={16} 
               className="arrow-icon transition-transform duration-300" 

@@ -18,6 +18,11 @@ export function LangProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (link) {
+      const base = import.meta.env.BASE_URL;
+      link.href = `${base}${lang === "en" ? "manifest-en.webmanifest" : "manifest.webmanifest"}`;
+    }
   }, [lang]);
 
   const setLang = (next: Lang) => {

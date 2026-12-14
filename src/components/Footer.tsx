@@ -1,13 +1,15 @@
 import { Link } from "react-router-dom";
 import { Instagram, Facebook, Youtube, Mail, MapPin } from "lucide-react";
 import ShareButtons from "./ShareButtons";
+import { usePhrase } from "@/locales/phrase";
 
 const Footer = () => {
+  const t = usePhrase();
   const socialLinks = [
     { icon: Instagram, href: "#", label: "Instagram" },
     { icon: Facebook, href: "#", label: "Facebook" },
     { icon: Youtube, href: "#", label: "YouTube" },
-    { icon: Mail, href: "#", label: "Е-пошта" },
+    { icon: Mail, href: "#", label: t("footer.email") },
   ];
 
   return (
@@ -35,7 +37,7 @@ const Footer = () => {
               className="text-sm leading-relaxed max-w-xs"
               style={{ color: 'hsl(36 18% 78%)' }}
             >
-              Каде секој завој шепоти авантура и секој хоризонт ја повикува талкачката душа.
+              {t("footer.blurb")}
             </p>
           </div>
 
@@ -45,15 +47,15 @@ const Footer = () => {
               className="text-sm font-semibold uppercase tracking-wider"
               style={{ color: 'hsl(170 60% 55%)' }}
             >
-              Истражи
+              {t("footer.explore")}
             </p>
             <nav className="flex flex-col gap-3">
               {[
-                { to: "/", label: "Почетна" },
-                { to: "/spots", label: "Откријте места" },
-                { to: "/chat", label: "Заедница" },
-                { to: "/about", label: "Нашата приказна" },
-                { to: "/credits", label: "Фотографии и лиценци" },
+                { to: "/", label: t("footer.home") },
+                { to: "/spots", label: t("footer.discover") },
+                { to: "/chat", label: t("footer.community") },
+                { to: "/about", label: t("footer.story") },
+                { to: "/credits", label: t("footer.credits") },
               ].map(link => (
                 <Link 
                   key={link.to}
@@ -75,7 +77,7 @@ const Footer = () => {
               className="text-sm font-semibold uppercase tracking-wider"
               style={{ color: 'hsl(170 60% 55%)' }}
             >
-              Поврзи се
+              {t("footer.connect")}
             </p>
             <div className="flex gap-3">
               {socialLinks.map((social) => (
@@ -109,7 +111,7 @@ const Footer = () => {
               style={{ color: 'hsl(36 18% 78%)' }}
             >
               <MapPin size={16} style={{ color: 'hsl(15 70% 55%)' }} className="mt-0.5 shrink-0" />
-              <span>Охрид, Северна Македонија</span>
+              <span>{t("footer.place")}</span>
             </div>
           </div>
 
@@ -119,14 +121,14 @@ const Footer = () => {
               className="text-sm font-semibold uppercase tracking-wider"
               style={{ color: 'hsl(170 60% 55%)' }}
             >
-              Сподели го патувањето
+              {t("footer.share")}
             </p>
             <ShareButtons variant="compact" />
             <p 
               className="text-xs mt-2"
               style={{ color: 'hsl(30 10% 50%)' }}
             >
-              Покани пријатели истражувачи да се приклучат
+              {t("footer.invite")}
             </p>
           </div>
         </div>
@@ -141,13 +143,13 @@ const Footer = () => {
               className="text-lg font-script"
               style={{ color: 'hsl(30 15% 55%)' }}
             >
-              "Гуми на патот, душа на волја"
+              {t("footer.motto")}
             </p>
             <p 
               className="text-sm"
               style={{ color: 'hsl(36 18% 78%)' }}
             >
-              © {new Date().getFullYear()} SoulRide. Создадено со душа во Северна Македонија.
+              © {new Date().getFullYear()} SoulRide. {t("footer.made")}
             </p>
           </div>
         </div>

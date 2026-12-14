@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Clock, Route, ChevronRight, Star, Mountain, MapPin, Compass } from "lucide-react";
@@ -7,6 +8,7 @@ import { popularRoutes, useUiSpots } from "@/lib/content";
 import { SmartImage } from "./SmartImage";
 
 const PopularRoutes = () => {
+  const t = usePhrase();
   const spots = useUiSpots();
   const [hoveredRoute, setHoveredRoute] = useState<string | null>(null);
 
@@ -69,7 +71,7 @@ const PopularRoutes = () => {
                 color: 'hsl(35 50% 60%)',
               }}
             >
-              Омилени рути
+              {t("popular.overline")}
             </span>
           </motion.div>
           
@@ -87,7 +89,7 @@ const PopularRoutes = () => {
               textShadow: '2px 2px 0 hsl(0 0% 0% / 0.4)',
             }}
           >
-            НАЈОМИЛЕНИ РУТИ
+            {t("popular.title")}
           </motion.h2>
           
           {/* Handwritten subtitle */}
@@ -102,7 +104,7 @@ const PopularRoutes = () => {
               color: 'hsl(140 22% 55%)',
             }}
           >
-            Селектирани рути тестирани од возачи со душа. Кликни на рута за да го пополниш планерот.
+            {t("popular.body")}
           </motion.p>
         </div>
 
@@ -282,7 +284,7 @@ const PopularRoutes = () => {
                     }}
                   >
                     <Compass size={14} />
-                    <span className="text-sm">Планирај го ова патување</span>
+                    <span className="text-sm">{t("popular.plan")}</span>
                   </button>
                 </div>
               </motion.div>
@@ -300,7 +302,7 @@ const PopularRoutes = () => {
               fontFamily: "'Bitter', serif",
             }}
           >
-            <span>Истражи ги сите рути</span>
+            <span>{t("home.allRoutes")}</span>
             <ChevronRight size={18} className="arrow-icon transition-transform" />
           </Link>
         </div>

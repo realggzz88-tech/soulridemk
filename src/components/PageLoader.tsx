@@ -1,6 +1,8 @@
+import { usePhrase } from "@/locales/phrase";
 import { Compass } from "lucide-react";
 
 const PageLoader = () => {
+  const t = usePhrase();
   return (
     <div
       className="min-h-screen flex items-center justify-center"
@@ -23,7 +25,7 @@ const PageLoader = () => {
             color: "hsl(var(--muted-foreground))",
           }}
         >
-          Loading the road ahead...
+          {t("loader")}
         </p>
       </div>
     </div>

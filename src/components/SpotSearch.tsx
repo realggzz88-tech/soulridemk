@@ -3,12 +3,15 @@ import { Search, MapPin, X } from "lucide-react";
 import { useUiSpots } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
 
 interface SpotSearchProps {
   onSpotSelect?: (spotId: string) => void;
 }
 
 const SpotSearch = ({ onSpotSelect }: SpotSearchProps) => {
+  const t = usePhrase();
   const spots = useUiSpots();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -67,7 +70,7 @@ const SpotSearch = ({ onSpotSelect }: SpotSearchProps) => {
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
-          placeholder="Search spots, regions, or tags..."
+          placeholder={t("spots.search")}
           className={cn(
             "w-full h-12 pl-11 pr-10 rounded-xl",
             "bg-muted/30 border border-border/50",
@@ -99,7 +102,7 @@ const SpotSearch = ({ onSpotSelect }: SpotSearchProps) => {
         >
           <div className="p-2">
             <p className="text-xs text-muted-foreground px-3 py-1 tracking-wide">
-              {filteredSpots.length} spot{filteredSpots.length !== 1 ? "s" : ""} found
+              {fill(filteredSpots.length === 1 ? t("spots.foundOne") : t("spots.foundOther"), { n: filteredSpots.length })}
             </p>
           </div>
           <div className="max-h-80 overflow-y-auto">
@@ -136,7 +139,7 @@ const SpotSearch = ({ onSpotSelect }: SpotSearchProps) => {
           </div>
           <div className="p-3 border-t border-border/30 bg-muted/20">
             <p className="text-xs text-center text-muted-foreground">
-              Press Enter or click to navigate
+              {t("spots.searchHint")}
             </p>
           </div>
         </div>
@@ -149,8 +152,8 @@ const SpotSearch = ({ onSpotSelect }: SpotSearchProps) => {
           className="absolute top-full left-0 right-0 mt-2 z-50 rounded-xl bg-card/95 backdrop-blur-md border border-border/50 shadow-xl p-6 text-center animate-fade-up"
         >
           <Search size={24} className="mx-auto mb-2 text-muted-foreground/50" />
-          <p className="text-sm text-muted-foreground">No spots match "{query}"</p>
-          <p className="text-xs text-muted-foreground/70 mt-1">Try a different search term</p>
+          <p className="text-sm text-muted-foreground">{fill(t("spots.noMatch"), { q: query })}</p>
+          <p className="text-xs text-muted-foreground/70 mt-1">{t("spots.searchEmpty")}</p>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -1054,6 +1055,7 @@ const AddGemPage = ({ client, signedIn }: AddGemPageProps) => {
 };
 
 function Turnstile({ onToken }: { onToken: (token: string) => void }) {
+  const t = usePhrase();
   const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
   const holder = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1072,7 +1074,7 @@ function Turnstile({ onToken }: { onToken: (token: string) => void }) {
     };
   }, [onToken, siteKey]);
   if (!siteKey) {
-    return <p className="text-sm text-muted-foreground">Turnstile не е поставен. Испраќањето чека клуч од Cloudflare.</p>;
+    return <p className="text-sm text-muted-foreground">{t("turnstile.missing")}</p>;
   }
   return <div ref={holder} />;
 }

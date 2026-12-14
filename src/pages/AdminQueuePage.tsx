@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import Seo from "@/components/Seo";
+import { usePhrase } from "@/locales/phrase";
 
 interface SubmissionRow {
   id: string;
@@ -14,6 +15,7 @@ interface SubmissionRow {
 }
 
 export default function AdminQueuePage() {
+  const t = usePhrase();
   const { user } = useAuth();
   const [rows, setRows] = useState<SubmissionRow[] | null>(null);
   const [message, setMessage] = useState("");
@@ -59,13 +61,13 @@ export default function AdminQueuePage() {
 
   return (
     <div className="mx-auto w-full max-w-content px-4 py-8 sm:px-6">
-      <Seo title="Модерација" description="Ред за преглед на предложени места." path="/admin" noindex />
-      <h1 className="font-display text-[31px] font-extrabold">Ред за преглед</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Само администратор одобрува или одбива. Нема примерни редови.</p>
-      {!supabaseConfigured && <p className="mt-6">Бекендот не е поставен.</p>}
-      {supabaseConfigured && !user && <p className="mt-6">Најави се со администраторска сметка.</p>}
+      <Seo title={t("admin.seoTitle")} description={t("admin.seoDescription")} path="/admin" noindex />
+      <h1 className="font-display text-[31px] font-extrabold">{t("admin.title")}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{t("admin.lead")}</p>
+      {!supabaseConfigured && <p className="mt-6">{t("admin.backend")}</p>}
+      {supabaseConfigured && !user && <p className="mt-6">{t("admin.signIn")}</p>}
       {message && <p className="mt-4 text-sm text-destructive">{message}</p>}
-      {rows && rows.length === 0 && <p className="mt-6">Нема предлози што чекаат.</p>}
+      {rows && rows.length === 0 && <p className="mt-6">{t("admin.empty")}</p>}
       <ul className="mt-6 flex flex-col gap-4">
         {rows?.map((row) => (
           <li key={row.id} className="rounded-lg border border-border bg-card p-4">
@@ -76,10 +78,10 @@ export default function AdminQueuePage() {
             <p className="mt-2 text-sm">{row.story}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground" onClick={() => void decide(row.id, "approved")}>
-                Одобри
+                {t("admin.approve")}
               </button>
               <button type="button" className="inline-flex h-11 items-center rounded-lg border border-input px-4 font-semibold" onClick={() => void decide(row.id, "rejected")}>
-                Одбиј
+                {t("admin.reject")}
               </button>
             </div>
           </li>

@@ -1,8 +1,10 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import { ArrowRight, MapPin, Mountain, Droplets, Compass } from "lucide-react";
 import { motion } from "framer-motion";
 
 const FeaturedEasternLoop = () => {
+  const t = usePhrase();
   const loopStops = [
     { id: "carevi-kuli", name: "Carevi Kuli", icon: Mountain },
     { id: "kolesino-waterfall", name: "Kolesino Falls", icon: Droplets },
@@ -51,7 +53,7 @@ const FeaturedEasternLoop = () => {
                 className="text-xs tracking-[0.15em] uppercase font-medium"
                 style={{ color: 'hsl(15 70% 60%)' }}
               >
-                Featured Soul Route
+                {t("showcase.loopOverline")}
               </span>
             </div>
             
@@ -60,7 +62,7 @@ const FeaturedEasternLoop = () => {
               className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4"
               style={{ color: 'hsl(0 0% 100%)' }}
             >
-              Eastern Soul Loop
+              {t("showcase.loopTitle")}
             </h2>
             
             {/* Quote */}
@@ -68,7 +70,7 @@ const FeaturedEasternLoop = () => {
               className="text-xl font-script max-w-2xl mx-auto"
               style={{ color: 'hsl(170 60% 55%)' }}
             >
-              "Waterfalls, fortresses, and forgotten paths through Macedonia's hidden east"
+              {t("showcase.loopTagline")}
             </p>
           </div>
 
@@ -87,7 +89,7 @@ const FeaturedEasternLoop = () => {
                 className="text-sm font-medium"
                 style={{ color: 'hsl(0 0% 90%)' }}
               >
-                Your Location
+                {t("showcase.yourLocation")}
               </span>
             </div>
             
@@ -144,7 +146,7 @@ const FeaturedEasternLoop = () => {
                 className="text-sm font-medium"
                 style={{ color: 'hsl(0 0% 90%)' }}
               >
-                Back Home
+                {t("showcase.backHome")}
               </span>
             </div>
           </div>
@@ -154,8 +156,7 @@ const FeaturedEasternLoop = () => {
             className="text-center max-w-2xl mx-auto mb-10 leading-relaxed"
             style={{ color: 'hsl(30 10% 60%)' }}
           >
-            A full-day adventure through Macedonia's hidden east. Start from your location, climb to the ancient fortress ruins of Carevi Kuli,
-            then descend through lush Belasica hills to discover the cascading beauty of Kolesino and Smolare waterfalls.
+            {t("showcase.loopBody")}
           </p>
 
           {/* Stats */}
@@ -188,7 +189,7 @@ const FeaturedEasternLoop = () => {
               to="/spots"
               className="btn-primary inline-flex items-center gap-2 arrow-animate group"
             >
-              <span>Explore Eastern Gems</span>
+              <span>{t("showcase.exploreGems")}</span>
               <ArrowRight size={16} className="arrow-icon transition-transform" />
             </Link>
           </div>

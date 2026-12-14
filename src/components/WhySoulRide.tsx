@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { 
@@ -22,6 +23,7 @@ const FEATURED_SPOT_IDS = [
 ];
 
 const WhySoulRide = () => {
+  const t = usePhrase();
   const spots = useUiSpots();
   const featuredSpots = useMemo(
     () => FEATURED_SPOT_IDS.map((id) => spots.find((spot) => spot.id === id)).filter(Boolean),
@@ -87,19 +89,19 @@ const WhySoulRide = () => {
             className="text-sm uppercase tracking-[0.3em] mb-4 font-medium"
             style={{ color: 'hsl(170 60% 55%)' }}
           >
-            Зошто SoulRide
+            {t("why.overline")}
           </p>
           <h2 
             className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-6"
             style={{ color: 'hsl(0 0% 100%)' }}
           >
-            Истражи ја душата на Македонија
+            {t("why.title")}
           </h2>
           <p 
             className="max-w-xl mx-auto text-lg font-light leading-relaxed"
             style={{ color: 'hsl(30 10% 60%)' }}
           >
-            Патување низ неверојатни пејзажи, топла заедница и патишта што водат кон чудо.
+            {t("why.body")}
           </p>
         </div>
 
@@ -252,7 +254,7 @@ const WhySoulRide = () => {
             to="/spots"
             className="btn-primary arrow-animate group"
           >
-            <span>Истражи ги сите дестинации</span>
+            <span>{t("why.all")}</span>
             <ArrowRight size={16} className="arrow-icon group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

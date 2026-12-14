@@ -1,22 +1,31 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { useLang } from "@/features/shell/lang";
+import { phrase, usePhrase } from "@/locales/phrase";
 
 const heroBase = import.meta.env.BASE_URL;
 const heroSmall = `${heroBase}hero/bg-800.webp`;
 const heroLarge = `${heroBase}hero/bg-1600.webp`;
 
 const HeroSection = () => {
+  const { lang } = useLang();
+  const t = usePhrase();
   const bootHero = typeof document !== "undefined" && document.getElementById("boot-hero");
   const titleSlot = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const title = document.getElementById("boot-title");
     const slot = titleSlot.current;
-    if (!title || !slot || title.parentElement === slot) return;
-    title.removeAttribute("style");
-    slot.prepend(title);
-  }, []);
+    if (title && slot && title.parentElement !== slot) {
+      title.removeAttribute("style");
+      slot.prepend(title);
+    }
+    if (title) {
+      const line2 = `<span class="relative">${phrase(lang, "hero.line2")}</span>`;
+      title.innerHTML = `${phrase(lang, "hero.line1")}<br />${line2}`;
+    }
+  }, [lang]);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent">
@@ -26,7 +35,7 @@ const HeroSection = () => {
             src={heroSmall}
             srcSet={`${heroSmall} 800w, ${heroLarge} 1600w`}
             sizes="100vw"
-            alt="Пат на зајдисонце низ планини"
+            alt={t("hero.alt")}
             className="w-full h-full object-cover"
             width={1920}
             height={1080}
@@ -71,17 +80,17 @@ const HeroSection = () => {
             className="text-sm uppercase tracking-[0.4em] font-medium"
             style={{ color: "hsl(170 60% 55%)" }}
           >
-            SoulRide Македонија
+            {t("hero.eyebrow")}
           </span>
         </div>
 
         <div ref={titleSlot}>
           {bootHero ? null : (
             <h1 className="hero-title text-5xl sm:text-6xl md:text-7xl lg:text-8xl mb-6">
-              Заборавените
+              {t("hero.line1")}
               <br />
               <span className="relative">
-                Патишта
+                {t("hero.line2")}
                 <span
                   className="absolute -bottom-2 left-0 right-0 h-1 rounded-full"
                   style={{ background: "linear-gradient(90deg, transparent, hsl(15 70% 55%), transparent)" }}
@@ -92,16 +101,16 @@ const HeroSection = () => {
         </div>
 
         <p className="hero-subtitle text-2xl sm:text-3xl mb-12" style={{ color: "hsl(35 20% 75%)" }}>
-          "Патот ги памети оние што возат со срце"
+          {t("hero.tagline")}
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link to="/spots" className="btn-primary arrow-animate group">
-            Започни го твоето патување
+            {t("hero.start")}
             <ArrowRight size={16} className="arrow-icon transition-transform" />
           </Link>
           <Link to="/chat" className="btn-secondary">
-            Приклучи се на братството
+            {t("hero.join")}
           </Link>
         </div>
       </div>

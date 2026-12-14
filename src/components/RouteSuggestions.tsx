@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import { useUiRoutes, type Route } from "@/lib/content";
 import { SmartImage } from "./SmartImage";
@@ -6,6 +7,7 @@ import { useRef, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 const RouteSuggestions = () => {
+  const t = usePhrase();
   const routes = useUiRoutes();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -46,13 +48,13 @@ const RouteSuggestions = () => {
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-soul-amber/10 border border-soul-amber/20 mb-4">
             <RouteIcon size={16} className="text-soul-amber" />
-            <span className="text-sm text-soul-amber tracking-wider font-medium">CURATED JOURNEYS</span>
+            <span className="text-sm text-soul-amber tracking-wider font-medium">{t("showcase.curated")}</span>
           </div>
           <h2 className="font-display text-4xl md:text-5xl tracking-wider mb-4 text-gradient-subtle">
-            SOUL ROUTES
+            {t("showcase.soulRoutes")}
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-high-contrast">
-            Epic multi-stop adventures connecting the most soulful destinations. Each route tells a story.
+            {t("showcase.epic")}
           </p>
         </div>
 
@@ -112,7 +114,7 @@ const RouteSuggestions = () => {
             to="/spots"
             className="inline-flex items-center gap-2 text-earth-green-glow hover:text-foreground transition-colors group text-sm tracking-wide"
           >
-            <span>View all 25 destinations</span>
+            <span>{t("showcase.viewAll")}</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
@@ -126,6 +128,7 @@ interface RouteCardProps {
 }
 
 const RouteCard = ({ route }: RouteCardProps) => {
+  const t = usePhrase();
   return (
     <Link
       to={`/routes/${route.id}`}
@@ -205,7 +208,7 @@ const RouteCard = ({ route }: RouteCardProps) => {
         <button
           className="w-full py-3 rounded-xl bg-soul-amber/20 border border-soul-amber/30 text-soul-amber font-medium tracking-wide transition-all duration-300 group-hover:bg-soul-amber/30 group-hover:shadow-[0_0_25px_hsl(32_85%_52%/0.4)] group-hover:border-soul-amber/50 flex items-center justify-center gap-2"
         >
-          <span>Explore Route</span>
+          <span>{t("showcase.exploreRoute")}</span>
           <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
         </button>
       </div>

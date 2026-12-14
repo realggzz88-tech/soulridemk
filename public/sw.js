@@ -1,7 +1,7 @@
-const CACHE = "soulride-shell-v1";
+const CACHE = "soulride-shell-v2";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["/offline.html", "/manifest.webmanifest"])));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["/offline.html", "/offline.js", "/manifest.webmanifest", "/manifest-en.webmanifest"])));
   self.skipWaiting();
 });
 

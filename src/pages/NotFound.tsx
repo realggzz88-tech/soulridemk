@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
@@ -6,6 +7,7 @@ import Seo from "@/components/Seo";
 import { notFoundSeo } from "@/lib/seo";
 
 const NotFound = () => {
+  const t = usePhrase();
   const location = useLocation();
 
   useEffect(() => {
@@ -55,7 +57,7 @@ const NotFound = () => {
             fontSize: '1.5rem',
           }}
         >
-          "Патот што го барате талка некаде надвор од картата..."
+          {t("notFound.quote")}
         </p>
 
         <p 
@@ -65,7 +67,7 @@ const NotFound = () => {
             lineHeight: '1.7',
           }}
         >
-          Дури и најдобрите возачи понекогаш залутуваат. Ајде да ве вратиме на патиштата со душа.
+          {t("notFound.body")}
         </p>
 
         {/* Navigation options */}
@@ -75,7 +77,7 @@ const NotFound = () => {
             className="btn-primary inline-flex items-center justify-center gap-2"
           >
             <Home size={18} />
-            Врати се дома
+            {t("notFound.home")}
           </Link>
           
           <Link 
@@ -83,7 +85,7 @@ const NotFound = () => {
             className="btn-secondary inline-flex items-center justify-center gap-2"
           >
             <MapPin size={18} />
-            Истражи места
+            {t("notFound.spots")}
           </Link>
         </div>
 

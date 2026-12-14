@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -17,6 +18,7 @@ interface RouteMapProps {
 const SKOPJE_COORDS = { lat: 41.9973, lng: 21.4280 };
 
 const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
+  const t = usePhrase();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const routeLineRef = useRef<L.Polyline | null>(null);
@@ -201,8 +203,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       .addTo(mapRef.current)
       .bindPopup(
         `<div style="text-align: center; font-family: 'Bitter', serif; padding: 8px;">
-          <strong style="color: hsl(140 22% 50%);">${userLocation ? "Your Location" : "Start: Skopje"}</strong>
-          <p style="margin: 4px 0 0; font-size: 12px; color: hsl(40 15% 60%); font-family: 'Libre Baskerville', serif;">Route departure point</p>
+          <strong style="color: hsl(140 22% 50%);">${userLocation ? t("showcase.yourLocation") : t("map.start")}</strong>
+          <p style="margin: 4px 0 0; font-size: 12px; color: hsl(40 15% 60%); font-family: 'Libre Baskerville', serif;">${t("map.departure")}</p>
         </div>`,
         { className: 'vintage-popup' }
       );
@@ -383,7 +385,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                   fontFamily: "'Special Elite', monospace",
                 }}
               >
-                {userLocation ? "Route from your location" : "Route from Skopje (enable GPS for custom start)"}
+                {userLocation ? t("detail.routeFromYou") : t("scenic.fromSkopje")}
               </p>
               <h4 
                 className="text-base sm:text-lg tracking-wider"
@@ -404,7 +406,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                     borderColor: 'hsl(40 30% 85%)',
                   }}
                 />
-                Start
+                {t("map.start")}
               </span>
               <span className="flex items-center gap-1">
                 <div 
@@ -414,7 +416,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                     borderColor: 'hsl(40 30% 85%)',
                   }}
                 />
-                Stops
+                {t("map.stops")}
               </span>
             </div>
           </div>

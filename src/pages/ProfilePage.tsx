@@ -1,3 +1,5 @@
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -39,6 +41,7 @@ interface ExtendedProfile {
 }
 
 const ProfilePage = () => {
+  const t = usePhrase();
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
   const [extendedProfile, setExtendedProfile] = useState<ExtendedProfile | null>(null);
@@ -164,16 +167,16 @@ const ProfilePage = () => {
     // Client-side validation for field lengths
     if (editBio.length > 500) {
       toast({
-        title: "Bio too long",
-        description: "Maximum 500 characters allowed.",
+        title: t("profile.bioLong"),
+        description: t("profile.bioLongBody"),
         variant: "destructive",
       });
       return;
     }
     if (editWhatYouRide.length > 200) {
       toast({
-        title: "Field too long",
-        description: "Maximum 200 characters for 'What I Ride'.",
+        title: t("profile.fieldLong"),
+        description: t("profile.rideLongBody"),
         variant: "destructive",
       });
       return;
@@ -197,8 +200,8 @@ const ProfilePage = () => {
       });
     } else {
       toast({
-        title: "Profile Updated",
-        description: "Your profile has been saved",
+        title: t("profile.savedTitle"),
+        description: t("profile.savedBody"),
       });
       setExtendedProfile(prev => prev ? { ...prev, bio: editBio, what_you_ride: editWhatYouRide } : null);
       setIsEditingProfile(false);
@@ -313,7 +316,7 @@ const ProfilePage = () => {
     return (
       <div className="min-h-screen pt-20 flex items-center justify-center">
         {pageSeo}
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <div className="animate-pulse text-muted-foreground">{t("profile.loading")}</div>
       </div>
     );
   }
@@ -329,7 +332,7 @@ const ProfilePage = () => {
     >
       {pageSeo}
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Profile Header with Photos - Vintage Journal Style */}
+        {/* {t("profile.title")} Header with Photos - Vintage Journal Style */}
         <div 
           className="relative rounded-xl overflow-hidden p-8"
           style={{
@@ -345,7 +348,7 @@ const ProfilePage = () => {
           <div className="absolute bottom-3 right-3 w-2.5 h-2.5 rounded-full" style={{ background: 'linear-gradient(135deg, hsl(35 50% 55%) 0%, hsl(30 40% 35%) 100%)' }} />
           
           <div className="flex flex-col md:flex-row gap-8">
-            {/* Profile Photo Section - Polaroid Style */}
+            {/* {t("profile.title")} Photo Section - Polaroid Style */}
             <div className="flex flex-col items-center gap-4">
               <div 
                 className="relative group p-3 rounded-lg"
@@ -360,7 +363,7 @@ const ProfilePage = () => {
                     <img 
                       src={extendedProfile.profile_photo_url}
                       loading="lazy" 
-                      alt="Profile" 
+                      alt={t("profile.title")} 
                       className="h-full w-full object-cover"
                       style={{ filter: 'sepia(10%) saturate(90%)' }}
                     />
@@ -441,7 +444,7 @@ const ProfilePage = () => {
                     <DialogTrigger asChild>
                       <Button variant="outline" size="sm" className="gap-2 btn-soul-secondary">
                         <Pencil className="h-4 w-4" />
-                        Edit Profile
+                        {t("profile.edit")}
                       </Button>
                     </DialogTrigger>
                     <DialogContent 
@@ -458,7 +461,7 @@ const ProfilePage = () => {
                             color: 'hsl(40 30% 94%)',
                           }}
                         >
-                          Edit Your Profile
+                          {t("profile.editYours")}
                         </DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4 pt-4">
@@ -470,11 +473,11 @@ const ProfilePage = () => {
                               color: 'hsl(35 50% 55%)',
                             }}
                           >
-                            What I Ride
+                            {t("profile.whatIRide")}
                           </Label>
                           <Input
                             id="whatYouRide"
-                            placeholder="e.g., Adventure bike, Classic car..."
+                            placeholder={t("profile.ridePlaceholder")}
                             value={editWhatYouRide}
                             onChange={(e) => setEditWhatYouRide(e.target.value)}
                             style={{
@@ -492,11 +495,11 @@ const ProfilePage = () => {
                               color: 'hsl(35 50% 55%)',
                             }}
                           >
-                            Bio / About Me
+                            {t("profile.bio")}
                           </Label>
                           <Textarea
                             id="bio"
-                            placeholder="Tell us about yourself and your soul rides..."
+                            placeholder={t("profile.bioPlaceholder")}
                             value={editBio}
                             onChange={(e) => setEditBio(e.target.value)}
                             rows={4}
@@ -521,7 +524,7 @@ const ProfilePage = () => {
                 </div>
               </div>
 
-            {/* My Ride Photo Section - Polaroid style */}
+            {/* {t("profile.myRide")} Photo Section - Polaroid style */}
             <div className="mt-8 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 
@@ -533,7 +536,7 @@ const ProfilePage = () => {
                   }}
                 >
                   <Bike className="h-5 w-5" style={{ color: 'hsl(25 40% 55%)' }} />
-                  My Ride
+                  {t("profile.myRide")}
                 </h3>
                 <Button
                   variant="outline"
@@ -567,7 +570,7 @@ const ProfilePage = () => {
                     <img 
                       src={extendedProfile.ride_photo_url}
                       loading="lazy" 
-                      alt="My Ride" 
+                      alt={t("profile.myRide")} 
                       className="w-full h-full object-cover"
                       style={{ filter: 'sepia(10%) saturate(90%)' }}
                     />
@@ -585,7 +588,7 @@ const ProfilePage = () => {
                           color: 'hsl(40 30% 85%)',
                         }}
                       >
-                        "My faithful companion on Macedonia's soul roads"
+                        {t("profile.rideCaption")}
                       </p>
                     </div>
                   </>
@@ -599,7 +602,7 @@ const ProfilePage = () => {
                         color: 'hsl(35 15% 50%)',
                       }}
                     >
-                      No ride photo yet
+                      {t("profile.noRide")}
                     </p>
                     <p 
                       className="text-xs"
@@ -608,7 +611,7 @@ const ProfilePage = () => {
                         color: 'hsl(35 15% 45%)',
                       }}
                     >
-                      Show off your wheels!
+                      {t("profile.showWheels")}
                     </p>
                   </div>
                 )}
@@ -644,7 +647,7 @@ const ProfilePage = () => {
                     color: 'hsl(35 50% 55%)',
                   }}
                 >
-                  About Me
+                  {t("profile.aboutMe")}
                 </p>
                 <p 
                   className="whitespace-pre-wrap"
@@ -654,7 +657,7 @@ const ProfilePage = () => {
                     lineHeight: 1.7,
                   }}
                 >
-                  {extendedProfile?.bio || "No bio yet. Click Edit Profile to add one!"}
+                  {extendedProfile?.bio || t("profile.noBio")}
                 </p>
               </div>
             </div>
@@ -681,7 +684,7 @@ const ProfilePage = () => {
                 }}
               >
                 <Route className="h-5 w-5" style={{ color: 'hsl(25 40% 55%)' }} />
-                My Recommended SoulRides
+                {t("profile.recommended")}
               </h2>
               <p 
                 className="text-sm mt-1"
@@ -690,9 +693,9 @@ const ProfilePage = () => {
                   color: 'hsl(140 22% 55%)',
                 }}
               >
-                {userRoutes.length > 0 
-                  ? `You recommended ${userRoutes.length} route${userRoutes.length === 1 ? "" : "s"}`
-                  : "Share your favorite routes with the community"}
+                {userRoutes.length > 0
+                  ? fill(t("profile.recommendedCount"), { n: userRoutes.length })
+                  : t("profile.shareRoutes")}
               </p>
             </div>
             <Dialog open={isAddingRoute} onOpenChange={(open) => {
@@ -702,19 +705,19 @@ const ProfilePage = () => {
                 <DialogTrigger asChild>
                   <Button size="sm" className="gap-2 bg-gradient-to-r from-earth-green to-soul-amber hover:from-earth-green/90 hover:to-soul-amber/90">
                     <Plus className="h-4 w-4" />
-                    Add Route
+                    {t("profile.addRoute")}
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="bg-background/95 backdrop-blur-lg border-border/50 max-w-lg max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
-                    <DialogTitle>Add Recommended Route</DialogTitle>
+                    <DialogTitle>{t("profile.addRecommended")}</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4 pt-4">
                     <div className="space-y-2">
-                      <Label htmlFor="routeTitle">Route Title</Label>
+                      <Label htmlFor="routeTitle">{t("profile.routeTitle")}</Label>
                       <Input
                         id="routeTitle"
-                        placeholder="e.g., The Galicica Mountain Loop"
+                        placeholder={t("profile.routeTitlePlaceholder")}
                         value={newRouteTitle}
                         onChange={(e) => setNewRouteTitle(e.target.value)}
                         className="bg-muted/50"
@@ -722,20 +725,20 @@ const ProfilePage = () => {
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="startLocation">Start Location</Label>
+                        <Label htmlFor="startLocation">{t("profile.start")}</Label>
                         <Input
                           id="startLocation"
-                          placeholder="e.g., Ohrid"
+                          placeholder={t("profile.startPlaceholder")}
                           value={newRouteStart}
                           onChange={(e) => setNewRouteStart(e.target.value)}
                           className="bg-muted/50"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="endLocation">End Location</Label>
+                        <Label htmlFor="endLocation">{t("profile.end")}</Label>
                         <Input
                           id="endLocation"
-                          placeholder="e.g., Struga"
+                          placeholder={t("profile.endPlaceholder")}
                           value={newRouteEnd}
                           onChange={(e) => setNewRouteEnd(e.target.value)}
                           className="bg-muted/50"
@@ -745,10 +748,10 @@ const ProfilePage = () => {
                     
                     {/* Route Photo Upload */}
                     <div className="space-y-2">
-                      <Label>Route Photo (Optional)</Label>
+                      <Label>{t("profile.routePhoto")}</Label>
                       {newRoutePhotoUrl ? (
                         <div className="relative aspect-video rounded-lg overflow-hidden">
-                          <img src={newRoutePhotoUrl} alt="Route" loading="lazy" className="w-full h-full object-cover" />
+                          <img src={newRoutePhotoUrl} alt={t("profile.routeWord")} loading="lazy" className="w-full h-full object-cover" />
                           <button
                             onClick={() => setNewRoutePhotoUrl(null)}
                             className="absolute top-2 right-2 p-1.5 rounded-full bg-background/80 hover:bg-background text-destructive"
@@ -768,7 +771,7 @@ const ProfilePage = () => {
                           ) : (
                             <>
                               <ImagePlus className="h-8 w-8" />
-                              <span className="text-sm">Add a photo of this route</span>
+                              <span className="text-sm">{t("profile.addPhoto")}</span>
                             </>
                           )}
                         </button>
@@ -784,14 +787,14 @@ const ProfilePage = () => {
                     
                     <div className="space-y-2">
                       <Label htmlFor="routeDescription">
-                        Description
+                        {t("profile.description")}
                         <span className="text-muted-foreground text-xs ml-2">
-                          (Why is it soulful? Key views, food stops, tips...)
+                          {t("profile.why")}
                         </span>
                       </Label>
                       <Textarea
                         id="routeDescription"
-                        placeholder="Describe what makes this route special..."
+                        placeholder={t("profile.describe")}
                         value={newRouteDescription}
                         onChange={(e) => setNewRouteDescription(e.target.value)}
                         rows={5}
@@ -804,14 +807,14 @@ const ProfilePage = () => {
                         checked={newRoutePublic}
                         onChange={(e) => setNewRoutePublic(e.target.checked)}
                       />
-                      List this route publicly. Leave it off and only you can see it.
+                      {t("profile.public")}
                     </label>
                     <Button 
                       onClick={handleAddRoute} 
                       disabled={savingRoute}
                       className="w-full bg-gradient-to-r from-earth-green to-soul-amber hover:from-earth-green/90 hover:to-soul-amber/90"
                     >
-                      {savingRoute ? "Adding..." : newRoutePublic ? "Publish this route" : "Save private route"}
+                      {savingRoute ? t("profile.adding") : newRoutePublic ? t("profile.publish") : t("profile.savePrivate")}
                     </Button>
                   </div>
                 </DialogContent>

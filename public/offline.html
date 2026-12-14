@@ -8,13 +8,20 @@
     <style>
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #140e0c; color: #f6f1e7; font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
       a { color: #f08a4b; }
+      [hidden] { display: none; }
     </style>
   </head>
   <body>
-    <main>
+    <main id="mk">
       <h1>Нема мрежа</h1>
       <p>SoulRide не може да ја вчита страницата без интернет. Обиди се повторно кога ќе се вратиш на мрежа.</p>
       <p><a href="/">Почетна</a></p>
     </main>
+    <main id="en" hidden>
+      <h1>No network</h1>
+      <p>SoulRide can't load this page without an internet connection. Try again when you're back online.</p>
+      <p><a href="/">Home</a></p>
+    </main>
+    <script src="/offline.js"></script>
   </body>
 </html>

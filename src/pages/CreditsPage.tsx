@@ -4,6 +4,7 @@ import { PhotoCredit, SmartImage } from "@/components/SmartImage";
 import { useCredits, type CreditGroup } from "@/lib/content";
 import Seo from "@/components/Seo";
 import { creditsSeo } from "@/lib/seo";
+import { usePhrase } from "@/locales/phrase";
 
 const LICENCES = [
   { name: "CC0", href: "https://creativecommons.org/publicdomain/zero/1.0/" },
@@ -12,6 +13,7 @@ const LICENCES = [
 ];
 
 const CreditsPage = () => {
+  const t = usePhrase();
   const credits = useCredits();
   const groups = credits.data ?? [];
   const spots = groups.filter((group) => group.kind === "spot").sort((a, b) => a.t.en.title.localeCompare(b.t.en.title));
@@ -23,12 +25,12 @@ const CreditsPage = () => {
 
   return (
     <div className="min-h-screen px-4 pb-16 pt-24 sm:px-6 sm:pt-28" style={{ backgroundColor: "hsl(20 15% 8%)" }}>
-      <Seo title={creditsSeo.title} description={creditsSeo.description} path={creditsSeo.path} />
+      <Seo title={t("credits.title")} description={t("credits.lead")} path={creditsSeo.path} />
       <div className="mx-auto max-w-5xl">
         <header className="mb-10 max-w-3xl">
-          <h1 className="mb-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Фотографии и лиценци</h1>
+          <h1 className="mb-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">{t("credits.title")}</h1>
           <p className="text-base leading-relaxed" style={{ color: "hsl(30 10% 70%)" }}>
-            Photographs and licences. Every picture is a Wikimedia Commons file we host ourselves. The Macedonian description is the image alt text. The English line is the second description.
+            {t("credits.lead")}
           </p>
           <ul className="mt-4 flex flex-wrap gap-3 text-sm">
             {LICENCES.map((licence) => (
@@ -40,16 +42,16 @@ const CreditsPage = () => {
             ))}
           </ul>
           <p className="mt-3 text-sm" style={{ color: "hsl(30 10% 60%)" }}>
-            Некои фотографии се повторуваат на места и рути. Датотеката се чува еднаш.
+            {t("credits.note")}
           </p>
         </header>
 
-        <Section title="Места" groups={spots} />
-        <Section title="Рути" groups={routes} />
+        <Section title={t("credits.spots")} groups={spots} />
+        <Section title={t("credits.routes")} groups={routes} />
 
         <p className="mt-12 text-sm" style={{ color: "hsl(30 10% 60%)" }}>
           <Link to="/" className="underline">
-            Почетна
+            {t("credits.home")}
           </Link>
         </p>
       </div>

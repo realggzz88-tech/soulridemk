@@ -3,13 +3,15 @@ import Seo from "@/components/Seo";
 import HeroSection from "@/components/HeroSection";
 import { DeferMount } from "@/components/DeferMount";
 import { homeSeo } from "@/lib/seo";
+import { usePhrase } from "@/locales/phrase";
 
 const HomeBelowFold = lazy(() => import("@/components/HomeBelowFold"));
 
 const HomePage = () => {
+  const t = usePhrase();
   return (
     <div className="min-h-screen">
-      <Seo title={homeSeo.title} description={homeSeo.description} path={homeSeo.path} />
+      <Seo title={t("seo.homeTitle")} description={t("seo.homeDescription")} path={homeSeo.path} />
       <HeroSection />
       <DeferMount
         eager={import.meta.env.MODE === "test"}
@@ -21,7 +23,7 @@ const HomePage = () => {
               className="min-h-[40vh] flex items-center justify-center text-sm"
               style={{ color: "hsl(30 10% 60%)" }}
             >
-              Се вчитува…
+              {t("home.loading")}
             </div>
           }
         >

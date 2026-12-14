@@ -41,7 +41,6 @@ describe("SmartImage", () => {
     fireEvent.error(screen.getByRole("img", { name: "Охридското Езеро" }));
     expect(screen.getByRole("img", { name: "Охридското Езеро" })).toBeInTheDocument();
     expect(screen.getByText("Фотографијата не е достапна")).toBeInTheDocument();
-    expect(screen.getByText("Photo unavailable")).toBeInTheDocument();
   });
 });
 

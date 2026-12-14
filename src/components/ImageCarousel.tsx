@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, X, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ const poeticCaptions = [
 ];
 
 const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselProps) => {
+  const t = usePhrase();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -237,7 +239,7 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
       <button
         onClick={() => setIsFullscreen(true)}
         className="absolute top-6 right-6 p-2 rounded-full bg-background/50 backdrop-blur-sm border border-border/50 text-foreground hover:bg-background/80 transition-all duration-300 opacity-0 group-hover:opacity-100"
-        aria-label="View fullscreen"
+        aria-label={t("carousel.fullscreen")}
       >
         <Maximize2 size={18} />
       </button>
@@ -246,14 +248,14 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
       <button
         onClick={goToPrevious}
         className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-background/50 backdrop-blur-sm border border-border/50 text-foreground hover:bg-background/80 transition-all duration-300 opacity-60 sm:opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-95"
-        aria-label="Previous image"
+        aria-label={t("carousel.previousImage")}
       >
         <ChevronLeft size={20} className="sm:w-6 sm:h-6" />
       </button>
       <button
         onClick={goToNext}
         className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full bg-background/50 backdrop-blur-sm border border-border/50 text-foreground hover:bg-background/80 transition-all duration-300 opacity-60 sm:opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-95"
-        aria-label="Next image"
+        aria-label={t("carousel.nextImage")}
       >
         <ChevronRight size={20} className="sm:w-6 sm:h-6" />
       </button>

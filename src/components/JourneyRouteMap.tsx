@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -12,6 +13,7 @@ interface JourneyRouteMapProps {
 }
 
 const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: JourneyRouteMapProps) => {
+  const t = usePhrase();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
 
@@ -137,7 +139,7 @@ const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: Journ
       .addTo(map)
       .bindPopup(`
         <div style="text-align: center; padding: 8px; font-family: 'Bitter', serif;">
-          <strong style="color: hsl(140 22% 50%);">Start</strong>
+          <strong style="color: hsl(140 22% 50%);">${t("map.start")}</strong>
           <p style="margin: 4px 0 0; font-weight: 500; color: hsl(40 30% 92%);">${startLocation.name}</p>
         </div>
       `, { className: 'vintage-journey-popup' });
@@ -179,7 +181,7 @@ const JourneyRouteMap = ({ startLocation, endLocation, stops, foodStops }: Journ
       .addTo(map)
       .bindPopup(`
         <div style="text-align: center; padding: 8px; font-family: 'Bitter', serif;">
-          <strong style="color: hsl(20 45% 55%);">Destination</strong>
+          <strong style="color: hsl(20 45% 55%);">${t("map.destination")}</strong>
           <p style="margin: 4px 0 0; font-weight: 500; color: hsl(40 30% 92%);">${endLocation.name}</p>
         </div>
       `, { className: 'vintage-journey-popup' });

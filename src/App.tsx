@@ -11,6 +11,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageLoader from "@/components/PageLoader";
 import { LangProvider } from "@/features/shell/lang";
+import { usePhrase } from "@/locales/phrase";
 
 // Lazy load all pages for better performance
 const HomePage = lazy(() => import("@/pages/HomePage"));
@@ -41,6 +42,7 @@ const queryClient = new QueryClient({
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function Frame() {
+  const t = usePhrase();
   const { pathname } = useLocation();
   const gemFlow = pathname === "/suggest";
   return (
@@ -51,7 +53,7 @@ function Frame() {
           role="alert"
           className="bg-destructive px-4 py-2 text-center text-sm text-destructive-foreground"
         >
-          Backend not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.
+          {t("banner.backend")}
         </div>
       )}
       <main id="main" className={gemFlow ? "flex-1" : "flex-1 pb-24 md:pb-0"}>

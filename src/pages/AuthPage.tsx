@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -11,22 +12,27 @@ import { motion } from "framer-motion";
 import Seo from "@/components/Seo";
 import { loginSeo, signupSeo } from "@/lib/seo";
 
-const signUpSchema = z.object({
-  email: z.string().email("Внесете валидна е-пошта"),
-  password: z.string().min(6, "Лозинката мора да има најмалку 6 карактери"),
-  username: z.string().min(3, "Корисничкото име мора да има најмалку 3 карактери").max(20, "Корисничкото име мора да има најмногу 20 карактери"),
-});
+function signUpSchema(t: (key: string) => string) {
+  return z.object({
+    email: z.string().email(t("auth.emailInvalid")),
+    password: z.string().min(6, t("auth.passwordShort")),
+    username: z.string().min(3, t("auth.usernameShort")).max(20, t("auth.usernameLong")),
+  });
+}
 
-const signInSchema = z.object({
-  email: z.string().email("Внесете валидна е-пошта"),
-  password: z.string().min(1, "Лозинката е задолжителна"),
-});
+function signInSchema(t: (key: string) => string) {
+  return z.object({
+    email: z.string().email(t("auth.emailInvalid")),
+    password: z.string().min(1, t("auth.passwordRequired")),
+  });
+}
 
 interface AuthPageProps {
   mode: "login" | "signup";
 }
 
 const AuthPage = ({ mode }: AuthPageProps) => {
+  const t = usePhrase();
   const [isLogin, setIsLogin] = useState(mode === "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -52,9 +58,9 @@ const AuthPage = ({ mode }: AuthPageProps) => {
   const validateForm = () => {
     try {
       if (isLogin) {
-        signInSchema.parse({ email, password });
+        signInSchema(t).parse({ email, password });
       } else {
-        signUpSchema.parse({ email, password, username });
+        signUpSchema(t).parse({ email, password, username });
       }
       setErrors({});
       return true;
@@ -91,8 +97,8 @@ const AuthPage = ({ mode }: AuthPageProps) => {
             });
           } else if (error.message.includes("Email not confirmed")) {
             toast({
-              title: "Е-поштата не е потврдена",
-              description: "Проверете ја вашата е-пошта и потврдете ја сметката.",
+              title: t("auth.unconfirmed"),
+              description: t("auth.checkEmail"),
               variant: "destructive",
             });
           } else {
@@ -201,7 +207,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
                   className="text-sm font-medium"
                   style={{ color: 'hsl(30 10% 70%)' }}
                 >
-                  Корисничко име
+                  {t("auth.username")}
                 </Label>
                 <div className="relative">
                   <User 
@@ -213,7 +219,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="возач_на_душа"
+                    placeholder={t("auth.usernamePlaceholder")}
                     className="pl-11 py-5 rounded-xl"
                     style={{
                       background: 'hsl(20 12% 16%)',
@@ -234,7 +240,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
                 className="text-sm font-medium"
                 style={{ color: 'hsl(30 10% 70%)' }}
               >
-                Е-пошта
+                {t("auth.email")}
               </Label>
               <div className="relative">
                 <Mail 
@@ -246,7 +252,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="возач@soulride.mk"
+                  placeholder={t("auth.emailPlaceholder")}
                   className="pl-11 py-5 rounded-xl"
                   style={{
                     background: 'hsl(20 12% 16%)',
@@ -266,7 +272,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
                 className="text-sm font-medium"
                 style={{ color: 'hsl(30 10% 70%)' }}
               >
-                Лозинка
+                {t("auth.password")}
               </Label>
               <div className="relative">
                 <Lock 
@@ -346,7 +352,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           className="text-center text-sm mt-8 font-script"
           style={{ color: 'hsl(30 15% 50%)' }}
         >
-          "Каде секое патување започнува со еден завој"
+          {t("auth.quote")}
         </motion.p>
       </motion.div>
     </div>

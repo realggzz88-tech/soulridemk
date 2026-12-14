@@ -76,7 +76,7 @@ describe("routes", () => {
 
   it("renders the spots list without mounting the map", async () => {
     await renderAt("/spots");
-    expect(await screen.findByRole("heading", { name: "Explore Spots" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Истражи ги местата" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Прикажи ја картата" })).toBeInTheDocument();
     expect(document.querySelector(".leaflet-container")).toBeNull();
     await waitFor(() => expect(document.title).toContain("Места за возење"));
@@ -89,7 +89,7 @@ describe("routes", () => {
 
   it("renders a missing spot as not found", async () => {
     await renderAt("/spots/not-a-real-spot");
-    expect(await screen.findByRole("heading", { name: "Spot Not Found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Местото не е пронајдено" })).toBeInTheDocument();
   });
 
   it("renders a known route", async () => {

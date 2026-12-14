@@ -9,6 +9,8 @@ import { DeferMount } from "@/components/DeferMount";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
 import Seo from "@/components/Seo";
 import { spotsSeo } from "@/lib/seo";
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
 
 const SpotsOverviewMap = lazy(() =>
   import("@/components/SpotMap").then((module) => ({ default: module.SpotsOverviewMap })),
@@ -17,6 +19,7 @@ const SpotsOverviewMap = lazy(() =>
 const mapFrame = "h-56 sm:h-64 md:h-80";
 
 const SpotsPage = () => {
+  const t = usePhrase();
   const spots = useUiSpots();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -47,7 +50,7 @@ const SpotsPage = () => {
 
   return (
     <div className="min-h-screen pt-24 sm:pt-28 pb-16" style={{ backgroundColor: "hsl(20 15% 8%)" }}>
-      <Seo title={spotsSeo.title} description={spotsSeo.description} path={spotsSeo.path} />
+      <Seo title={t("seo.spotsTitle")} description={t("seo.spotsDescription")} path={spotsSeo.path} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <div
@@ -59,20 +62,20 @@ const SpotsPage = () => {
           >
             <Compass className="h-4 w-4" style={{ color: "hsl(15 70% 55%)" }} />
             <span className="text-xs uppercase tracking-[0.2em] font-medium" style={{ color: "hsl(15 70% 60%)" }}>
-              Soul Destinations
+              {t("spots.overline")}
             </span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4" style={{ color: "hsl(0 0% 100%)" }}>
-            Explore Spots
+            {t("spots.title")}
           </h1>
 
           <p className="text-lg max-w-2xl mx-auto mb-2 font-script" style={{ color: "hsl(30 15% 65%)" }}>
-            "Where Macedonia's secrets await the curious rider"
+            {t("spots.tagline")}
           </p>
 
           <p className="text-sm" style={{ color: "hsl(30 10% 55%)" }}>
-            <span style={{ color: "hsl(170 60% 55%)" }}>{filteredSpots.length}</span> destinations waiting to be discovered
+            {fill(t("spots.count"), { n: filteredSpots.length })}
           </p>
           <div className="flex justify-center mt-6">
             <SpotSearch />
@@ -83,10 +86,10 @@ const SpotsPage = () => {
           <div className="flex items-center gap-2 mb-4">
             <Map size={20} style={{ color: "hsl(170 60% 55%)" }} />
             <h2 className="text-xl font-bold tracking-tight" style={{ color: "hsl(0 0% 100%)" }}>
-              {selectedRegion === "All" ? "All Locations" : `${selectedRegion}ern Macedonia`}
+              {selectedRegion === "All" ? t("spots.allLocations") : t(`spots.${selectedRegion.toLowerCase()}`)}
             </h2>
             <span className="text-xs ml-2" style={{ color: "hsl(30 10% 50%)" }}>
-              (Click clusters to expand)
+              {t("spots.clusters")}
             </span>
           </div>
           <DeferMount
@@ -126,21 +129,21 @@ const SpotsPage = () => {
               <Map className="h-8 w-8" style={{ color: "hsl(15 70% 55%)" }} />
             </div>
             <p className="text-lg mb-4" style={{ color: "hsl(30 10% 60%)" }}>
-              No spots match your filters
+              {t("spots.empty")}
             </p>
             <button
               onClick={handleClearAll}
               className="hover:underline transition-colors"
               style={{ color: "hsl(170 60% 55%)" }}
             >
-              Clear all filters
+              {t("spots.clear")}
             </button>
           </div>
         )}
 
         <div className="text-center mt-16 py-8" style={{ borderTop: "1px solid hsl(25 15% 18%)" }}>
           <p className="font-script text-xl" style={{ color: "hsl(30 15% 55%)" }}>
-            "Every road has a story. Every spot holds a secret. Ride on, explorer."
+            {t("spots.closing")}
           </p>
         </div>
       </div>
@@ -149,7 +152,7 @@ const SpotsPage = () => {
         className="fixed bottom-[calc(var(--bottom-nav-h)+1rem)] left-4 z-30 inline-flex h-14 items-center gap-2 rounded-pill bg-primary px-5 font-semibold text-primary-foreground shadow-glow md:bottom-6"
       >
         <Plus className="h-5 w-5" />
-        Додај место
+        {t("spots.add")}
       </Link>
     </div>
   );

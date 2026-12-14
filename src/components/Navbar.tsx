@@ -63,10 +63,10 @@ const Navbar = () => {
               );
             })}
             <Link to="/chat" className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground">
-              {lang === "en" ? "Community" : "Заедница"}
+              {t("nav.community")}
             </Link>
             <Link to="/about" className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground">
-              {lang === "en" ? "About" : "За нас"}
+              {t("nav.about")}
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
@@ -78,7 +78,7 @@ const Navbar = () => {
                 to="/login"
                 className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-semibold text-foreground"
               >
-                {lang === "en" ? "Sign in" : "Најава"}
+                {t("nav.signIn")}
               </Link>
             )}
           </div>
@@ -87,7 +87,7 @@ const Navbar = () => {
 
       <nav
         className="fixed inset-x-0 bottom-0 z-header grid h-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
-        aria-label="Главна навигација"
+        aria-label={t("nav.primary")}
       >
         {tabs.map((tab) => {
           const on = active(pathname, tab.to, tab.end);

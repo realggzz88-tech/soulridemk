@@ -14,6 +14,7 @@ import Seo from "@/components/Seo";
 import { spotSeo } from "@/lib/seo";
 import { useLang } from "@/features/shell/lang";
 import { spotText } from "@/lib/place-copy";
+import { usePhrase } from "@/locales/phrase";
 
 const SpotDetailMap = lazy(() =>
   import("@/components/SpotMap").then((module) => ({ default: module.SpotDetailMap })),
@@ -24,6 +25,7 @@ const SpotDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const spot = useUiSpot(id);
   const { lang } = useLang();
+  const t = usePhrase();
   const text = spotText(spot?.id, lang, spot);
   const [showRideSummary, setShowRideSummary] = useState(false);
 
@@ -49,15 +51,15 @@ const SpotDetailPage = () => {
     return (
       <div className="min-h-screen pt-24 flex items-center justify-center">
         <Seo
-          title="Местото не е пронајдено"
-          description="Ова место го нема во SoulRide. Врати се на списокот и избери друго место за возење во Македонија."
+          title={t("missing.spotTitle")}
+          description={t("missing.spotSeo")}
           path={`/spots/${id ?? ""}`}
           noindex
         />
         <div className="text-center">
-          <h1 className="font-display text-4xl mb-4 tracking-wider">Spot Not Found</h1>
+          <h1 className="font-display text-4xl mb-4 tracking-wider">{t("missing.spotTitle")}</h1>
           <Link to="/spots" className="text-earth-green-glow hover:underline tracking-wide">
-            Back to all spots
+            {t("missing.spotBack")}
           </Link>
         </div>
       </div>
@@ -79,7 +81,7 @@ const SpotDetailPage = () => {
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors tracking-wide text-sm sm:text-base"
         >
           <ArrowLeft size={18} />
-          <span>Back to Spots</span>
+          <span>{t("missing.backSpots")}</span>
         </Link>
       </div>
 
@@ -112,8 +114,8 @@ const SpotDetailPage = () => {
             className="group inline-flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-3 rounded-xl bg-soul-amber/20 border border-soul-amber/30 text-soul-amber hover:bg-soul-amber/30 hover:shadow-[0_0_25px_hsl(var(--amber-soul)/0.4)] transition-all duration-300 tracking-wide text-sm sm:text-base"
           >
             <Navigation size={16} className="sm:w-[18px] sm:h-[18px] group-hover:animate-pulse" style={{ filter: 'drop-shadow(0 0 6px hsl(32 85% 52% / 0.5))' }} />
-            <span className="font-medium hidden sm:inline">Route from Your Location</span>
-            <span className="font-medium sm:hidden">Plan Route</span>
+            <span className="font-medium hidden sm:inline">{t("detail.routeFromYou")}</span>
+            <span className="font-medium sm:hidden">{t("detail.planRoute")}</span>
           </button>
 
           <ShareButtons variant="compact" spotName={text.title} />
@@ -123,7 +125,7 @@ const SpotDetailPage = () => {
         <div className="mb-8 animate-fade-up">
           <div className="flex items-center gap-2 mb-3">
             <Cloud size={18} className="text-mountain-blue" style={{ filter: "drop-shadow(0 0 6px hsl(215 50% 55% / 0.5))" }} />
-            <h3 className="font-display text-lg tracking-wide">CURRENT CONDITIONS</h3>
+            <h3 className="font-display text-lg tracking-wide">{t("detail.conditions")}</h3>
           </div>
           <WeatherWidget 
             lat={spot.coordinates.lat} 
@@ -135,7 +137,7 @@ const SpotDetailPage = () => {
         {/* Quick Info Note */}
         <div className="mb-8 p-4 rounded-xl bg-muted/20 border border-border/30">
           <p className="text-sm text-muted-foreground tracking-wide">
-            <span className="text-soul-amber font-medium">📍 Plan your ride:</span>{" "}
+            <span className="text-soul-amber font-medium">{t("detail.planRide")}</span>{" "}
             Uses your GPS location as start point. No permission? Falls back to Skopje center.
           </p>
         </div>
@@ -145,10 +147,10 @@ const SpotDetailPage = () => {
             <div className="flex items-start gap-3">
               <Route size={20} className="text-soul-amber mt-0.5 flex-shrink-0" />
               <div>
-                <h3 className="font-display text-lg tracking-wide mb-2 text-soul-amber">RIDE PREVIEW</h3>
+                <h3 className="font-display text-lg tracking-wide mb-2 text-soul-amber">{t("detail.ridePreview")}</h3>
                 <p className="text-foreground/90 leading-relaxed tracking-wide">{rideSummary}</p>
                 <p className="text-xs text-muted-foreground mt-2 italic tracking-wide">
-                  Preview twisty beauty – for real GPS, export to OsmAnd or use phone apps
+                  {t("detail.previewNote")}
                 </p>
               </div>
             </div>
@@ -188,7 +190,7 @@ const SpotDetailPage = () => {
               <div className="p-2 rounded-lg bg-soul-amber/20">
                 <Lightbulb className="w-5 h-5 text-soul-amber" />
               </div>
-              <h2 className="font-display text-2xl tracking-wider">RIDER TIPS</h2>
+              <h2 className="font-display text-2xl tracking-wider">{t("detail.riderTips")}</h2>
             </div>
             <ul className="space-y-4">
               {text.tips.map((tip, index) => (
@@ -206,7 +208,7 @@ const SpotDetailPage = () => {
               <div className="p-2 rounded-lg bg-earth-green/20">
                 <MapPin className="w-5 h-5 text-earth-green-glow" />
               </div>
-              <h2 className="font-display text-2xl tracking-wider">LOCATION</h2>
+              <h2 className="font-display text-2xl tracking-wider">{t("detail.location")}</h2>
             </div>
             <DeferMount
               fallback={(activate) => (

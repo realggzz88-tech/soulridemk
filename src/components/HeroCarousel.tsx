@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ArrowRight, Leaf } from "lucide-react";
@@ -24,6 +25,7 @@ function buildHeroSlides(spots: Spot[]) {
 }
 
 const HeroCarousel = () => {
+  const t = usePhrase();
   const spots = useUiSpots();
   const heroSlides = useMemo(() => buildHeroSlides(spots), [spots]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -164,7 +166,7 @@ const HeroCarousel = () => {
             className="mt-3 text-sm sm:text-base tracking-[0.2em] uppercase font-light"
             style={{ color: 'hsl(160 25% 60%)' }}
           >
-            Ride with Soul
+            {t("showcase.ride")}
           </p>
         </div>
 
@@ -177,7 +179,7 @@ const HeroCarousel = () => {
             color: 'hsl(45 15% 80%)',
           }}
         >
-          Discover Macedonia's Quiet Beauties, Hidden Views, Local Flavors & Fellow Explorers
+          {t("showcase.discover")}
         </p>
 
         {/* Organic CTA Buttons */}
@@ -202,7 +204,7 @@ const HeroCarousel = () => {
               e.currentTarget.style.boxShadow = '0 4px 20px -4px hsl(160 30% 30% / 0.4)';
             }}
           >
-            <span>Start Your Journey</span>
+            <span>{t("showcase.start")}</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
           
@@ -224,7 +226,7 @@ const HeroCarousel = () => {
               e.currentTarget.style.borderColor = 'hsl(160 20% 40% / 0.3)';
             }}
           >
-            <span>Join Riders</span>
+            <span>{t("showcase.join")}</span>
           </Link>
         </div>
 
@@ -240,7 +242,7 @@ const HeroCarousel = () => {
             )}
             style={{ color: 'hsl(25 40% 60%)' }}
           >
-            Featured Destination
+            {t("showcase.featured")}
           </p>
           
           <h2 
@@ -274,7 +276,7 @@ const HeroCarousel = () => {
             )}
             style={{ color: 'hsl(160 30% 55%)' }}
           >
-            <span>Explore this spot</span>
+            <span>{t("map.exploreSpot")}</span>
             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
@@ -298,7 +300,7 @@ const HeroCarousel = () => {
           e.currentTarget.style.background = 'hsl(200 15% 15% / 0.5)';
           e.currentTarget.style.borderColor = 'hsl(160 20% 40% / 0.2)';
         }}
-        aria-label="Previous slide"
+        aria-label={t("carousel.previousSlide")}
       >
         <ChevronLeft size={22} />
       </button>
@@ -319,7 +321,7 @@ const HeroCarousel = () => {
           e.currentTarget.style.background = 'hsl(200 15% 15% / 0.5)';
           e.currentTarget.style.borderColor = 'hsl(160 20% 40% / 0.2)';
         }}
-        aria-label="Next slide"
+        aria-label={t("carousel.nextSlide")}
       >
         <ChevronRight size={22} />
       </button>

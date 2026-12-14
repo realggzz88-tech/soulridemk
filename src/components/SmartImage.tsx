@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState, type CSSProperties } from "react";
 import { variantSrc } from "@/lib/content/present";
 import type { Photo } from "@/lib/content/types";
@@ -26,6 +27,7 @@ function creditParts(photo: Photo) {
 }
 
 export function PhotoCredit({ photo, className }: { photo: Photo; className?: string }) {
+  const t = usePhrase();
   const credit = creditParts(photo);
   if (!credit) return null;
   return (
@@ -39,12 +41,12 @@ export function PhotoCredit({ photo, className }: { photo: Photo; className?: st
           </a>
         </>
       ) : null}
-      {credit.modified ? " · resized" : ""}
+      {credit.modified ? ` · ${t("photo.resized")}` : ""}
       {credit.sourceUrl ? (
         <>
           {" · "}
           <a href={credit.sourceUrl} className="underline" target="_blank" rel="noopener noreferrer">
-            Извор
+            {t("photo.source")}
           </a>
         </>
       ) : null}
@@ -75,6 +77,7 @@ export function SmartImage({
   imgStyle,
   showCredit = false,
 }: SmartImageProps) {
+  const t = usePhrase();
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(priority);
   const [creditOpen, setCreditOpen] = useState(false);
@@ -85,7 +88,7 @@ export function SmartImage({
     return (
       <div
         role="img"
-        aria-label={primaryAlt || "Photo unavailable"}
+        aria-label={primaryAlt || t("photo.unavailable")}
         className={cn(
           "relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-muted bg-gradient-to-br from-muted to-secondary text-muted-foreground",
           className,
@@ -94,8 +97,7 @@ export function SmartImage({
         <img src={FALLBACK_SRC} alt="" aria-hidden loading="lazy" className="w-[40%] max-w-24 object-contain opacity-60" />
         {showLabel ? (
           <span className="px-3 text-center text-xs leading-snug">
-            Фотографијата не е достапна
-            <span className="mt-0.5 block">Photo unavailable</span>
+            {t("photo.unavailable")}
           </span>
         ) : null}
       </div>
@@ -149,7 +151,7 @@ export function SmartImage({
           <button
             type="button"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-sm text-white backdrop-blur-sm"
-            aria-label="Автор на фотографијата"
+            aria-label={t("photo.author")}
             aria-expanded={creditOpen}
             onClick={(event) => {
               event.preventDefault();

@@ -5,8 +5,10 @@ import DailySoulGem from "@/components/DailySoulGem";
 import JourneyPlanner from "@/components/JourneyPlanner";
 import PopularRoutes from "@/components/PopularRoutes";
 import WhySoulRide from "@/components/WhySoulRide";
+import { usePhrase } from "@/locales/phrase";
 
 const HomeBelowFold = () => {
+  const t = usePhrase();
   return (
     <>
       <WhySoulRide />
@@ -43,39 +45,24 @@ const HomeBelowFold = () => {
               className="text-sm uppercase tracking-[0.3em] mb-4 font-medium"
               style={{ color: "hsl(170 60% 55%)" }}
             >
-              Искуството
+              {t("home.experience")}
             </p>
             <h2
               className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-5"
               style={{ color: "hsl(0 0% 100%)" }}
             >
-              Вози со намера
+              {t("home.rideWithIntent")}
             </h2>
             <p className="max-w-xl mx-auto text-lg font-script" style={{ color: "hsl(30 15% 60%)" }}>
-              "Секој пат раскажува приказна. Секоја дестинација крие тајна."
+              {t("home.everyRoad")}
             </p>
           </motion.div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
             {[
-              {
-                icon: Mountain,
-                title: "Скриени видиковци",
-                description:
-                  "Откријте гледишта и панорами што повеќето карти ги заборавиле. Каде перспективата се заработува низ кривулести патишта.",
-              },
-              {
-                icon: Compass,
-                title: "Селектирани рути",
-                description:
-                  "Рачно избрани патишта што се вијат и наградуваат. Рути избрани за радоста на патувањето.",
-              },
-              {
-                icon: Users,
-                title: "Братство на возачи",
-                description:
-                  "Совети и приказни од души што живеат за следниот завој. Споделена мудрост, разменети приказни.",
-              },
+              { icon: Mountain, title: t("home.viewpoints"), description: t("home.viewpointsBody") },
+              { icon: Compass, title: t("home.curated"), description: t("home.curatedBody") },
+              { icon: Users, title: t("home.brotherhood"), description: t("home.brotherhoodBody") },
             ].map((feature, index) => (
               <motion.div
                 key={feature.title}
@@ -134,18 +121,18 @@ const HomeBelowFold = () => {
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-5"
             style={{ color: "hsl(0 0% 100%)" }}
           >
-            Твоето патување те чека
+            {t("home.waiting")}
           </h2>
           <p className="mb-10 max-w-lg mx-auto text-lg font-script" style={{ color: "hsl(30 15% 60%)" }}>
-            "Безброј скриени места. Бесконечни спомени чекаат да се создадат."
+            {t("home.countless")}
           </p>
           <Link to="/spots" className="btn-primary arrow-animate inline-flex items-center gap-3 group">
-            <span>Истражи ги сите места</span>
+            <span>{t("home.allSpots")}</span>
             <ArrowRight size={16} className="arrow-icon transition-transform" />
           </Link>
 
           <p className="mt-14 text-sm" style={{ color: "hsl(30 10% 45%)" }}>
-            "Патот повикува. Дали ќе одговориш?"
+            {t("home.roadCalls")}
           </p>
         </motion.div>
       </section>

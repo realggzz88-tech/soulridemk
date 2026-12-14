@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, ArrowRight, Star } from "lucide-react";
@@ -13,6 +14,7 @@ const dailyQuotes = [
 ];
 
 const DailySoulGem = () => {
+  const t = usePhrase();
   const spots = useUiSpots();
   const dailySpot = useMemo(() => {
     const today = new Date();
@@ -44,7 +46,7 @@ const DailySoulGem = () => {
               className="text-sm tracking-[0.2em] uppercase font-medium"
               style={{ color: 'hsl(15 70% 60%)' }}
             >
-              Дневен бисер
+              {t("gem.overline")}
             </span>
             <Star size={16} style={{ color: 'hsl(15 70% 55%)' }} className="fill-current" />
           </div>
@@ -154,7 +156,7 @@ const DailySoulGem = () => {
                   className="flex items-center gap-2 font-medium group-hover:gap-3 transition-all"
                   style={{ color: 'hsl(15 70% 55%)' }}
                 >
-                  <span>Откриј го денешниот бисер</span>
+                  <span>{t("gem.open")}</span>
                   <ArrowRight 
                     size={18}
                     className="transition-transform duration-300 group-hover:translate-x-1" 

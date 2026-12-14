@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useUiSpots } from "@/lib/content";
@@ -5,6 +6,7 @@ import Seo from "@/components/Seo";
 import { favoritesSeo } from "@/lib/seo";
 
 const FavoritesPage = () => {
+  const t = usePhrase();
   const { favorites } = useFavorites();
   const spots = useUiSpots();
   const saved = spots.filter((spot) => favorites.includes(spot.id));
@@ -12,12 +14,12 @@ const FavoritesPage = () => {
   return (
     <div className="mx-auto w-full max-w-content px-4 py-8 sm:px-6 lg:px-8">
       <Seo title={favoritesSeo.title} description={favoritesSeo.description} path={favoritesSeo.path} noindex />
-      <h1 className="font-display text-[31px] font-extrabold text-foreground">Омилени</h1>
+      <h1 className="font-display text-[31px] font-extrabold text-foreground">{t("favorites.title")}</h1>
       {saved.length === 0 ? (
         <div className="mt-10 flex max-w-md flex-col items-start gap-4">
-          <p className="text-muted-foreground">Немаш зачувани места.</p>
+          <p className="text-muted-foreground">{t("favorites.empty")}</p>
           <Link to="/spots" className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground">
-            Види места
+            {t("favorites.browse")}
           </Link>
         </div>
       ) : (

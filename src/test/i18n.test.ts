@@ -1,0 +1,72 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { catalogKeys } from "@/features/routes/copy";
+import { leaves, ui } from "@/locales/interface";
+
+const root = path.resolve(__dirname, "../..");
+
+function filesIn(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) return name === "ui" ? [] : filesIn(full);
+    return full.endsWith(".tsx") ? [full] : [];
+  });
+}
+
+const allowed = /^(SoulRide|Soul|Ride|Instagram|Facebook|YouTube|WhatsApp|OsmAnd|OpenStreetMap|Leaflet|GPS|OSRM|Google|Maps|Wikimedia|Commons|HEIC|JPG|PNG|WebP|Cloudflare|Turnstile|MK|EN|404|Promise|CC0|CC|BY|SA|VITE_SUPABASE_URL|VITE_SUPABASE_PUBLISHABLE_KEY)$/;
+
+function visibleLiterals(source: string): string[] {
+  const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "");
+  const found: string[] = [];
+  const text = />([^<>{}=;]{2,})</g;
+  const attrs = /(?:placeholder|aria-label|title|alt)=["']([^"']+)["']/g;
+  for (const match of withoutComments.matchAll(text)) found.push(match[1].trim());
+  for (const match of withoutComments.matchAll(attrs)) found.push(match[1].trim());
+  return found.filter((value) => value.length > 0);
+}
+
+function uncovered(value: string): boolean {
+  if (value.includes("$") || value.includes("useRef") || value.includes("useState")) return false;
+  const words = value.split(/[^A-Za-zА-Яа-яЃ-џ0-9_]+/).filter(Boolean);
+  if (words.length === 0) return false;
+  return words.some((word) => !allowed.test(word) && !/^\d+$/.test(word));
+}
+
+describe("interface translations", () => {
+  it("gives every interface string a Macedonian and an English value", () => {
+    const rows = leaves();
+    expect(rows.length).toBeGreaterThan(40);
+    for (const [key, value] of rows) {
+      expect(value.mk.trim(), key).not.toBe("");
+      expect(value.en.trim(), key).not.toBe("");
+    }
+  });
+
+  it("keeps the route catalogs in both languages", () => {
+    expect(catalogKeys("mk")).toEqual(catalogKeys("en"));
+  });
+
+  it("ships both languages on the offline page and the manifests", () => {
+    const offline = readFileSync(path.join(root, "public/offline.html"), "utf8");
+    const mkManifest = readFileSync(path.join(root, "public/manifest.webmanifest"), "utf8");
+    const enManifest = readFileSync(path.join(root, "public/manifest-en.webmanifest"), "utf8");
+    expect(offline).toContain(ui.offline.title.mk);
+    expect(offline).toContain(ui.offline.title.en);
+    expect(offline).toContain(ui.offline.body.mk);
+    expect(offline).toContain(ui.offline.body.en);
+    expect(mkManifest).toContain(ui.manifest.description.mk);
+    expect(enManifest).toContain(ui.manifest.description.en);
+  });
+
+  it("fails when a visible interface string is not translated", () => {
+    const leftovers: string[] = [];
+    for (const file of [...filesIn(path.join(root, "src/pages")), ...filesIn(path.join(root, "src/components"))]) {
+      if (file.includes(".test.")) continue;
+      for (const value of visibleLiterals(readFileSync(file, "utf8"))) {
+        if (uncovered(value)) leftovers.push(`${path.relative(root, file)}: ${value}`);
+      }
+    }
+    expect(leftovers).toEqual([]);
+  });
+});
