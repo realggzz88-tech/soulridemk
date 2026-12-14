@@ -10,7 +10,8 @@ import { Eye, EyeOff, Mail, Lock, User, ArrowRight } from "lucide-react";
 import { z } from "zod";
 import { motion } from "framer-motion";
 import Seo from "@/components/Seo";
-import { loginSeo, signupSeo } from "@/lib/seo";
+import { loginSeo, seoLine, signupSeo } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
 
 function signUpSchema(t: (key: string) => string) {
   return z.object({
@@ -41,6 +42,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   
+  const { lang } = useLang();
   const { signUp, signIn, user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -150,7 +152,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
       className="min-h-screen flex items-center justify-center px-4 pt-20 pb-12 relative overflow-hidden"
       style={{ backgroundColor: 'hsl(20 15% 8%)' }}
     >
-      <Seo title={authSeo.title} description={authSeo.description} path={authSeo.path} noindex />
+      <Seo title={seoLine(lang, authSeo.title)} description={seoLine(lang, authSeo.description)} path={authSeo.path} noindex />
       {/* Background glow */}
       <div 
         className="absolute inset-0 pointer-events-none"

@@ -35,40 +35,63 @@ export const routesSeo = {
   path: "/routes",
 };
 
+type Localized = { mk: string; en: string };
+
+export function seoLine(lang: "mk" | "en", value: Localized): string {
+  return value[lang];
+}
+
 export const aboutSeo = {
-  title: "За SoulRide",
-  description:
-    "SoulRide е водич за мото-патувања и планинарење низ Македонија. Заедно ги бараме заборавените патишта, видиковци и локални приказни.",
+  title: { mk: "За SoulRide", en: "About SoulRide" },
+  description: {
+    mk: "SoulRide е водич за мото-патувања и планинарење низ Македонија. Заедно ги бараме заборавените патишта, видиковци и локални приказни.",
+    en: "SoulRide is a guide to motorcycle trips and hiking across Macedonia. Together we look for the forgotten roads, viewpoints and local stories.",
+  },
   path: "/about",
 };
 
 export const loginSeo = {
-  title: "Најава",
-  description: "Најави се на SoulRide за да ги зачуваш местата, рутите и разговорот со другите возачи.",
+  title: { mk: "Најава", en: "Sign in" },
+  description: {
+    mk: "Најави се на SoulRide за да ги зачуваш местата, рутите и разговорот со другите возачи.",
+    en: "Sign in to SoulRide to keep your places, routes and conversation with other riders.",
+  },
   path: "/login",
 };
 
 export const signupSeo = {
-  title: "Регистрација",
-  description: "Отвори профил на SoulRide и приклучи се кон возачите што ја истражуваат Македонија.",
+  title: { mk: "Регистрација", en: "Sign up" },
+  description: {
+    mk: "Отвори профил на SoulRide и приклучи се кон возачите што ја истражуваат Македонија.",
+    en: "Open a SoulRide profile and join the riders exploring Macedonia.",
+  },
   path: "/signup",
 };
 
 export const chatSeo = {
-  title: "Заедница",
-  description: "Разговор на заедницата SoulRide за возачи и планинари во Македонија.",
+  title: { mk: "Заедница", en: "Community" },
+  description: {
+    mk: "Разговор на заедницата SoulRide за возачи и планинари во Македонија.",
+    en: "The SoulRide community conversation for riders and hikers in Macedonia.",
+  },
   path: "/chat",
 };
 
 export const favoritesSeo = {
-  title: "Омилени места",
-  description: "Зачувани места на овој уред. Најави се за да ги водиш со себе на SoulRide.",
+  title: { mk: "Омилени места", en: "Favourite places" },
+  description: {
+    mk: "Зачувани места на овој уред. Најави се за да ги водиш со себе на SoulRide.",
+    en: "Places saved on this device. Sign in to take them with you on SoulRide.",
+  },
   path: "/favorites",
 };
 
 export const suggestSeo = {
-  title: "Предложи скриено место",
-  description: "Испрати место што го знаеш. Предлогот останува на преглед и не се објавува само од себе.",
+  title: { mk: "Предложи скриено место", en: "Suggest a hidden place" },
+  description: {
+    mk: "Испрати место што го знаеш. Предлогот останува на преглед и не се објавува само од себе.",
+    en: "Send a place you know. The suggestion stays in review and is not published on its own.",
+  },
   path: "/suggest",
 };
 
@@ -80,15 +103,20 @@ export const creditsSeo = {
 };
 
 export const profileSeo = {
-  title: "Профил",
-  description: "Твојот SoulRide профил: биографија, мотор и зачувани рути.",
+  title: { mk: "Профил", en: "Profile" },
+  description: {
+    mk: "Твојот SoulRide профил: биографија, мотор и зачувани рути.",
+    en: "Your SoulRide profile: biography, motorcycle and saved routes.",
+  },
   path: "/profile",
 };
 
 export const notFoundSeo = {
-  title: "Страницата не е пронајдена",
-  description:
-    "Оваа адреса не постои на SoulRide. Врати се на почетната или избери место за возење низ Македонија.",
+  title: { mk: "Страницата не е пронајдена", en: "Page not found" },
+  description: {
+    mk: "Оваа адреса не постои на SoulRide. Врати се на почетната или избери место за возење низ Македонија.",
+    en: "This address does not exist on SoulRide. Go back home or choose a place to ride in Macedonia.",
+  },
 };
 
 export function spotSeo(spot: Spot) {

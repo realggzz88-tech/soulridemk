@@ -2,7 +2,7 @@
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-# Local CLI project id. This is still the legacy Lovable ref so `supabase link` is not
+# Local CLI project id. This is still the retired project ref so `supabase link` is not
 # pointed at a new project from this repo. Replace it only after the ClickCash owner
 # creates soulride-staging (see SETUP.md). Do not call that legacy project.
 project_id = "mmgnqtruwthyxakskgus"

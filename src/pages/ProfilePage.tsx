@@ -14,7 +14,8 @@ import { toast } from "@/hooks/use-toast";
 import { User, Bike, MapPin, Plus, Calendar, Route, Pencil, Trash2, Camera, ImagePlus, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import Seo from "@/components/Seo";
-import { profileSeo } from "@/lib/seo";
+import { profileSeo, seoLine } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
 
 interface UserRoute {
   id: string;
@@ -42,6 +43,7 @@ interface ExtendedProfile {
 
 const ProfilePage = () => {
   const t = usePhrase();
+  const { lang } = useLang();
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
   const [extendedProfile, setExtendedProfile] = useState<ExtendedProfile | null>(null);
@@ -309,7 +311,7 @@ const ProfilePage = () => {
   };
 
   const pageSeo = (
-    <Seo title={profileSeo.title} description={profileSeo.description} path={profileSeo.path} noindex />
+    <Seo title={seoLine(lang, profileSeo.title)} description={seoLine(lang, profileSeo.description)} path={profileSeo.path} noindex />
   );
 
   if (loading) {

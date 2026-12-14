@@ -57,7 +57,7 @@ function isPlaceholder(url: string, publishableKey: string): boolean {
 
 /**
  * Real URL and anon key, or not configured.
- * Never returns the legacy Lovable project.
+ * Never returns a retired project URL.
  */
 export function resolveSupabasePublicConfig(
   url: string | null = publicEnv.supabaseUrl ?? null,

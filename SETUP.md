@@ -13,7 +13,7 @@ project slots. Until production is approved, create only staging.
 | `soulride-staging` | Now | GitHub Pages preview and QA |
 | `soulride-prod` | After the prod approval | Cloudflare production |
 
-Do not reuse the old Lovable project (`mmgnqtruwthyxakskgus`). It is test data the
+Do not reuse the retired project (`mmgnqtruwthyxakskgus`). It is test data the
 org cannot access. `supabase/config.toml` still carries that ref only so this
 repo is not linked to a new project by accident. Replace `project_id` when you
 link staging. Never run `supabase link` or `supabase db push` against the old ref.

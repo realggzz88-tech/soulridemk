@@ -2,7 +2,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
-import { componentTagger } from "lovable-tagger";
 
 function githubPagesBase(): string {
   const raw = process.env.VITE_BASE?.trim() || "/";
@@ -41,6 +40,15 @@ function spaFallbackPlugin(): Plugin {
           `<meta property="og:url" content="${url}" />`,
           `<meta property="og:title" content="${title}" />`,
           `<meta property="og:description" content="${description}" />`,
+          `<meta property="og:locale" content="mk_MK" />`,
+          `<meta property="og:locale:alternate" content="en_US" />`,
+          `<meta property="og:image" content="${origin}/og-image.png" />`,
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
+          `<meta name="twitter:card" content="summary_large_image" />`,
+          `<meta name="twitter:title" content="${title}" />`,
+          `<meta name="twitter:description" content="${description}" />`,
+          `<meta name="twitter:image" content="${origin}/og-image.png" />`,
         ].join("\n    ");
         return next.replace("</head>", `    ${tags}\n  </head>`);
       };
@@ -107,7 +115,7 @@ function spaFallbackPlugin(): Plugin {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   base: githubPagesBase(),
   server: {
     host: "::",
@@ -116,7 +124,7 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
-  plugins: [react(), mode === "development" && componentTagger(), spaFallbackPlugin()].filter(Boolean),
+  plugins: [react(), spaFallbackPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

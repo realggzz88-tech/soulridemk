@@ -15,7 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import Seo from "@/components/Seo";
-import { chatSeo } from "@/lib/seo";
+import { chatSeo, seoLine } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
 
 interface Message {
   id: string;
@@ -42,6 +43,7 @@ interface UserProfile {
 
 const ChatPage = () => {
   const t = usePhrase();
+  const { lang } = useLang();
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -248,7 +250,7 @@ const ChatPage = () => {
   };
 
   const pageSeo = (
-    <Seo title={chatSeo.title} description={chatSeo.description} path={chatSeo.path} noindex />
+    <Seo title={seoLine(lang, chatSeo.title)} description={seoLine(lang, chatSeo.description)} path={chatSeo.path} noindex />
   );
 
   if (loading) {

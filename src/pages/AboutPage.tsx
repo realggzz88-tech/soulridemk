@@ -1,12 +1,14 @@
 import { Mountain, Heart, Compass } from "lucide-react";
 import { useEffect } from "react";
+import { useLang } from "@/features/shell/lang";
 import { motion } from "framer-motion";
 import Seo from "@/components/Seo";
-import { aboutSeo } from "@/lib/seo";
+import { aboutSeo, seoLine } from "@/lib/seo";
 import { usePhrase } from "@/locales/phrase";
 
 const AboutPage = () => {
   const t = usePhrase();
+  const { lang } = useLang();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -16,7 +18,7 @@ const AboutPage = () => {
       className="min-h-screen pt-24 pb-16"
       style={{ backgroundColor: 'hsl(20 15% 8%)' }}
     >
-      <Seo title={t("about.title")} description={aboutSeo.description} path={aboutSeo.path} />
+      <Seo title={t("about.title")} description={seoLine(lang, aboutSeo.description)} path={aboutSeo.path} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div 

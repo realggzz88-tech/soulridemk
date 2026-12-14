@@ -65,7 +65,7 @@ Vercel does not set `VITE_BASE`, so its production and preview builds keep Vite 
 
 ## Preview on GitHub Pages
 
-`.github/workflows/pages.yml` publishes a static build to GitHub Pages. It does not deploy to soulridemk.lovable.app or soulridemk.vercel.app.
+`.github/workflows/pages.yml` publishes a static build to GitHub Pages. It does not deploy to production.
 
 The site is a project page, so the build sets Vite `base` to `/<repo>/` (for this repo, `/soulridemk/`). React Router uses that basename. The Pages build copies `index.html` onto each known screen (`routes.html` and `routes/index.html`, `spots/<id>.html` and `spots/<id>/index.html`, and the other app paths) so both `/routes` and `/routes/` return 200. Anything else is `404.html`, which is the same app shell, so an unknown path still loads SoulRide instead of GitHub’s generic 404.
 

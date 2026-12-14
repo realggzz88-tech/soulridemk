@@ -4,10 +4,12 @@ import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Home, MapPin, Compass } from "lucide-react";
 import Seo from "@/components/Seo";
-import { notFoundSeo } from "@/lib/seo";
+import { notFoundSeo, seoLine } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
 
 const NotFound = () => {
   const t = usePhrase();
+  const { lang } = useLang();
   const location = useLocation();
 
   useEffect(() => {
@@ -18,8 +20,8 @@ const NotFound = () => {
   return (
     <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: 'hsl(20 15% 8%)' }}>
       <Seo
-        title={notFoundSeo.title}
-        description={notFoundSeo.description}
+        title={seoLine(lang, notFoundSeo.title)}
+        description={seoLine(lang, notFoundSeo.description)}
         path={location.pathname}
         noindex
       />
