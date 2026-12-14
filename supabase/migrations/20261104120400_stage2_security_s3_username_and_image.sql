@@ -1,7 +1,7 @@
 -- S3: username comes from the profile, not the client.
 -- image_url must be a chat-photos object under the author's own folder.
 -- The host is not hardcoded: local, staging and prod each have their own URL,
--- and the legacy Lovable project must not be baked into a check.
+-- and the retired project must not be baked into a check.
 
 create or replace function public.prepare_message()
 returns trigger
