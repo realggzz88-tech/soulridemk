@@ -637,7 +637,7 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
               "bg-background/80 backdrop-blur-sm border border-border/50",
               "hover:bg-earth-green/20 hover:border-earth-green/50 hover:scale-105"
             )}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
           >
             {isFullscreen ? (
               <Minimize2 size={16} className="sm:w-[18px] sm:h-[18px] text-muted-foreground" />

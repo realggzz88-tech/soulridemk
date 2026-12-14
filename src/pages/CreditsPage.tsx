@@ -75,7 +75,7 @@ function Section({ title, groups }: { title: string; groups: CreditGroup[] }) {
               {group.photos.map((photo) => (
                 <li key={photo.key + group.slug} className="flex gap-3">
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md sm:h-20 sm:w-20">
-                    <SmartImage photo={photo} variant="thumb" alt={photo.alt.mk} />
+                    <SmartImage photo={photo} variant="thumb" />
                   </div>
                   <div className="min-w-0 text-sm" style={{ color: "hsl(30 10% 75%)" }}>
                     <PhotoCredit photo={photo} />

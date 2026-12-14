@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { LangProvider } from "@/features/shell/lang";
 import { SmartImage } from "@/components/SmartImage";
 import { photoCatalog } from "@/lib/content/catalog";
 import type { Photo } from "@/lib/content/types";
@@ -34,6 +35,17 @@ describe("SmartImage", () => {
     const hero = screen.getByRole("img", { name: "Охридското Езеро" });
     expect(hero).toHaveAttribute("loading", "eager");
     expect(hero).toHaveAttribute("fetchpriority", "high");
+  });
+
+  it("uses the English alt when English is selected", async () => {
+    localStorage.setItem("soulride.lang", "en");
+    render(
+      <LangProvider>
+        <SmartImage photo={sample} alt={sample.alt.mk} />
+      </LangProvider>,
+    );
+    expect(await screen.findByRole("img", { name: "Lake Ohrid" })).toBeInTheDocument();
+    localStorage.removeItem("soulride.lang");
   });
 
   it("shows the designed fallback when a file fails", () => {

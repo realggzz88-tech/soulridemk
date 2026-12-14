@@ -138,7 +138,7 @@ const RouteCard = ({ route }: RouteCardProps) => {
       <div className="absolute inset-0">
         <SmartImage
           photo={route.photos[0]}
-          alt={route.photos[0]?.alt.mk || route.title}
+          alt={route.title}
           variant="card"
           imgClassName="transition-transform duration-700 group-hover:scale-110"
         />

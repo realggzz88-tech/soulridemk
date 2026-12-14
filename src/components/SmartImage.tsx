@@ -1,3 +1,4 @@
+import { useLang } from "@/features/shell/lang";
 import { usePhrase } from "@/locales/phrase";
 import { useState, type CSSProperties } from "react";
 import { variantSrc } from "@/lib/content/present";
@@ -78,10 +79,12 @@ export function SmartImage({
   showCredit = false,
 }: SmartImageProps) {
   const t = usePhrase();
+  const { lang } = useLang();
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(priority);
   const [creditOpen, setCreditOpen] = useState(false);
-  const primaryAlt = alt || photo?.alt.mk || photo?.alt.en || "";
+  const localized = photo ? (lang === "en" ? photo.alt.en || photo.alt.mk : photo.alt.mk || photo.alt.en) : "";
+  const primaryAlt = localized || alt || "";
   const showLabel = variant !== "thumb";
 
   if (!photo || failed || photo.widths.length === 0) {

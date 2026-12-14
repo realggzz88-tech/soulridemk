@@ -32,7 +32,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
         <div className="relative aspect-[4/3] overflow-hidden">
           <SmartImage
             photo={spot.photos[0]}
-            alt={spot.photos[0]?.alt.mk || spot.title}
+            alt={text.title}
             variant="card"
             imgClassName="transition-transform duration-700 group-hover:scale-110"
           />

@@ -143,7 +143,7 @@ const PopularRoutes = () => {
                 <div className="relative h-48 overflow-hidden">
                   <SmartImage
                     photo={photo}
-                    alt={photo?.alt.mk || route.title}
+                    alt={route.title}
                     variant="card"
                     imgClassName="transition-transform duration-700 group-hover:scale-110"
                     imgStyle={{ filter: "sepia(15%) saturate(85%)" }}

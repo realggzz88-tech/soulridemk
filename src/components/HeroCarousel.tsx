@@ -1,3 +1,4 @@
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -110,7 +111,7 @@ const HeroCarousel = () => {
         >
           <SmartImage
             photo={slide.spot.photos[0]}
-            alt={slide.spot.photos[0]?.alt.mk || slide.spot.title}
+            alt={slide.spot.title}
             variant="hero"
             imgStyle={{ filter: "brightness(0.55) saturate(0.85) contrast(1.05)" }}
           />
@@ -348,7 +349,7 @@ const HeroCarousel = () => {
             } : {
               background: 'hsl(45 15% 70% / 0.3)',
             }}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={fill(t("carousel.goToSlide"), { n: index + 1 })}
           />
         ))}
       </div>

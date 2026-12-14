@@ -1,3 +1,4 @@
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -70,7 +71,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
         >
           <SmartImage
             photo={photo.photo}
-            alt={photo.photo.alt.mk || photo.title}
+            alt={photo.title}
             variant="hero"
             imgStyle={{ filter: "brightness(0.5) contrast(1.1) saturate(0.9)" }}
           />
@@ -170,7 +171,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
                   : "w-2 h-2 bg-[hsl(0_0%_100%/0.3)] hover:bg-[hsl(0_0%_100%/0.5)]"
               )}
               style={index === currentIndex ? { boxShadow: '0 0 12px hsl(32 55% 45% / 0.5)' } : {}}
-              aria-label={`Go to photo ${index + 1}`}
+              aria-label={fill(t("carousel.goToPhoto"), { n: index + 1 })}
             />
           ))}
         </div>

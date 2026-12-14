@@ -474,7 +474,7 @@ const RouteDetailPage = () => {
                 >
                   <SmartImage
                     photo={otherRoute.photos[0]}
-                    alt={otherRoute.photos[0]?.alt.mk || otherRoute.title}
+                    alt={otherRoute.title}
                     variant="card"
                     imgClassName="group-hover:scale-110 transition-transform duration-700"
                   />

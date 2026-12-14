@@ -84,10 +84,32 @@ describe("rendered interface languages", () => {
     await renderLang("/spots/galicica-pass", "mk");
     expect(await screen.findByRole("heading", { name: "Превој Галичица" })).toBeInTheDocument();
     expect(screen.getByText("Времето не е достапно")).toBeInTheDocument();
+    expect(screen.getByText("Временската прогноза наскоро ќе биде достапна")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Оди на слика 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Go to image/ })).toBeNull();
+    expect(screen.getByRole("region", { name: "Известувања (F8)" })).toBeInTheDocument();
+    for (const image of screen.getAllByRole("img")) {
+      const label = image.getAttribute("alt") || image.getAttribute("aria-label") || "";
+      if (!label) continue;
+      expect(label, label).not.toMatch(/Lake Ohrid seen from/);
+    }
     expect(screen.getByText(/Моментот кога се отвора хоризонтот/)).toBeInTheDocument();
     expect(screen.getByText("Вози сега")).toBeInTheDocument();
     for (const leftover of englishLeftovers) {
       expect(text()).not.toContain(leftover);
+    }
+  });
+
+  it("uses English photo alts and the English toast region", async () => {
+    await renderLang("/spots/galicica-pass", "en");
+    expect(await screen.findByRole("heading", { name: "Galicica Pass" })).toBeInTheDocument();
+    expect(screen.getByText("Live weather is coming soon")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to image 1" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Notifications (F8)" })).toBeInTheDocument();
+    const alts = screen.getAllByRole("img").map((image) => image.getAttribute("alt") || image.getAttribute("aria-label") || "");
+    expect(alts.some((label) => label.includes("Lake Ohrid seen from the ridges"))).toBe(true);
+    for (const label of alts) {
+      expect(label).not.toMatch(/Охридското Езеро/);
     }
   });
 

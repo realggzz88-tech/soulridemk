@@ -1,3 +1,4 @@
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, X, Maximize2 } from "lucide-react";
@@ -109,7 +110,7 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
               <SmartImage
                 photo={image}
                 variant="gallery"
-                alt={image.alt.mk || title}
+                alt={title}
                 imgClassName="object-contain"
                 showCredit
               />
@@ -188,7 +189,7 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
             <SmartImage
               photo={image}
               variant="gallery"
-              alt={image.alt.mk || title}
+              alt={title}
               imgClassName="object-cover"
               imgStyle={{ transform: `scale(${1 + parallaxOffset * 0.0003})` }}
               showCredit={index === currentIndex}
@@ -274,7 +275,7 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
                 ? "bg-soul-amber w-6 sm:w-8 shadow-[0_0_12px_hsl(var(--amber-soul)/0.6)]"
                 : "bg-foreground/30 w-1.5 sm:w-2 hover:bg-foreground/50"
             )}
-            aria-label={`Go to image ${index + 1}`}
+            aria-label={fill(t("carousel.goToImage"), { n: index + 1 })}
           />
         ))}
       </div>

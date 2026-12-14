@@ -69,4 +69,27 @@ describe("interface translations", () => {
     }
     expect(leftovers).toEqual([]);
   });
+
+  it("fails when an aria-label or photo alt is stuck in one language", () => {
+    const leftovers: string[] = [];
+    for (const file of [...filesIn(path.join(root, "src/pages")), ...filesIn(path.join(root, "src/components"))]) {
+      if (file.includes(".test.")) continue;
+      const source = readFileSync(file, "utf8");
+      const relative = path.relative(root, file);
+      if (/Go to (image|slide|photo) /.test(source)) leftovers.push(`${relative}: English carousel label`);
+      if (relative !== "src/components/SmartImage.tsx" && relative !== "src/pages/CreditsPage.tsx" && /\.alt\.mk\b/.test(source)) {
+        leftovers.push(`${relative}: alt.mk ignores the selected language`);
+      }
+      for (const match of source.matchAll(/aria-label="([^"]+)"/g)) {
+        if (uncovered(match[1])) leftovers.push(`${relative}: ${match[1]}`);
+      }
+      for (const match of source.matchAll(/aria-label=\{([^}\n]*)\}/g)) {
+        const expr = match[1].replace(/t\("[^"]*"\)/g, "");
+        for (const quoted of expr.matchAll(/"([A-Za-z][^"]*)"/g)) {
+          if (uncovered(quoted[1])) leftovers.push(`${relative}: ${quoted[1]}`);
+        }
+      }
+    }
+    expect(leftovers).toEqual([]);
+  });
 });

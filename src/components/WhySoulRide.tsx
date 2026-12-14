@@ -159,7 +159,7 @@ const WhySoulRide = () => {
                           i === activeBeauty ? "opacity-100" : "opacity-0"
                         )}
                       >
-                        <SmartImage photo={spot?.photos[0]} alt={spot?.photos[0]?.alt.mk || spot?.title} variant="card" />
+                        <SmartImage photo={spot?.photos[0]} alt={spot?.title} variant="card" />
                       </div>
                     ))}
                     <div 

@@ -329,7 +329,7 @@ const InspirationSearch = () => {
                         <div className="relative aspect-[3/2] overflow-hidden">
                           <SmartImage
                             photo={spot.photos[0]}
-                            alt={spot.photos[0]?.alt.mk || spot.title}
+                            alt={spot.title}
                             variant="card"
                             imgClassName="transition-transform duration-700 group-hover:scale-110"
                             imgStyle={{ filter: "sepia(15%) saturate(85%)" }}

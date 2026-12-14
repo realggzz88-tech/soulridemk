@@ -326,7 +326,7 @@ export const ui = {
   },
   weather: {
     unavailable: { mk: "Времето не е достапно", en: "Weather unavailable" },
-    configure: { mk: "Постави клуч за живи податоци", en: "Configure an API key for live data" },
+    configure: { mk: "Временската прогноза наскоро ќе биде достапна", en: "Live weather is coming soon" },
     at: { mk: "Моментални услови кај {{name}}", en: "Current conditions at {{name}}" },
     highLow: { mk: "Макс./мин.", en: "High/Low" },
     humidity: { mk: "Влажност", en: "Humidity" },
@@ -360,6 +360,9 @@ export const ui = {
     fullscreen: { mk: "На цел екран", en: "View fullscreen" },
     previousSlide: { mk: "Претходен слајд", en: "Previous slide" },
     nextSlide: { mk: "Следен слајд", en: "Next slide" },
+    goToImage: { mk: "Оди на слика {{n}}", en: "Go to image {{n}}" },
+    goToSlide: { mk: "Оди на слајд {{n}}", en: "Go to slide {{n}}" },
+    goToPhoto: { mk: "Оди на фотографија {{n}}", en: "Go to photo {{n}}" },
     caption0: { mk: "Моментот кога се отвора хоризонтот", en: "The moment the horizon opens" },
     caption1: { mk: "Каде тишината зборува со бои", en: "Where silence speaks in colors" },
     caption2: { mk: "Здив пред бескрајот", en: "A breath before the infinite" },
@@ -376,6 +379,12 @@ export const ui = {
     resized: { mk: "променета големина", en: "resized" },
   },
   loader: { mk: "Се вчитува патот напред…", en: "Loading the road ahead…" },
+  toast: {
+    region: { mk: "Известувања (F8)", en: "Notifications (F8)" },
+  },
+  quote: {
+    dot: { mk: "Цитат {{n}}", en: "Quote {{n}}" },
+  },
   menu: {
     signIn: { mk: "Најави се", en: "Sign in" },
     signUp: { mk: "Регистрирај се", en: "Sign up" },

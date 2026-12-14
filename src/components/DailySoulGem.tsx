@@ -85,7 +85,7 @@ const DailySoulGem = () => {
               <div className="relative aspect-[4/3] md:aspect-auto overflow-hidden">
                 <SmartImage
                   photo={dailySpot.photos[0]}
-                  alt={dailySpot.photos[0]?.alt.mk || dailySpot.title}
+                  alt={dailySpot.title}
                   variant="card"
                   imgClassName="transition-transform duration-700 group-hover:scale-105"
                 />
