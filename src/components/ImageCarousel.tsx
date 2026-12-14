@@ -11,16 +11,15 @@ interface ImageCarouselProps {
   poeticTagline?: string;
 }
 
-// Poetic captions for carousel images
-const poeticCaptions = [
-  "The moment the horizon opens",
-  "Where silence speaks in colors",
-  "A breath before the infinite",
-  "Time pauses, beauty remains",
-  "The road's secret whispered here",
-  "Where earth meets sky in reverence",
-  "A view that changes everything",
-  "The world, distilled to wonder",
+const captionKeys = [
+  "carousel.caption0",
+  "carousel.caption1",
+  "carousel.caption2",
+  "carousel.caption3",
+  "carousel.caption4",
+  "carousel.caption5",
+  "carousel.caption6",
+  "carousel.caption7",
 ];
 
 const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselProps) => {
@@ -79,9 +78,7 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isFullscreen, goToPrevious, goToNext]);
 
-  const getCaption = (index: number) => {
-    return poeticCaptions[index % poeticCaptions.length];
-  };
+  const getCaption = (index: number) => t(captionKeys[index % captionKeys.length] ?? "carousel.caption0");
 
   const parallaxOffset = scrollY * 0.3;
 
@@ -127,7 +124,7 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
                 isTransitioning ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"
               )}
             >
-              "{getCaption(currentIndex)}"
+              {`“${getCaption(currentIndex)}”`}
             </p>
             <p className="text-muted-foreground text-sm mt-2">{title}</p>
           </div>
@@ -219,7 +216,7 @@ const ImageCarousel = ({ photos: images, title, poeticTagline }: ImageCarouselPr
           )}
           style={{ textShadow: '0 2px 10px hsl(0 0% 0% / 0.6)' }}
         >
-          "{getCaption(currentIndex)}"
+          {`“${getCaption(currentIndex)}”`}
         </p>
       </div>
 

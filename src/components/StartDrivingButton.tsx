@@ -106,7 +106,7 @@ const StartDrivingButton = ({
         )}
         
         <span className="relative z-10">
-          {isLoading ? "Getting Location..." : "Start Driving Now"}
+          {isLoading ? t("drive.locating") : t("drive.now")}
         </span>
         
         <ExternalLink 

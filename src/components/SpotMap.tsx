@@ -505,9 +505,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
             fontFamily: "'Libre Baskerville', Georgia, serif",
           }}
         >
-          <span style={{ color: 'hsl(40 30% 88%)', fontWeight: '500' }}>{t("map.offline")}</span>{" "}
-          Export routes to apps like <span style={{ color: 'hsl(140 22% 55%)' }}>OsmAnd</span> {t("showcase.tilesNote")} 
-          Enable location for routes from your spot.
+          {t("map.offline")}
         </p>
       </div>
     </div>

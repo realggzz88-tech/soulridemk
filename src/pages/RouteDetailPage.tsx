@@ -147,7 +147,7 @@ const RouteDetailPage = () => {
 
               {/* Title & Tagline */}
               <p className="text-earth-green-glow text-sm italic mb-2 tracking-wider">
-                "{text.tagline}"
+                {`“${text.tagline}”`}
               </p>
               <h1 className="font-display text-3xl md:text-4xl lg:text-5xl tracking-wider text-gradient-glow">
                 {text.title}

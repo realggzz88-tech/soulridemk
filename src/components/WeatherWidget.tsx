@@ -1,4 +1,6 @@
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
+import { ridingAdviceKey } from "@/hooks/use-weather";
 import { useWeather } from "@/hooks/use-weather";
 import { Cloud, Sun, CloudRain, CloudSnow, Wind, Thermometer, Droplets, CloudFog } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -100,7 +102,7 @@ const WeatherWidget = ({ lat, lng, spotName, compact = false }: WeatherWidgetPro
                 <span className="text-sm text-muted-foreground capitalize">{weather.description}</span>
               </div>
               {spotName && (
-                <p className="text-xs text-muted-foreground mt-1">Current conditions at {spotName}</p>
+                <p className="text-xs text-muted-foreground mt-1">{fill(t("weather.at"), { name: spotName })}</p>
               )}
             </div>
           </div>
@@ -129,7 +131,7 @@ const WeatherWidget = ({ lat, lng, spotName, compact = false }: WeatherWidgetPro
       {/* Riding Advice */}
       <div className="p-3 bg-background/30 border-t border-border/30">
         <p className="text-sm text-center text-foreground/90 tracking-wide">
-          {weather.ridingAdvice}
+          {t(ridingAdviceKey(weather.conditions, weather.temp, weather.windSpeed))}
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { Heart } from "lucide-react";
+import { usePhrase } from "@/locales/phrase";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useState } from "react";
@@ -16,6 +17,7 @@ const FavoriteButton = ({
   className,
   showLabel = false,
 }: FavoriteButtonProps) => {
+  const t = usePhrase();
   const { isFavorite, toggleFavorite } = useFavorites();
   const isActive = isFavorite(spotId);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -52,7 +54,7 @@ const FavoriteButton = ({
         sizeClasses[size],
         className
       )}
-      aria-label={isActive ? "Remove from favorites" : "Add to favorites"}
+      aria-label={isActive ? t("fav.remove") : t("fav.add")}
     >
       <div className="flex items-center gap-2">
         {/* Pulse ring animation */}
@@ -86,7 +88,7 @@ const FavoriteButton = ({
               isActive ? "text-soul-amber" : "text-foreground/70"
             )}
           >
-            {isActive ? "Saved" : "Save"}
+            {isActive ? t("fav.saved") : t("fav.save")}
           </span>
         )}
       </div>

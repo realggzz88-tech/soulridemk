@@ -14,6 +14,7 @@ import Seo from "@/components/Seo";
 import { spotSeo } from "@/lib/seo";
 import { useLang } from "@/features/shell/lang";
 import { spotText } from "@/lib/place-copy";
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 
 const SpotDetailMap = lazy(() =>
@@ -138,7 +139,7 @@ const SpotDetailPage = () => {
         <div className="mb-8 p-4 rounded-xl bg-muted/20 border border-border/30">
           <p className="text-sm text-muted-foreground tracking-wide">
             <span className="text-soul-amber font-medium">{t("detail.planRide")}</span>{" "}
-            Uses your GPS location as start point. No permission? Falls back to Skopje center.
+            {t("detail.gpsFallback")}
           </p>
         </div>
         {/* Ride Summary - Shows when Plan Ride is clicked */}
@@ -159,16 +160,19 @@ const SpotDetailPage = () => {
 
         {/* Poetic Tagline */}
         <p className="text-earth-green-glow italic text-lg mb-4 font-light tracking-wide">
-          "{text.tagline}"
+          {`“${text.tagline}”`}
         </p>
 
         {/* Tags */}
         <div className="flex flex-wrap gap-2 mb-6">
-          {spot.tags.map((tag) => (
-            <span key={tag} className="tag-pill tracking-wide">
-              {tag}
-            </span>
-          ))}
+          {spot.tags.map((tag) => {
+            const label = t(`tags.${tag}`);
+            return (
+              <span key={tag} className="tag-pill tracking-wide">
+                {label.startsWith("tags.") ? tag : label}
+              </span>
+            );
+          })}
         </div>
 
         {/* Title */}
@@ -231,7 +235,7 @@ const SpotDetailPage = () => {
             </div>
             
             <p className="text-sm text-muted-foreground text-center tracking-wide">
-              Coordinates: {spot.coordinates.lat.toFixed(2)}°N, {spot.coordinates.lng.toFixed(2)}°E • Macedonia, Balkans
+              {fill(t("detail.coordinates"), { lat: spot.coordinates.lat.toFixed(2), lng: spot.coordinates.lng.toFixed(2) })}
             </p>
           </div>
 

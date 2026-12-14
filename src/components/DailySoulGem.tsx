@@ -135,7 +135,7 @@ const DailySoulGem = () => {
                   className="font-script text-lg mb-3"
                   style={{ color: 'hsl(170 60% 55%)' }}
                 >
-                  "{dailySpot.poeticTagline}"
+                  {`“${dailySpot.poeticTagline}”`}
                 </p>
                 
                 <h3 

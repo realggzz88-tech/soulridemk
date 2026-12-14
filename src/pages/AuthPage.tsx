@@ -112,8 +112,8 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           }
         } else {
           toast({
-            title: "Добредојде назад!",
-            description: "Патот те очекува.",
+            title: t("auth.welcomeTitle"),
+            description: t("auth.welcomeBody"),
           });
           navigate("/");
         }
@@ -182,7 +182,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
             className="text-3xl sm:text-4xl font-bold tracking-tight mb-3"
             style={{ color: 'hsl(0 0% 100%)' }}
           >
-            {isLogin ? "Добредојде назад" : "Приклучи се на возењето"}
+            {isLogin ? t("auth.loginTitle") : t("auth.signupTitle")}
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0 }}
@@ -191,7 +191,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
             className="text-xl font-script"
             style={{ color: 'hsl(30 15% 60%)' }}
           >
-            {isLogin ? "Патот го очекува твоето враќање" : "Започни го твоето патување со душа"}
+            {isLogin ? t("auth.loginLead") : t("auth.signupLead")}
           </motion.p>
         </div>
 
@@ -327,11 +327,11 @@ const AuthPage = ({ mode }: AuthPageProps) => {
               {isLoading ? (
                 <span className="flex items-center gap-2">
                   <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  {isLogin ? "Се најавува..." : "Се креира сметка..."}
+                  {isLogin ? t("auth.signingIn") : t("auth.creating")}
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  {isLogin ? "Најави се" : "Создај сметка"}
+                  {isLogin ? t("auth.signInAction") : t("auth.createAccount")}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
               )}
@@ -340,13 +340,13 @@ const AuthPage = ({ mode }: AuthPageProps) => {
 
           <div className="mt-6 text-center pt-6" style={{ borderTop: '1px solid hsl(25 15% 18%)' }}>
             <p className="text-sm" style={{ color: 'hsl(30 10% 55%)' }}>
-              {isLogin ? "Немаш сметка?" : "Веќе имаш сметка?"}
+              {isLogin ? t("auth.noAccount") : t("auth.hasAccount")}
               <button
                 onClick={() => navigate(isLogin ? "/signup" : "/login")}
                 className="ml-1 font-medium hover:underline transition-colors"
                 style={{ color: 'hsl(170 60% 55%)' }}
               >
-                {isLogin ? "Регистрирај се" : "Најави се"}
+                {isLogin ? t("auth.signUpLink") : t("auth.signInLink")}
               </button>
             </p>
           </div>

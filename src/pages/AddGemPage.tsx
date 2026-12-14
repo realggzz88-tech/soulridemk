@@ -389,10 +389,12 @@ const AddGemPage = ({ client, signedIn }: AddGemPageProps) => {
   const user = signedIn ?? Boolean(auth.user);
   const { lang } = useLang();
   const t = copy[lang];
+  const ui = usePhrase();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const preview = params.get("state");
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [formNotice, setFormNotice] = useState<string | null>(null);
   const serverClient = useMemo(() => createServerGemClient(turnstileToken), [turnstileToken]);
   const submitter = client ?? serverClient;
   const harness = previewHarnessEnabled(import.meta.env.DEV, preview);
@@ -676,7 +678,11 @@ const AddGemPage = ({ client, signedIn }: AddGemPageProps) => {
       setSent(row);
       await clearGemDraft();
       setScreen("success");
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message === "turnstile_not_configured") {
+        setFormNotice("turnstile");
+        return;
+      }
       setScreen("offline");
     }
   };
@@ -1043,6 +1049,7 @@ const AddGemPage = ({ client, signedIn }: AddGemPageProps) => {
             </article>
             <Note tone="info" title={t.nextWhat} body={t.nextBody} />
             <Turnstile onToken={setTurnstileToken} />
+            {formNotice === "turnstile" && <p role="alert" className="text-sm text-destructive">{ui("turnstile.serverMissing")}</p>}
           </div>
         )}
       </div>

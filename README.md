@@ -30,7 +30,7 @@ npm run dev
 
 The dev server listens on port 8080.
 
-`VITE_OPENWEATHER_API_KEY` is optional. When it is missing or still the placeholder `YOUR_API_KEY`, spot pages show a stable local weather estimate instead of calling OpenWeather. A server-side proxy is the intended next step so a live key is not shipped to browsers.
+`VITE_OPENWEATHER_API_KEY` is optional. When it is missing or still the placeholder `YOUR_API_KEY`, spot pages say the weather is unavailable and do not invent a forecast.
 
 This repo does not run Supabase migrations for you. SQL history is in `supabase/migrations/`. Do not apply it to the hosted project unless you own that database and mean to change it.
 

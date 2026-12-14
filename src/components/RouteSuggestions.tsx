@@ -182,7 +182,7 @@ const RouteCard = ({ route }: RouteCardProps) => {
       <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
         {/* Poetic Tagline */}
         <p className="text-earth-green-glow text-xs italic mb-2 tracking-wide opacity-80">
-          "{route.poeticTagline}"
+          {`“${route.poeticTagline}”`}
         </p>
         
         {/* Title */}

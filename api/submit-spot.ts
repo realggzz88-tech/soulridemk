@@ -2,6 +2,9 @@
  * Verifies Cloudflare Turnstile, then stores a spot submission.
  * The database function enforces protected-area rejection and the daily caps.
  * Secrets stay on the server. The browser only sends the public site key token.
+ *
+ * Vercel runs this as a Web API function. A default export that returns a
+ * Response is ignored, so the methods are named exports.
  */
 
 interface Body {
@@ -25,16 +28,17 @@ function json(status: number, payload: Record<string, unknown>) {
   });
 }
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method !== "POST") return json(405, { error: "method" });
+export function GET(): Response {
+  return json(405, { error: "method" });
+}
 
+export async function POST(request: Request): Promise<Response> {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const anon = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
-  if (!url || !anon || !service || !turnstileSecret) {
-    return json(503, { error: "backend_not_configured" });
-  }
+  if (!url || !anon || !service) return json(503, { error: "backend_not_configured" });
+  if (!turnstileSecret) return json(503, { error: "turnstile_not_configured" });
 
   const header = request.headers.get("authorization") || "";
   const jwt = header.startsWith("Bearer ") ? header.slice(7) : "";

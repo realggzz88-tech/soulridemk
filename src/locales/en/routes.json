@@ -7,7 +7,10 @@
     "profile": "Profile",
     "language": "Language",
     "primary": "Main",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "community": "Community",
+    "about": "About",
+    "signIn": "Sign in"
   },
   "routes": {
     "meta": {

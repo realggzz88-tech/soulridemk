@@ -105,6 +105,7 @@ export const ui = {
     Mountain: { mk: "Планина", en: "Mountain" },
     Adventure: { mk: "Авантура", en: "Adventure" },
     "Hidden Gem": { mk: "Скриен бисер", en: "Hidden gem" },
+    "Food Stops": { mk: "Храна", en: "Food stops" },
   },
   map: {
     loading: { mk: "Се вчитува картата…", en: "Loading the map…" },
@@ -285,6 +286,14 @@ export const ui = {
       mk: "Преглед на кривулестиот пат. За вистински GPS, изнеси ја рутата во OsmAnd или користи ја апликацијата на телефонот.",
       en: "A preview of the winding road. For real GPS, export the route to OsmAnd or use your phone's navigation.",
     },
+    gpsFallback: {
+      mk: "Почетната точка е твојата GPS локација. Ако нема дозвола, се користи центарот на Скопје.",
+      en: "Uses your GPS location as the start. If there is no permission, it falls back to the centre of Skopje.",
+    },
+    coordinates: {
+      mk: "Координати: {{lat}}°N, {{lng}}°E • Македонија, Балкан",
+      en: "Coordinates: {{lat}}°N, {{lng}}°E • Macedonia, Balkans",
+    },
     riderTips: { mk: "Совети за возачи", en: "Rider tips" },
     location: { mk: "Локација", en: "Location" },
     routeMap: { mk: "Карта на рутата", en: "Route map" },
@@ -318,9 +327,20 @@ export const ui = {
   weather: {
     unavailable: { mk: "Времето не е достапно", en: "Weather unavailable" },
     configure: { mk: "Постави клуч за живи податоци", en: "Configure an API key for live data" },
+    at: { mk: "Моментални услови кај {{name}}", en: "Current conditions at {{name}}" },
     highLow: { mk: "Макс./мин.", en: "High/Low" },
     humidity: { mk: "Влажност", en: "Humidity" },
     wind: { mk: "Ветер", en: "Wind" },
+    adviceRain: { mk: "Мокри патишта — вози претпазливо и намали брзина.", en: "Wet roads ahead — ride with caution and reduce speed." },
+    adviceStorm: { mk: "Невреме — размисли да го одложиш возењето.", en: "Storm warning — consider postponing your ride." },
+    adviceSnow: { mk: "Можен мраз — потребна е зимска опрема.", en: "Icy conditions possible — winter gear essential." },
+    adviceFog: { mk: "Слаба видливост — вози полека.", en: "Low visibility — use fog lights and ride slowly." },
+    adviceWind: { mk: "Силен ветер — очекувај налети на превоите.", en: "Strong winds — expect gusts on mountain passes." },
+    adviceHot: { mk: "Жешко — пиј вода и застанувај во сенка.", en: "Hot day — stay hydrated and take shade breaks." },
+    adviceCold: { mk: "Студено — облечи се слоевито и внимавај на мраз.", en: "Cold conditions — layer up and watch for ice." },
+    adviceClear: { mk: "Одлично време за возење — уживај во патот.", en: "Perfect riding weather — enjoy the journey." },
+    adviceCloud: { mk: "Благи услови — добро за живописно возење.", en: "Mild conditions — great for scenic rides." },
+    adviceGeneral: { mk: "Провери ги локалните услови пред да тргнеш.", en: "Check local conditions before setting off." },
   },
   share: {
     copy: { mk: "Копирај ја врската", en: "Copy link" },
@@ -340,6 +360,14 @@ export const ui = {
     fullscreen: { mk: "На цел екран", en: "View fullscreen" },
     previousSlide: { mk: "Претходен слајд", en: "Previous slide" },
     nextSlide: { mk: "Следен слајд", en: "Next slide" },
+    caption0: { mk: "Моментот кога се отвора хоризонтот", en: "The moment the horizon opens" },
+    caption1: { mk: "Каде тишината зборува со бои", en: "Where silence speaks in colors" },
+    caption2: { mk: "Здив пред бескрајот", en: "A breath before the infinite" },
+    caption3: { mk: "Времето запира, убавината останува", en: "Time pauses, beauty remains" },
+    caption4: { mk: "Тајната на патот, шепната тука", en: "The road's secret whispered here" },
+    caption5: { mk: "Каде земјата го среќава небото", en: "Where earth meets sky in reverence" },
+    caption6: { mk: "Поглед што менува сè", en: "A view that changes everything" },
+    caption7: { mk: "Светот, сведен на чудо", en: "The world, distilled to wonder" },
   },
   photo: {
     source: { mk: "Извор", en: "Source" },
@@ -357,6 +385,14 @@ export const ui = {
   },
   drive: {
     maps: { mk: "Се отвора Google Maps — погодно за возењето", en: "Opens Google Maps — handy for the ride" },
+    now: { mk: "Вози сега", en: "Start driving now" },
+    locating: { mk: "Ја барам локацијата…", en: "Getting location…" },
+  },
+  fav: {
+    save: { mk: "Зачувај", en: "Save" },
+    saved: { mk: "Зачувано", en: "Saved" },
+    add: { mk: "Додај во омилени", en: "Add to favorites" },
+    remove: { mk: "Отстрани од омилени", en: "Remove from favorites" },
   },
   notFound: {
     quote: {
@@ -427,6 +463,20 @@ export const ui = {
     email: { mk: "Е-пошта", en: "Email" },
     emailPlaceholder: { mk: "возач@soulride.mk", en: "rider@soulride.mk" },
     password: { mk: "Лозинка", en: "Password" },
+    loginTitle: { mk: "Добредојде назад", en: "Welcome back" },
+    loginLead: { mk: "Патот го очекува твоето враќање", en: "The road is waiting for your return" },
+    signupTitle: { mk: "Приклучи се на возењето", en: "Join the ride" },
+    signupLead: { mk: "Започни го твоето патување со душа", en: "Start your journey with soul" },
+    signingIn: { mk: "Се најавува…", en: "Signing in…" },
+    creating: { mk: "Се креира сметка…", en: "Creating account…" },
+    signInAction: { mk: "Најави се", en: "Sign in" },
+    createAccount: { mk: "Создај сметка", en: "Create account" },
+    noAccount: { mk: "Немаш сметка?", en: "No account?" },
+    hasAccount: { mk: "Веќе имаш сметка?", en: "Already have an account?" },
+    signUpLink: { mk: "Регистрирај се", en: "Sign up" },
+    signInLink: { mk: "Најави се", en: "Sign in" },
+    welcomeTitle: { mk: "Добредојде назад!", en: "Welcome back!" },
+    welcomeBody: { mk: "Патот те очекува.", en: "The road is waiting." },
     quote: {
       mk: "„Каде секое патување започнува со еден завој“",
       en: "“Where every journey begins with a single bend”",
@@ -593,6 +643,10 @@ export const ui = {
     missing: {
       mk: "Turnstile не е поставен. Испраќањето чека клуч од Cloudflare.",
       en: "Turnstile is not configured. Sending waits for a Cloudflare key.",
+    },
+    serverMissing: {
+      mk: "Проверката за спам не е поставена на серверот. Испраќањето чека таен клуч.",
+      en: "Spam protection is not configured on the server. Sending waits for the secret key.",
     },
   },
 } as const;

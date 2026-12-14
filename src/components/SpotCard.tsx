@@ -63,7 +63,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
                   fontSize: '1rem',
                 }}
               >
-                "{text.tagline}"
+                {`“${text.tagline}”`}
               </p>
             </div>
           </div>
@@ -79,7 +79,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
                 fontSize: '11px',
               }}
             >
-              {spot.region === "West" ? "Запад" : spot.region === "East" ? "Исток" : "Централна"}
+              {spot.region === "West" ? t("spots.west") : spot.region === "East" ? t("spots.east") : t("spots.central")}
             </span>
             {spot.tags.slice(0, 2).map((tag) => (
               <span 
@@ -92,7 +92,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
                   fontSize: '11px',
                 }}
               >
-                {tag}
+                {t(`tags.${tag}`).startsWith("tags.") ? tag : t(`tags.${tag}`)}
               </span>
             ))}
           </div>

@@ -265,7 +265,7 @@ const HeroCarousel = () => {
             )}
             style={{ color: 'hsl(45 15% 70%)' }}
           >
-            "{currentSlide.tagline}"
+            {`“${currentSlide.tagline}”`}
           </p>
 
           <Link
