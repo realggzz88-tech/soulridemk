@@ -1,3 +1,4 @@
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import { useLocation } from "react-router-dom";
@@ -95,10 +96,10 @@ const NotFound = () => {
         <p 
           className="mt-12 text-xs"
           style={{
-            color: 'hsl(30 10% 40%)',
+            color: 'hsl(30 12% 68%)',
           }}
         >
-          Изгубен на: {location.pathname}
+          {fill(t("notFound.lost"), { path: location.pathname })}
         </p>
       </div>
     </div>

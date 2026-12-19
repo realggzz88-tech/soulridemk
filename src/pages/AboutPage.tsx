@@ -122,12 +122,12 @@ const AboutPage = () => {
               >
                 <value.icon className="w-7 h-7" style={{ color: 'hsl(15 70% 55%)' }} />
               </div>
-              <h3 
+              <h2 
                 className="text-xl font-bold tracking-tight mb-2"
                 style={{ color: 'hsl(0 0% 100%)' }}
               >
                 {value.title}
-              </h3>
+              </h2>
               <p 
                 className="text-sm"
                 style={{ color: 'hsl(30 10% 60%)' }}

@@ -32,7 +32,19 @@ function spaFallbackPlugin(): Plugin {
       const withMeta = (html: string, title: string, description: string, pagePath: string, noindex = false) => {
         const url = `${origin}${pagePath === "/" ? "/" : pagePath}`;
         const robots = noindex ? "noindex, nofollow" : "index, follow";
-        const next = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
+        let next = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
+        next = next.replace(/<link rel="canonical"[^>]*>\s*/g, "");
+        if (pagePath !== "/") {
+          next = next
+            .replace(/<img\s+id="boot-hero"[\s\S]*?\/>/, "")
+            .replace(/<h1\s+id="boot-title"[\s\S]*?<\/h1>/, "");
+        }
+        if (pagePath === "/spots") {
+          next = next.replace(
+            '<div id="root"></div>',
+            '<h1 id="boot-spots-title" style="position:absolute;z-index:2;top:7.5rem;left:1rem;right:1rem;margin:0;text-align:center;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:2.25rem;line-height:1.1;color:#fff">Истражи ги местата</h1>\n    <div id="root"></div>',
+          );
+        }
         const tags = [
           `<meta name="description" content="${description}" />`,
           `<meta name="robots" content="${robots}" />`,

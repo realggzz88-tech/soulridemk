@@ -16,8 +16,10 @@ import { MapPlaceholder } from "@/components/MapPlaceholder";
 import Seo from "@/components/Seo";
 import { routeSeo } from "@/lib/seo";
 import { useLang } from "@/features/shell/lang";
-import { routeText } from "@/lib/place-copy";
+import { routeFacts, routeText, spotText } from "@/lib/place-copy";
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
+import { difficultyLabel, formatStops, regionLabel } from "@/features/routes/format";
 
 const RouteMap = lazy(() => import("@/components/RouteMap"));
 const routeMapFrame = "h-[300px] sm:h-[400px] md:h-[500px]";
@@ -29,6 +31,7 @@ const RouteDetailPage = () => {
   const { lang } = useLang();
   const t = usePhrase();
   const text = routeText(route?.id, lang, route);
+  const facts = route ? routeFacts(route.id, lang, route) : null;
   const routes = useUiRoutes();
   const allSpots = useUiSpots();
   const [copied, setCopied] = useState(false);
@@ -48,30 +51,33 @@ const RouteDetailPage = () => {
 
   // Generate photos for slider from route spots
   const sliderPhotos = useMemo(() => {
-    const poeticCaptions = [
-      "Beauty along the way",
-      "Where the road whispers secrets",
-      "A moment of wonder",
-      "The soul of the journey",
-      "Lost in the horizon",
-      "Nature's masterpiece unfolds",
+    const captionKeys = [
+      "carousel.routeCaption0",
+      "carousel.routeCaption1",
+      "carousel.routeCaption2",
+      "carousel.routeCaption3",
+      "carousel.routeCaption4",
+      "carousel.routeCaption5",
     ];
-    
+
     return routeSpots.slice(0, 6).flatMap((spot, spotIndex) =>
-      spot.photos.slice(0, 1).map((photo) => ({
-        photo,
-        title: spot.title,
-        caption: `${poeticCaptions[spotIndex % poeticCaptions.length]}: ${spot.title.split(" ").slice(0, 3).join(" ")}`,
-      })),
+      spot.photos.slice(0, 1).map((photo) => {
+        const title = spotText(spot.id, lang, spot).title;
+        return {
+          photo,
+          title,
+          caption: `${t(captionKeys[spotIndex % captionKeys.length] ?? "carousel.routeCaption0")}: ${title}`,
+        };
+      }),
     );
-  }, [routeSpots]);
+  }, [routeSpots, lang, t]);
 
   if (!route) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Seo
           title={t("missing.routeTitle")}
-          description="Оваа рута го нема во SoulRide. Врати се на списокот и избери друга рута низ Македонија."
+          description={t("missing.routeSeo")}
           path={`/routes/${id ?? ""}`}
           noindex
         />
@@ -95,24 +101,24 @@ const RouteDetailPage = () => {
       await navigator.clipboard.writeText(shareText + shareUrl);
       setCopied(true);
       toast({
-        title: "Route copied!",
-        description: "Share this epic journey with fellow riders.",
+        title: t("detail.copied"),
+        description: t("detail.copiedBody"),
       });
       setTimeout(() => setCopied(false), 3000);
     } catch {
       toast({
-        title: "Copy failed",
-        description: "Please copy the URL manually.",
+        title: t("share.copy"),
+        description: t("share.copy"),
         variant: "destructive",
       });
     }
   };
 
-  const meta = routeSeo(route);
+  const meta = routeSeo(route, lang, text.title);
 
   return (
     <div className="min-h-screen grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
-      <Seo title={lang === "mk" ? `${text.title} · Рута` : meta.title} description={lang === "mk" ? text.description : meta.description} path={meta.path} />
+      <Seo title={meta.title} description={meta.description} path={meta.path} />
       {/* Hero Photo Slider - Immediate Visual Impact */}
       <RoutePhotoSlider photos={sliderPhotos} routeTitle={text.title} />
       {/* Compact Header with Route Info */}
@@ -133,7 +139,7 @@ const RouteDetailPage = () => {
               {/* Badges */}
               <div className="flex flex-wrap gap-2 mb-3">
                 <span className="px-3 py-1 rounded-full text-xs font-medium bg-soul-amber/80 text-primary-foreground">
-                  {route.region}
+                  {regionLabel(lang, route.region)}
                 </span>
                 <span className={cn(
                   "px-3 py-1 rounded-full text-xs font-medium",
@@ -141,7 +147,7 @@ const RouteDetailPage = () => {
                   route.difficulty === "Moderate" && "bg-mountain-blue/80 text-primary-foreground",
                   route.difficulty === "Challenging" && "bg-destructive/80 text-primary-foreground"
                 )}>
-                  {route.difficulty}
+                  {difficultyLabel(lang, route.difficulty)}
                 </span>
               </div>
 
@@ -158,22 +164,22 @@ const RouteDetailPage = () => {
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1.5">
                 <MapPin size={16} className="text-soul-amber" />
-                <span>{route.distance}</span>
+                <span>{facts?.distance ?? route.distance}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Clock size={16} className="text-earth-green-glow" />
-                <span>{route.duration}</span>
+                <span>{facts?.duration ?? route.duration}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Mountain size={16} className="text-mountain-blue" />
-                <span>{route.spotIds.length} stops</span>
+                <span>{formatStops(lang, route.spotIds.length)}</span>
               </div>
               <button
                 onClick={handleShare}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/30 border border-border/50 hover:bg-muted/50 transition-all"
               >
                 {copied ? <Check size={14} className="text-earth-green-glow" /> : <Share2 size={14} />}
-                <span>{copied ? "Copied" : "Share"}</span>
+                <span>{copied ? t("detail.shareCopied") : t("detail.share")}</span>
                 <Copy size={12} />
               </button>
             </div>
@@ -197,7 +203,7 @@ const RouteDetailPage = () => {
               waypoints={routeSpots.map(spot => ({
                 lat: spot.coordinates.lat,
                 lng: spot.coordinates.lng,
-                name: spot.title,
+                name: spotText(spot.id, lang, spot).title,
               }))}
               className="hidden md:flex"
             />
@@ -217,7 +223,7 @@ const RouteDetailPage = () => {
               waypoints={routeSpots.map(spot => ({
                 lat: spot.coordinates.lat,
                 lng: spot.coordinates.lng,
-                name: spot.title,
+                name: spotText(spot.id, lang, spot).title,
               }))}
             />
           </div>
@@ -271,18 +277,19 @@ const RouteDetailPage = () => {
                                 to={`/spots/${spot.id}`}
                                 className="font-display text-lg tracking-wide text-foreground group-hover:text-earth-green-glow transition-colors"
                               >
-                                {spot.title}
+                                {spotText(spot.id, lang, spot).title}
                               </Link>
                             </div>
                             <p className="text-sm text-muted-foreground">
-                              {route.thingsToDo[spot.id] || spot.poeticTagline}
+                              {facts?.thingsToDo[spot.id] || spotText(spot.id, lang, spot).tagline}
                             </p>
                           </div>
                           <Link 
                             to={`/spots/${spot.id}`}
+                            aria-label={fill(t("detail.openSpot"), { name: spotText(spot.id, lang, spot).title })}
                             className="flex-shrink-0 self-center p-2 rounded-full bg-earth-green/10 text-earth-green-glow opacity-60 group-hover:opacity-100 transition-all hover:bg-earth-green/20"
                           >
-                            <ChevronRight size={16} />
+                            <ChevronRight size={16} aria-hidden />
                           </Link>
                         </div>
                         
@@ -292,7 +299,7 @@ const RouteDetailPage = () => {
                             <div className="w-[2px] h-6 bg-gradient-to-b from-earth-green/50 to-soul-amber/50 rounded-full" />
                             <span className="text-xs text-muted-foreground italic flex items-center gap-1.5">
                               <Route size={10} className="text-earth-green-glow" />
-                              ~{15 + index * 8} km of scenic road
+                              {fill(t("detail.scenic"), { km: 15 + index * 8 })}
                             </span>
                           </div>
                         )}
@@ -318,7 +325,7 @@ const RouteDetailPage = () => {
                   </p>
                   
                   <ul className="space-y-4">
-                    {route.eatAndRest.map((place, index) => {
+                    {(facts?.eatAndRest ?? route.eatAndRest).map((place, index) => {
                       // Determine icon based on description
                       const isRest = place.description.toLowerCase().includes('rest') || 
                                      place.description.toLowerCase().includes('stay') ||
@@ -375,42 +382,42 @@ const RouteDetailPage = () => {
                       <MapPin size={14} className="text-soul-amber" />
                       {t("detail.distance")}
                     </span>
-                    <span className="font-medium text-foreground">{route.distance}</span>
+                    <span className="font-medium text-foreground">{facts?.distance ?? route.distance}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Clock size={14} className="text-earth-green-glow" />
                       {t("detail.duration")}
                     </span>
-                    <span className="font-medium text-foreground">{route.duration}</span>
+                    <span className="font-medium text-foreground">{facts?.duration ?? route.duration}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <TrendingUp size={14} className="text-mountain-blue" />
                       {t("detail.elevation")}
                     </span>
-                    <span className="font-medium text-foreground text-right max-w-[55%]">{route.routeDetails.elevation}</span>
+                    <span className="font-medium text-foreground text-right max-w-[55%]">{facts?.routeDetails.elevation ?? route.routeDetails.elevation}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Route size={14} className="text-muted-foreground" />
                       {t("detail.road")}
                     </span>
-                    <span className="font-medium text-foreground text-right max-w-[55%]">{route.routeDetails.roadCondition}</span>
+                    <span className="font-medium text-foreground text-right max-w-[55%]">{facts?.routeDetails.roadCondition ?? route.routeDetails.roadCondition}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Sun size={14} className="text-soul-amber" />
                       {t("detail.season")}
                     </span>
-                    <span className="font-medium text-earth-green-glow">{route.routeDetails.bestSeason}</span>
+                    <span className="font-medium text-earth-green-glow">{facts?.routeDetails.bestSeason ?? route.routeDetails.bestSeason}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm py-3 px-4">
                     <span className="text-muted-foreground flex items-center gap-2">
                       <Fuel size={14} className="text-destructive" />
                       {t("detail.fuel")}
                     </span>
-                    <span className="font-medium text-soul-amber text-right max-w-[55%]">{route.routeDetails.fuelStops}</span>
+                    <span className="font-medium text-soul-amber text-right max-w-[55%]">{facts?.routeDetails.fuelStops ?? route.routeDetails.fuelStops}</span>
                   </div>
                 </div>
               </div>
@@ -474,7 +481,7 @@ const RouteDetailPage = () => {
                 >
                   <SmartImage
                     photo={otherRoute.photos[0]}
-                    alt={otherRoute.title}
+                    alt={routeText(otherRoute.id, lang, otherRoute).title}
                     variant="card"
                     imgClassName="group-hover:scale-110 transition-transform duration-700"
                   />
@@ -482,12 +489,12 @@ const RouteDetailPage = () => {
                   <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 40px 10px hsl(0 0% 0% / 0.4)' }} />
                   <div className="absolute bottom-0 left-0 right-0 p-4">
                     <span className="text-xs px-2 py-1 rounded-full bg-soul-amber/80 text-primary-foreground mb-2 inline-block">
-                      {otherRoute.region}
+                      {regionLabel(lang, otherRoute.region)}
                     </span>
                     <h3 className="font-display text-base tracking-wide text-foreground group-hover:text-soul-amber transition-colors">
-                      {otherRoute.title}
+                      {routeText(otherRoute.id, lang, otherRoute).title}
                     </h3>
-                    <p className="text-xs text-muted-foreground mt-1">{otherRoute.distance} • {otherRoute.duration}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{routeFacts(otherRoute.id, lang, otherRoute).distance} • {routeFacts(otherRoute.id, lang, otherRoute).duration}</p>
                   </div>
                 </Link>
               ))}

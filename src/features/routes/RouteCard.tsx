@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Clock, ImageOff, MapPin, Mountain } from "lucide-react";
 import { useLang } from "@/features/shell/lang";
 import { translate } from "./copy";
-import { cardLabel, difficultyLabel, formatDuration, formatStats, regionLabel, routeTagline, routeTitle, surfaceLabel } from "./format";
+import { difficultyLabel, formatDuration, formatStats, regionLabel, routeTagline, routeTitle, surfaceLabel } from "./format";
 import type { RouteListItem } from "./model";
 
 const lines: Record<string, string> = {
@@ -49,7 +49,6 @@ export function RouteCard({ item, priority = false, forceFail = false }: RouteCa
   return (
     <Link
       to={`/routes/${item.id}`}
-      aria-label={cardLabel(lang, item)}
       className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm outline-none transition-shadow duration-base ease-out hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <div className="relative aspect-[16/9] bg-muted">

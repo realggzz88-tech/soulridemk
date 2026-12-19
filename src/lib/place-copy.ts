@@ -1,4 +1,5 @@
 import mkPlaces from "@/data/mk-places.json";
+import { englishRouteFacts, mkRouteFacts, type RouteFacts } from "@/data/mk-route-facts";
 import type { Spot } from "@/data/spots";
 import type { Route } from "@/data/routes";
 
@@ -36,4 +37,9 @@ export function routeText(id: string | undefined, lang: string, route?: Pick<Rou
     long: route?.longDescription ?? "",
     tips: route?.riderTips ?? [],
   });
+}
+
+export function routeFacts(id: string | undefined, lang: string, route: Route): RouteFacts {
+  if (lang !== "en" && id && mkRouteFacts[id]) return mkRouteFacts[id];
+  return englishRouteFacts(route);
 }

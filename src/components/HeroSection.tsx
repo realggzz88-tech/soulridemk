@@ -25,11 +25,17 @@ const HeroSection = () => {
       const line2 = `<span class="relative">${phrase(lang, "hero.line2")}</span>`;
       title.innerHTML = `${phrase(lang, "hero.line1")}<br />${line2}`;
     }
+    const hero = document.getElementById("boot-hero");
+    if (hero) {
+      hero.setAttribute("alt", phrase(lang, "hero.alt"));
+      const frame = document.getElementById("hero-frame");
+      if (frame && hero.parentElement !== frame) frame.prepend(hero);
+    }
   }, [lang]);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent">
-      <div className="absolute inset-0">
+      <div id="hero-frame" className="absolute inset-0">
         {bootHero ? null : (
           <img
             src={heroSmall}

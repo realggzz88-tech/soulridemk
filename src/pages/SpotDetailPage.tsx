@@ -70,11 +70,11 @@ const SpotDetailPage = () => {
   // Generate ride summary
   const rideSummary = `Soulride to ${text.title}: ~${Math.floor(20 + Math.random() * 80)} km of twisty beauty from Ohrid. ${spot.tags.includes("twisty") ? "Expect hairpins and curves that awaken your spirit." : "A scenic journey through Macedonia's hidden landscapes."}`;
 
-  const meta = spotSeo(spot);
+  const meta = spotSeo(spot, lang, text.title);
 
   return (
     <div className="min-h-screen pt-20 grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
-      <Seo title={lang === "mk" ? `${text.title} · Место за возење` : meta.title} description={lang === "mk" ? text.description : meta.description} path={meta.path} />
+      <Seo title={meta.title} description={meta.description} path={meta.path} />
       {/* Back Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
         <Link

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useUiSpots, type Region } from "@/lib/content";
 import SpotCard from "@/components/SpotCard";
 import TagFilter from "@/components/TagFilter";
@@ -21,6 +21,18 @@ const mapFrame = "h-56 sm:h-64 md:h-80";
 const SpotsPage = () => {
   const t = usePhrase();
   const spots = useUiSpots();
+  const titleSlot = useRef<HTMLDivElement>(null);
+  const bootTitle = typeof document !== "undefined" && document.getElementById("boot-spots-title");
+  useLayoutEffect(() => {
+    const title = document.getElementById("boot-spots-title");
+    const slot = titleSlot.current;
+    if (!title || !slot) return;
+    title.removeAttribute("style");
+    title.className = "text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4";
+    title.style.color = "hsl(0 0% 100%)";
+    title.textContent = t("spots.title");
+    if (title.parentElement !== slot) slot.replaceChildren(title);
+  }, [t]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -66,9 +78,13 @@ const SpotsPage = () => {
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4" style={{ color: "hsl(0 0% 100%)" }}>
-            {t("spots.title")}
-          </h1>
+          <div ref={titleSlot}>
+            {bootTitle ? null : (
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4" style={{ color: "hsl(0 0% 100%)" }}>
+                {t("spots.title")}
+              </h1>
+            )}
+          </div>
 
           <p className="text-lg max-w-2xl mx-auto mb-2 font-script" style={{ color: "hsl(30 15% 65%)" }}>
             {t("spots.tagline")}
