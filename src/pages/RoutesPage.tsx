@@ -7,7 +7,7 @@ import { RouteFilters } from "@/features/routes/RouteFilters";
 import { plural, translate } from "@/features/routes/copy";
 import { applyRouteQuery, hasActiveQuery, paramsFromQuery, queryFromParams, type RouteQuery } from "@/features/routes/filter";
 import type { RouteListItem } from "@/features/routes/model";
-import { loadRouteList as loadDefault } from "@/features/routes/source";
+import { bundledRouteList, loadRouteList as loadDefault } from "@/features/routes/source";
 import { RouteMapPanel } from "@/features/routes/RouteMapPanel";
 import Seo from "@/components/Seo";
 
@@ -22,8 +22,9 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
   const query = queryFromParams(params);
   const preview = params.get("state");
   const mapOn = true;
-  const [items, setItems] = useState<RouteListItem[] | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const seeded = loadRouteList === loadDefault ? bundledRouteList() : null;
+  const [items, setItems] = useState<RouteListItem[] | null>(seeded);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(seeded ? "ready" : "loading");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {

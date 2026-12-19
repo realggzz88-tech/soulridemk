@@ -296,6 +296,8 @@ export const ui = {
       mk: "Внеси почеток и крај, добиј рута полна со погледи, мирни застанувања и локални вкусови.",
       en: "Enter a start and an end, and get a route full of views, quiet stops and local flavours.",
     },
+    startLabel: { mk: "Почетна локација", en: "Start location" },
+    endLabel: { mk: "Дестинација", en: "Destination" },
     startPlaceholder: { mk: "пр. Скопје", en: "e.g. Skopje" },
     endPlaceholder: { mk: "пр. Охрид", en: "e.g. Ohrid" },
     prefs: { mk: "Преференции на патување", en: "Journey preferences" },

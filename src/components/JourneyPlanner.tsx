@@ -330,7 +330,7 @@ const JourneyPlanner = () => {
               locations={macedonianLocations}
               value={startInput}
               onChange={setStartInput}
-              label="Почетна локација"
+              label={t("planner.startLabel")}
               placeholder={t("planner.startPlaceholder")}
               iconColor="hsl(140 22% 55%)"
             />
@@ -339,7 +339,7 @@ const JourneyPlanner = () => {
               locations={macedonianLocations}
               value={endInput}
               onChange={setEndInput}
-              label="Дестинација"
+              label={t("planner.endLabel")}
               placeholder={t("planner.endPlaceholder")}
               iconColor="hsl(25 40% 55%)"
             />

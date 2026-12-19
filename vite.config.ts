@@ -131,6 +131,47 @@ function spaFallbackPlugin(): Plugin {
   };
 }
 
+function routeChunkPreloadPlugin(): Plugin {
+  return {
+    name: "route-chunk-preload",
+    apply: "build",
+    closeBundle() {
+      const dist = path.resolve(__dirname, "dist");
+      const assetsDir = path.join(dist, "assets");
+      let files: string[] = [];
+      try {
+        files = readdirSync(assetsDir);
+      } catch {
+        return;
+      }
+      const base = githubPagesBase();
+      const pick = (prefix: string) => {
+        const file = files.find((name) => name.startsWith(prefix) && name.endsWith(".js"));
+        return file ? `${base}assets/${file}` : "";
+      };
+      const chunks = {
+        routes: pick("RoutesPage-"),
+        routeDetail: pick("RouteDetailPage-"),
+        auth: pick("AuthPage-"),
+      };
+      const tag = `<script>window.__SOULRIDE_CHUNKS__=${JSON.stringify(chunks)}</script>`;
+      const inject = (file: string) => {
+        const html = readFileSync(file, "utf8");
+        if (!html.includes("<!-- ROUTE_CHUNKS -->")) return;
+        writeFileSync(file, html.replace("<!-- ROUTE_CHUNKS -->", tag));
+      };
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const full = path.join(dir, name);
+          if (statSync(full).isDirectory()) walk(full);
+          else if (name.endsWith(".html")) inject(full);
+        }
+      };
+      walk(dist);
+    },
+  };
+}
+
 function fontDisplayOptionalPlugin(): Plugin {
   return {
     name: "font-display-optional",
@@ -212,7 +253,7 @@ export default defineConfig(() => ({
       overlay: false,
     },
   },
-  plugins: [react(), spaFallbackPlugin(), fontPreloadPlugin(), fontDisplayOptionalPlugin()],
+  plugins: [react(), spaFallbackPlugin(), routeChunkPreloadPlugin(), fontPreloadPlugin(), fontDisplayOptionalPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

@@ -17,7 +17,8 @@ const SIZES = {
 export type SmartImageVariant = keyof typeof SIZES;
 
 function srcSet(photo: Photo) {
-  return photo.widths.map((width) => `${variantSrc(photo, width, "webp")} ${width}w`).join(", ");
+  const widths = photo.widths.includes(480) ? photo.widths : [480, ...photo.widths.filter((size) => size !== 1600)];
+  return widths.map((size) => `${variantSrc(photo, size, "webp")} ${size}w`).join(", ");
 }
 
 function creditParts(photo: Photo) {
@@ -123,7 +124,7 @@ export function SmartImage({
       ) : null}
       <picture>
         <img
-          src={variantSrc(photo, 800, "webp")}
+          src={variantSrc(photo, priority ? 480 : 800, "webp")}
           srcSet={srcSet(photo)}
           sizes={SIZES[variant]}
           alt={primaryAlt}

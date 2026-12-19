@@ -69,12 +69,15 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
             index === currentIndex ? "opacity-100" : "opacity-0"
           )}
         >
-          <SmartImage
-            photo={photo.photo}
-            alt={photo.title}
-            variant="hero"
-            imgStyle={{ filter: "brightness(0.5) contrast(1.1) saturate(0.9)" }}
-          />
+          {(index === currentIndex || index === 0) && (
+            <SmartImage
+              photo={photo.photo}
+              alt={photo.title}
+              variant="hero"
+              priority={index === 0}
+              imgStyle={{ filter: "brightness(0.5) contrast(1.1) saturate(0.9)" }}
+            />
+          )}
         </div>
       ))}
 
@@ -167,10 +170,9 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
               className={cn(
                 "rounded-full transition-all duration-300",
                 index === currentIndex
-                  ? "w-6 h-2 bg-gradient-to-r from-[hsl(160_40%_40%)] to-[hsl(32_55%_50%)]"
-                  : "w-2 h-2 bg-[hsl(0_0%_100%/0.3)] hover:bg-[hsl(0_0%_100%/0.5)]"
+                  ? "h-2 w-6 bg-[#F47434]"
+                  : "h-2 w-2 bg-[#C9A66B]/70 hover:bg-[#C9A66B]"
               )}
-              style={index === currentIndex ? { boxShadow: '0 0 12px hsl(32 55% 45% / 0.5)' } : {}}
               aria-label={fill(t("carousel.goToPhoto"), { n: index + 1 })}
             />
           ))}

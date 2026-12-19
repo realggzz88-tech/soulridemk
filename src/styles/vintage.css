@@ -216,6 +216,9 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   text-align: center;
+  align-self: flex-start;
+  width: max-content;
+  max-width: 100%;
 }
 
 .stamp--teal {
@@ -646,6 +649,17 @@
   color: hsl(var(--parchment-text));
   text-shadow: 1px 1px 0 #c9a66b;
   font-size: 22px;
+}
+
+@media (max-width: 767px) {
+  .vintage-map .leaflet-bottom.leaflet-left {
+    bottom: 36px;
+  }
+
+  .vintage-map .leaflet-control-attribution {
+    max-width: calc(100vw - 16px);
+    white-space: normal;
+  }
 }
 
 .vintage-map .leaflet-tile-pane {

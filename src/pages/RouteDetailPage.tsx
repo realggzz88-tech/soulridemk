@@ -4,7 +4,7 @@ import {
   ArrowLeft, ChevronRight,
   Share2, Copy, Compass, AlertTriangle, Check, Coffee, Bed, Utensils, Eye, Info, Camera
 } from "lucide-react";
-import { lazy, Suspense, useState, useEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo } from "react";
 import { toast } from "@/hooks/use-toast";
 import { StartRouteButton } from "@/components/StartDrivingButton";
 import RoutePhotoSlider from "@/components/RoutePhotoSlider";
@@ -35,9 +35,26 @@ const RouteDetailPage = () => {
   const allSpots = useUiSpots();
   const [copied, setCopied] = useState(false);
 
+  const [mapReady, setMapReady] = useState(false);
+
   // Scroll to top on mount
+  useLayoutEffect(() => {
+    document.getElementById("boot-route-hero")?.remove();
+  }, [id]);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [id]);
+
+  useEffect(() => {
+    const start = () => setMapReady(true);
+    const idle = window.requestIdleCallback;
+    if (idle) {
+      const handle = idle(start, { timeout: 1200 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(start, 200);
+    return () => window.clearTimeout(timer);
   }, [id]);
 
   // Get actual spot data for this route
@@ -184,9 +201,13 @@ const RouteDetailPage = () => {
             />
           </div>
           
-          <Suspense fallback={<MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />}>
-            <RouteMap spots={routeSpots} routeTitle={text.title} />
-          </Suspense>
+          {mapReady ? (
+            <Suspense fallback={<MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />}>
+              <RouteMap spots={routeSpots} routeTitle={text.title} />
+            </Suspense>
+          ) : (
+            <MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />
+          )}
 
           {/* Mobile Start Button */}
           <div className="mt-4 flex justify-center md:hidden">

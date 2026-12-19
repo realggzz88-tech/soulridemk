@@ -1,14 +1,12 @@
 import { usePhrase } from "@/locales/phrase";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight } from "lucide-react";
 import { z } from "zod";
-import { motion } from "framer-motion";
 import Seo from "@/components/Seo";
 import { loginSeo, seoLine, signupSeo } from "@/lib/seo";
 import { useLang } from "@/features/shell/lang";
@@ -57,6 +55,10 @@ const AuthPage = ({ mode }: AuthPageProps) => {
   useEffect(() => {
     setIsLogin(mode === "login");
   }, [mode]);
+
+  useLayoutEffect(() => {
+    document.getElementById("boot-signup")?.remove();
+  }, []);
 
   const validateForm = () => {
     try {
@@ -168,32 +170,21 @@ const AuthPage = ({ mode }: AuthPageProps) => {
         }}
       />
       
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md relative z-10"
-      >
+      <div className="relative z-10 w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <motion.h1 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.15, duration: 0.5 }}
+          <h1
             className="text-3xl sm:text-4xl font-bold tracking-tight mb-3"
             style={{ color: 'hsl(0 0% 100%)' }}
           >
             {isLogin ? t("auth.loginTitle") : t("auth.signupTitle")}
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.25 }}
+          </h1>
+          <p
             className="text-xl font-script"
             style={{ color: 'hsl(30 15% 60%)' }}
           >
             {isLogin ? t("auth.loginLead") : t("auth.signupLead")}
-          </motion.p>
+          </p>
         </div>
 
         {!isLogin && (
@@ -206,10 +197,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
         )}
 
         {/* Form Card */}
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
+        <div
           className="p-8 rounded-2xl"
           style={{
             background: 'linear-gradient(180deg, hsl(20 18% 12%) 0%, hsl(25 15% 10%) 100%)',
@@ -325,15 +313,10 @@ const AuthPage = ({ mode }: AuthPageProps) => {
               )}
             </div>
 
-            <Button
+            <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-full py-6 transition-all duration-300 hover:scale-[1.02] group"
-              style={{
-                background: 'linear-gradient(135deg, hsl(15 70% 50%) 0%, hsl(25 75% 55%) 100%)',
-                color: 'hsl(0 0% 100%)',
-                boxShadow: '0 4px 16px hsl(15 70% 45% / 0.35)',
-              }}
+              className="btn-ember w-full"
             >
               {isLoading ? (
                 <span className="flex items-center gap-2">
@@ -346,7 +329,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </span>
               )}
-            </Button>
+            </button>
           </form>
 
           <div className="mt-6 text-center pt-6" style={{ borderTop: '1px solid hsl(25 15% 18%)' }}>
@@ -361,19 +344,15 @@ const AuthPage = ({ mode }: AuthPageProps) => {
               </button>
             </p>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Quote */}
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7 }}
+        <p
           className="text-center text-sm mt-8 font-script"
           style={{ color: 'hsl(30 15% 50%)' }}
         >
           {t("auth.quote")}
-        </motion.p>
-      </motion.div>
+        </p>
+      </div>
     </div>
   );
 };
