@@ -17,7 +17,7 @@ interface RouteMapProps {
   routeTitle: string;
 }
 
-function pinHtml(index: number, total: number) {
+function pinHtml(index: number) {
   const brass = index === 0;
   const head = brass
     ? "radial-gradient(circle at 32% 28%, #F1DFB5 0%, #C9A66B 45%, #7A5A2E 100%)"
@@ -26,7 +26,6 @@ function pinHtml(index: number, total: number) {
     <div style="position:relative;width:48px;height:48px;">
       <div style="position:absolute;left:15px;top:6px;width:18px;height:18px;border-radius:50%;background:${head};filter:drop-shadow(3px 5px 3px rgb(0 0 0 / .45));display:flex;align-items:center;justify-content:center;color:#120F0D;font:700 10px/1 Oswald,sans-serif;">${index + 1}</div>
       <div style="position:absolute;left:22px;top:22px;width:0;height:0;border-left:2px solid transparent;border-right:2px solid transparent;border-top:8px solid #2A1F17;"></div>
-      <span style="position:absolute;width:1px;height:1px;overflow:hidden;">${index + 1}/${total}</span>
     </div>
   `;
 }
@@ -191,7 +190,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         const title = spotText(spot.id, lang, spot).title;
         const icon = L.divIcon({
           className: "pushpin-marker",
-          html: pinHtml(index, spots.length),
+          html: pinHtml(index),
           iconSize: [48, 48],
           iconAnchor: [24, 30],
         });
