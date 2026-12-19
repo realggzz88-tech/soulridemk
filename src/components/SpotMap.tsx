@@ -5,6 +5,8 @@ import { Compass, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import { createMarkerClusterGroup } from "@/lib/leaflet-plugins";
 import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 import { useLang } from "@/features/shell/lang";
+import { spotText } from "@/lib/place-copy";
+import { fill } from "@/locales/interface";
 import { phrase, usePhrase } from "@/locales/phrase";
 import { cn } from "@/lib/utils";
 import MapLoadingSpinner from "./MapLoadingSpinner";
@@ -100,6 +102,9 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
       const map = L.map(mapRef.current, {
         scrollWheelZoom: true,
         zoomControl: false,
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
       }).setView([SKOPJE_COORDS.lat, SKOPJE_COORDS.lng], DEFAULT_ZOOM);
       
       // Vintage earthy dark tiles
@@ -177,8 +182,11 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
 
       // Add spots with vintage popups
       spots.forEach((spot) => {
+        const markerTitle = spotText(spot.id, lang, spot).title;
         const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], {
           icon: createSpotIcon(spot),
+          title: markerTitle,
+          alt: markerTitle,
         });
 
         const distanceFromSkopje = Math.round(
@@ -190,9 +198,9 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
 
         marker.bindPopup(`
           <div style="padding: 12px; min-width: 200px; max-width: 280px; font-family: 'Libre Baskerville', Georgia, serif;">
-            <h3 style="font-family: 'Bitter', 'Rockwell', serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-bottom: 4px; color: hsl(40 30% 94%);">${spot.title}</h3>
-            <p style="font-size: 0.75rem; color: hsl(20 45% 55%); font-style: italic; margin-bottom: 8px; font-family: 'Caveat', cursive;">"${spot.poeticTagline}"</p>
-            <p style="font-size: 0.8rem; color: hsl(40 15% 60%); margin-bottom: 10px; line-height: 1.6;">${spot.description}</p>
+            <h3 style="font-family: 'Bitter', 'Rockwell', serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-bottom: 4px; color: hsl(40 30% 94%);">${spotText(spot.id, lang, spot).title}</h3>
+            <p style="font-size: 0.75rem; color: hsl(20 45% 55%); font-style: italic; margin-bottom: 8px; font-family: 'Caveat', cursive;">"${spotText(spot.id, lang, spot).tagline}"</p>
+            <p style="font-size: 0.8rem; color: hsl(40 15% 60%); margin-bottom: 10px; line-height: 1.6;">${spotText(spot.id, lang, spot).description}</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
               <span style="font-size: 0.7rem; padding: 3px 8px; background: hsl(140 22% 42% / 0.2); border: 1px solid hsl(140 22% 42% / 0.3); border-radius: 999px; color: hsl(140 22% 55%); font-family: 'Special Elite', monospace;">📍 ${distanceFromSkopje} km</span>
               <span style="font-size: 0.7rem; padding: 3px 8px; background: hsl(20 45% 38% / 0.2); border: 1px solid hsl(20 45% 38% / 0.3); border-radius: 999px; color: hsl(20 45% 55%); font-family: 'Special Elite', monospace;">${spot.region}</span>
@@ -211,6 +219,21 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
       });
 
       map.addLayer(clusterGroup);
+      const labelControls = () => {
+        map.getContainer().querySelectorAll<HTMLElement>(".leaflet-marker-icon").forEach((element) => {
+          const title = element.getAttribute("title");
+          if (element.classList.contains("custom-cluster-icon") || element.classList.contains("marker-cluster")) {
+            const count = element.textContent?.trim() || "";
+            element.setAttribute("role", "button");
+            element.setAttribute("aria-label", fill(phrase(lang, "map.cluster"), { n: count }));
+          } else if (title) {
+            element.setAttribute("aria-label", title);
+          }
+        });
+      };
+      clusterGroup.on("animationend", labelControls);
+      map.on("zoomend", labelControls);
+      labelControls();
       clusterGroupRef.current = clusterGroup;
       mapInstanceRef.current = map;
       setIsLoaded(true);
@@ -518,6 +541,7 @@ interface SpotDetailMapProps {
 
 export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
   const t = usePhrase();
+  const { lang } = useLang();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -542,6 +566,9 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
       const map = L.map(mapRef.current, {
         scrollWheelZoom: true,
         zoomControl: false,
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
       }).setView([spot.coordinates.lat, spot.coordinates.lng], 13);
 
       L.tileLayer(MAP_TILE_URL, {
@@ -588,15 +615,18 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
         popupAnchor: [0, -40],
       });
 
+      const detailTitle = spotText(spot.id, lang, spot).title;
       const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], {
         icon: customIcon,
+        title: detailTitle,
+        alt: detailTitle,
       }).addTo(map);
 
       marker.bindPopup(`
         <div style="padding: 12px; text-align: center;">
           <span style="color: hsl(32, 85%, 52%); font-size: 0.75rem;">${t("map.destination")}</span>
-          <h3 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.05em; margin-top: 4px;">${spot.title}</h3>
-          <p style="font-size: 0.75rem; color: hsl(160 50% 55%); font-style: italic; margin-top: 4px;">"${spot.poeticTagline}"</p>
+          <h3 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.05em; margin-top: 4px;">${spotText(spot.id, lang, spot).title}</h3>
+          <p style="font-size: 0.75rem; color: hsl(160 50% 55%); font-style: italic; margin-top: 4px;">"${spotText(spot.id, lang, spot).tagline}"</p>
         </div>
       `, { className: "dark-popup" }).openPopup();
 

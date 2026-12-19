@@ -26,6 +26,7 @@ async function preload(path: string) {
   if (path.startsWith("/spots/")) return import("@/pages/SpotDetailPage");
   if (path === "/login") return import("@/pages/AuthPage");
   if (path === "/admin") return import("@/pages/AdminQueuePage");
+  if (path.startsWith("/routes/")) return import("@/pages/RouteDetailPage");
   return import("@/pages/NotFound");
 }
 
@@ -157,6 +158,15 @@ describe("rendered interface languages", () => {
     expect(screen.getByText("Fill up in Strumica before departure")).toBeInTheDocument();
     await waitFor(() => expect(document.title).toContain("· Route"));
     expect(document.title).not.toContain("Рута");
+  });
+
+  it("keeps a route page in Macedonian", async () => {
+    await renderLang("/routes/eastern-waterfalls-loop", "mk");
+    expect(await screen.findByRole("heading", { name: "Источни водопади" })).toBeInTheDocument();
+    for (const leftover of ["Location unavailable", "Route starts from Skopje", "Start 3-Stop", "4-5 hours", "April to October", "Share", "Moderate"]) {
+      expect(text()).not.toContain(leftover);
+    }
+    expect(screen.getAllByRole("link", { name: /Отвори го местото/ }).length).toBeGreaterThan(0);
   });
 
   it("keeps the admin queue in Macedonian by default", async () => {

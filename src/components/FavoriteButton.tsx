@@ -54,7 +54,7 @@ const FavoriteButton = ({
         sizeClasses[size],
         className
       )}
-      aria-label={isActive ? t("fav.remove") : t("fav.add")}
+      aria-label={showLabel ? undefined : isActive ? t("fav.remove") : t("fav.add")}
     >
       <div className="flex items-center gap-2">
         {/* Pulse ring animation */}

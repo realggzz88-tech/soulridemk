@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useLang } from "@/features/shell/lang";
 import { PRODUCTION_ORIGIN, SHARE_IMAGE_URL } from "@/lib/site";
@@ -20,6 +21,15 @@ export default function Seo({ title, description, path, noindex = false }: SeoPr
   const url = `${PRODUCTION_ORIGIN}${canonicalPath === "/" ? "/" : canonicalPath}`;
   const locale = lang === "en" ? "en_US" : "mk_MK";
   const alternate = lang === "en" ? "mk_MK" : "en_US";
+
+  useLayoutEffect(() => {
+    document.querySelectorAll('link[rel="canonical"]').forEach((link) => link.remove());
+    if (noindex) return;
+    const link = document.createElement("link");
+    link.rel = "canonical";
+    link.href = url;
+    document.head.appendChild(link);
+  }, [url, noindex]);
 
   return (
     <Helmet>
@@ -44,7 +54,6 @@ export default function Seo({ title, description, path, noindex = false }: SeoPr
       ) : (
         <meta name="robots" content="index, follow" />
       )}
-      {noindex ? null : <link rel="canonical" href={url} />}
     </Helmet>
   );
 }

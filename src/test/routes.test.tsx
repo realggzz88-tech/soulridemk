@@ -97,7 +97,7 @@ describe("routes", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Источни водопади" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Vodoča Monastery" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Манастир Водоча" })).toBeInTheDocument();
   });
 
   it("renders the about page", async () => {
@@ -124,6 +124,7 @@ describe("routes", () => {
     await renderAt("/nowhere");
     expect(await screen.findByRole("heading", { name: "404" })).toBeInTheDocument();
     expect(screen.getByText(/Изгубен на: \/nowhere/)).toBeInTheDocument();
+    expect(document.querySelectorAll('link[rel="canonical"]').length).toBeLessThanOrEqual(1);
     await waitFor(() => {
       expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
     });

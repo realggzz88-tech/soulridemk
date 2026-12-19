@@ -1,3 +1,5 @@
+import { useLang } from "@/features/shell/lang";
+import { spotText } from "@/lib/place-copy";
 import { usePhrase } from "@/locales/phrase";
 import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
@@ -19,6 +21,7 @@ const SKOPJE_COORDS = { lat: 41.9973, lng: 21.4280 };
 
 const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
   const t = usePhrase();
+  const { lang } = useLang();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const routeLineRef = useRef<L.Polyline | null>(null);
@@ -112,22 +115,22 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         setLocationStatus("success");
         setIsLocating(false);
         toast({
-          title: "Location found!",
-          description: "Route will start from your current position.",
+          title: t("map.locationFound"),
+          description: t("map.locationFoundBody"),
         });
       },
       () => {
         setLocationStatus("denied");
         setIsLocating(false);
         toast({
-          title: "Location unavailable",
-          description: "Route starts from Skopje. Enable GPS for personalized routing.",
+          title: t("map.locationMissing"),
+          description: t("map.locationMissingBody"),
           variant: "destructive",
         });
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  }, []);
+  }, [t]);
 
   // Initialize map with vintage earthy tiles
   useEffect(() => {
@@ -144,6 +147,9 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       zoom: 9,
       zoomControl: false,
       scrollWheelZoom: true,
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
     });
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
@@ -212,13 +218,13 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
 
     spots.forEach((spot, index) => {
       const icon = createSpotIcon(index);
-      const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], { icon })
+      const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], { icon, title: spotText(spot.id, lang, spot).title, alt: spotText(spot.id, lang, spot).title })
         .addTo(mapRef.current!)
         .bindPopup(
           `<div style="text-align: center; font-family: 'Bitter', serif; min-width: 150px; padding: 8px;">
-            <strong style="color: hsl(20 45% 50%); font-size: 12px;">Stop ${index + 1}</strong>
-            <h3 style="margin: 4px 0; font-size: 15px; color: hsl(40 30% 92%); font-family: 'Bitter', serif;">${spot.title}</h3>
-            <p style="margin: 0; font-size: 11px; color: hsl(40 15% 55%); font-style: italic; font-family: 'Caveat', cursive;">"${spot.poeticTagline}"</p>
+            <strong style="color: hsl(20 45% 50%); font-size: 12px;">${t("map.stop").replace("{{n}}", String(index + 1))}</strong>
+            <h3 style="margin: 4px 0; font-size: 15px; color: hsl(40 30% 92%); font-family: 'Bitter', serif;">${spotText(spot.id, lang, spot).title}</h3>
+            <p style="margin: 0; font-size: 11px; color: hsl(40 15% 55%); font-style: italic; font-family: 'Caveat', cursive;">"${spotText(spot.id, lang, spot).tagline}"</p>
           </div>`,
           { className: "vintage-popup" }
         );
@@ -248,11 +254,11 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
     routeLineRef.current = routeLine;
 
     const bounds = L.latLngBounds(waypoints);
-    mapRef.current.fitBounds(bounds, { padding: [50, 50] });
+    if (mapRef.current) mapRef.current.fitBounds(bounds, { padding: [50, 50], animate: false });
     } catch {
       // Keep the route page usable when the map cannot draw.
     }
-  }, [spots, userLocation]);
+  }, [spots, userLocation, lang, t]);
 
   return (
     <div className={cn(
@@ -264,7 +270,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       boxShadow: '0 0 40px hsl(140 22% 42% / 0.1), inset 0 0 60px hsl(20 45% 38% / 0.05)',
     }}
     >
-      {isMapLoading && <MapLoadingSpinner message="Loading route map..." />}
+      {isMapLoading && <MapLoadingSpinner message={t("map.loadingRoute")} />}
       
       {/* Grain overlay */}
       <div className="absolute inset-0 pointer-events-none z-[500] grain-overlay opacity-20" />

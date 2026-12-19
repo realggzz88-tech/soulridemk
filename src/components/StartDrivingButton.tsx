@@ -1,3 +1,4 @@
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { useState } from "react";
 import { Navigation, ExternalLink, Loader2 } from "lucide-react";
@@ -225,7 +226,7 @@ export const StartRouteButton = ({
         <span className="relative z-10">
           {isLoading 
             ? t("drive.locating")
-            : t("drive.journey").replace("{{n}}", String(waypoints.length))
+            : fill(t("drive.journey"), { n: waypoints.length })
           }
         </span>
         
@@ -238,7 +239,7 @@ export const StartRouteButton = ({
       {/* Helper note */}
       {isHero && (
         <p className="text-xs text-muted-foreground/70 tracking-wide text-center max-w-xs">
-          Opens Google Maps with all {waypoints.length} waypoints — ride the full route
+          {fill(t("drive.waypoints"), { n: waypoints.length })}
         </p>
       )}
     </div>

@@ -34,6 +34,7 @@ const SpotCard = ({ spot, index }: SpotCardProps) => {
             photo={spot.photos[0]}
             alt={text.title}
             variant="card"
+            priority={index < 2}
             imgClassName="transition-transform duration-700 group-hover:scale-110"
           />
           

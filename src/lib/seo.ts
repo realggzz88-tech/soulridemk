@@ -119,18 +119,32 @@ export const notFoundSeo = {
   },
 };
 
-export function spotSeo(spot: Spot) {
+export function spotSeo(spot: Spot, lang: "mk" | "en" = "mk", title = spot.title) {
+  if (lang === "en") {
+    return {
+      title: `${title} · Riding spot`,
+      description: spot.description,
+      path: `/spots/${spot.id}`,
+    };
+  }
   return {
-    title: `${spot.title} · Место за возење`,
-    description: `${spot.title} е место за мото и планинарење во ${regionMk[spot.region]}. Видиковци, совети за возачи и карта на SoulRide.`,
+    title: `${title} · Место за возење`,
+    description: `${title} е место за мото и планинарење во ${regionMk[spot.region]}. Видиковци, совети за возачи и карта на SoulRide.`,
     path: `/spots/${spot.id}`,
   };
 }
 
-export function routeSeo(route: Route) {
+export function routeSeo(route: Route, lang: "mk" | "en" = "mk", title = route.title) {
+  if (lang === "en") {
+    return {
+      title: `${title} · Route`,
+      description: route.description,
+      path: `/routes/${route.id}`,
+    };
+  }
   return {
-    title: `${route.title} · Рута`,
-    description: `${route.title} е рута низ ${regionMk[route.region]}. Растојание ${route.distance}, тежина ${difficultyMk[route.difficulty]}. SoulRide водич за мото и планинарење.`,
+    title: `${title} · Рута`,
+    description: `${title} е рута низ ${regionMk[route.region]}. Растојание ${route.distance}, тежина ${difficultyMk[route.difficulty]}. SoulRide водич за мото и планинарење.`,
     path: `/routes/${route.id}`,
   };
 }
