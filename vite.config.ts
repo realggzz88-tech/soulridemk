@@ -215,9 +215,15 @@ function fontPreloadPlugin(): Plugin {
       const inter = files.find(
         (file) => file.includes("inter-cyrillic-400-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
       );
+      const caveat = files.find(
+        (file) => file.includes("caveat-cyrillic-500-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
+      const caveatLatin = files.find(
+        (file) => file.includes("caveat-latin-500-normal") && file.endsWith(".woff2"),
+      );
       if (!latin || !cyrillic) return;
       const base = githubPagesBase();
-      const tags = [latin, cyrillic, oswald, oswaldExt, inter].filter(Boolean)
+      const tags = [latin, cyrillic, oswald, oswaldExt, inter, caveat, caveatLatin].filter(Boolean)
         .map(
           (file) =>
             `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}assets/${file}" />`,
