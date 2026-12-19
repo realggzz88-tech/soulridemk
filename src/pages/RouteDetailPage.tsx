@@ -11,7 +11,6 @@ import { lazy, Suspense, useState, useEffect, useMemo } from "react";
 import { toast } from "@/hooks/use-toast";
 import { StartRouteButton } from "@/components/StartDrivingButton";
 import RoutePhotoSlider from "@/components/RoutePhotoSlider";
-import { DeferMount } from "@/components/DeferMount";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
 import Seo from "@/components/Seo";
 import { routeSeo } from "@/lib/seo";
@@ -199,13 +198,9 @@ const RouteDetailPage = () => {
             />
           </div>
           
-          <DeferMount
-            fallback={(activate) => <MapPlaceholder onActivate={activate} className={routeMapFrame} />}
-          >
-            <Suspense fallback={<MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />}>
-              <RouteMap spots={routeSpots} routeTitle={text.title} />
-            </Suspense>
-          </DeferMount>
+          <Suspense fallback={<MapPlaceholder busy onActivate={() => undefined} className={routeMapFrame} />}>
+            <RouteMap spots={routeSpots} routeTitle={text.title} />
+          </Suspense>
 
           {/* Mobile Start Button */}
           <div className="mt-4 flex justify-center md:hidden">

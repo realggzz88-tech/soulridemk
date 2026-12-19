@@ -56,9 +56,6 @@ export function VintageBanner() {
     <section ref={sectionRef} className="vintage-section leather grain home-vintage" aria-labelledby="hero-title">
       <div className="mx-auto grid max-w-content items-center gap-6 xl:grid-cols-12 xl:gap-8">
         <div className="xl:col-span-5">
-          <p className="mb-4 font-display text-xl font-extrabold tracking-tight xl:text-2xl">
-            Soul<span className="text-primary">Ride</span>
-          </p>
           <div data-hero-title="">
             {bootTitle ? null : (
               <h1 id="hero-title" className="vintage-h1">

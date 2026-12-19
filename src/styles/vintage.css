@@ -67,13 +67,6 @@
   background: #efe3cc;
 }
 
-.vintage-boot-mark {
-  font-family: Manrope, system-ui, sans-serif;
-  font-weight: 800;
-  font-size: 20px;
-  margin: 0 0 12px;
-}
-
 .vintage-boot h1 {
   font-family: Oswald, sans-serif;
   font-weight: 700;
@@ -118,7 +111,6 @@
     align-items: center;
   }
 
-  .vintage-boot-mark,
   .vintage-boot h1,
   .vintage-boot-actions {
     grid-column: 1;
@@ -127,7 +119,7 @@
   .vintage-boot-map,
   .vintage-boot .leather-frame {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 2;
     margin-top: 0;
   }
 

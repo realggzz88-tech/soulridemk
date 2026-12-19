@@ -3,7 +3,6 @@ import { useLang } from "@/features/shell/lang";
 import { enhanceBootBanner } from "@/features/home/bootBanner";
 import Seo from "@/components/Seo";
 import { VintageBanner } from "@/features/home/VintageBanner";
-import { DeferMount } from "@/components/DeferMount";
 import { homeSeo } from "@/lib/seo";
 import { usePhrase } from "@/locales/phrase";
 
@@ -27,20 +26,15 @@ const HomePage = () => {
     <div className="min-h-screen vintage-page">
       <Seo title={t("seo.homeTitle")} description={t("seo.homeDescription")} path={homeSeo.path} />
       {boot ? null : <VintageBanner />}
-      <DeferMount
-        eager={import.meta.env.MODE === "test"}
-        fallback={() => <div className="min-h-[40vh]" aria-hidden="true" />}
+      <Suspense
+        fallback={
+          <div className="flex min-h-[40vh] items-center justify-center text-sm" style={{ color: "hsl(30 10% 60%)" }}>
+            {t("home.loading")}
+          </div>
+        }
       >
-        <Suspense
-          fallback={
-            <div className="flex min-h-[40vh] items-center justify-center text-sm" style={{ color: "hsl(30 10% 60%)" }}>
-              {t("home.loading")}
-            </div>
-          }
-        >
-          <HomeSections />
-        </Suspense>
-      </DeferMount>
+        <HomeSections />
+      </Suspense>
     </div>
   );
 };
