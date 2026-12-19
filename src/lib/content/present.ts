@@ -17,7 +17,8 @@ export interface RouteWithPhotos extends UiRoute {
 export function variantSrc(photo: Photo, width = 800, extension: "webp" = "webp"): string {
   if (photo.legacySrc) return photo.legacySrc;
   const widths = photo.widths?.length ? photo.widths : [width];
-  const chosen = widths.reduce((best, item) => (Math.abs(item - width) < Math.abs(best - width) ? item : best));
+  const available = width <= 480 ? [480, ...widths] : widths;
+  const chosen = available.reduce((best, item) => (Math.abs(item - width) < Math.abs(best - width) ? item : best));
   const base = import.meta.env.BASE_URL ?? "/";
   return `${base}img/${photo.key}-${chosen}.${extension}`;
 }

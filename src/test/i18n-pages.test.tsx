@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "@/App";
 
@@ -18,9 +18,10 @@ const englishLeftovers = [
 
 async function preload(path: string) {
   if (path === "/") {
-    await import("@/components/HomeBelowFold");
+    await import("@/features/home/HomeSections");
     return import("@/pages/HomePage");
   }
+  if (path.startsWith("/routes/")) return import("@/pages/RouteDetailPage");
   if (path === "/spots") return import("@/pages/SpotsPage");
   if (path.startsWith("/spots/")) return import("@/pages/SpotDetailPage");
   if (path === "/login") return import("@/pages/AuthPage");
@@ -119,6 +120,47 @@ describe("rendered interface languages", () => {
     expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sign in/ })).toBeInTheDocument();
     expect(text()).not.toMatch(/Добредојде|Најави се|Лозинка|Е-пошта/);
+  });
+
+  it("renders the vintage banner in Macedonian and English", async () => {
+    await renderLang("/", "mk");
+    expect(await screen.findByRole("heading", { level: 1, name: "Возење што се памети" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Истражи рути" })[0]).toHaveAttribute("href", "/routes");
+    expect(screen.getByRole("heading", { level: 2, name: "Твојот винтиџ пасош" })).toBeInTheDocument();
+    expect(screen.getByText("ПАСОШ НА ВОЗАЧ")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("RIDER PASSPORT");
+    expect(document.documentElement.lang).toBe("mk");
+    cleanup();
+
+    await renderLang("/", "en");
+    expect(await screen.findByRole("heading", { level: 1, name: "Rides you remember" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Explore routes" })[0]).toHaveAttribute("href", "/routes");
+    expect(screen.getByRole("heading", { level: 2, name: "Your vintage rider passport" })).toBeInTheDocument();
+    expect(screen.getByText("RIDER PASSPORT")).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe("en");
+    await waitFor(() => expect(document.title).toContain("Rides you remember"));
+  });
+
+  it("renders the route dashboard in both languages from real fields", async () => {
+    await renderLang("/routes/eastern-waterfalls-loop", "mk");
+    expect(await screen.findByRole("heading", { name: "Табла на рутата" })).toBeInTheDocument();
+    expect(screen.getByRole("meter", { name: "Тежина" })).toHaveAttribute("aria-valuetext", "Умерена, 2 од 3");
+    expect(screen.getByText("Висинска разлика 800 м")).toBeInTheDocument();
+    expect(screen.getByText("Наполни гориво во Струмица пред тргнување")).toBeInTheDocument();
+    expect(document.querySelector("[data-en-badge]")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/curves|hairpin|ascent|climb/i);
+    expect(document.body.textContent).not.toContain("Beauty along the way");
+    expect(document.body.textContent).toContain("Колешински водопад");
+    await waitFor(() => expect(document.title).toContain("· Рута"));
+    cleanup();
+
+    await renderLang("/routes/eastern-waterfalls-loop", "en");
+    expect(await screen.findByRole("heading", { name: "Route dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("meter", { name: "Difficulty" })).toHaveAttribute("aria-valuetext", "Moderate, 2 of 3");
+    expect(screen.getByText("Elevation range 800 m")).toBeInTheDocument();
+    expect(screen.getByText("Fill up in Strumica before departure")).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toContain("· Route"));
+    expect(document.title).not.toContain("Рута");
   });
 
   it("keeps a route page in Macedonian", async () => {

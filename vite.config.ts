@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
 import path from "path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -35,6 +35,11 @@ function spaFallbackPlugin(): Plugin {
         let next = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
         next = next.replace(/<link rel="canonical"[^>]*>\s*/g, "");
         if (pagePath !== "/") {
+          const bootStart = next.indexOf('<div id="boot-copy"');
+          const bootEnd = next.indexOf('<script src=', bootStart);
+          if (bootStart >= 0 && bootEnd > bootStart) {
+            next = `${next.slice(0, bootStart)}${next.slice(bootEnd)}`;
+          }
           next = next
             .replace(/<img\s+id="boot-hero"[\s\S]*?\/>/, "")
             .replace(/<h1\s+id="boot-title"[\s\S]*?<\/h1>/, "");
@@ -66,7 +71,7 @@ function spaFallbackPlugin(): Plugin {
       };
       const home = withMeta(
         shell,
-        "SoulRide · Заборавените патишта на Македонија",
+        "SoulRide · Возење што се памети",
         "Мото и планинарење низ Северна Македонија: скриени места, планински превои, езера и рути.",
         "/",
       );
@@ -126,6 +131,124 @@ function spaFallbackPlugin(): Plugin {
   };
 }
 
+function routeChunkPreloadPlugin(): Plugin {
+  return {
+    name: "route-chunk-preload",
+    apply: "build",
+    closeBundle() {
+      const dist = path.resolve(__dirname, "dist");
+      const assetsDir = path.join(dist, "assets");
+      let files: string[] = [];
+      try {
+        files = readdirSync(assetsDir);
+      } catch {
+        return;
+      }
+      const base = githubPagesBase();
+      const pick = (prefix: string) => {
+        const file = files.find((name) => name.startsWith(prefix) && name.endsWith(".js"));
+        return file ? `${base}assets/${file}` : "";
+      };
+      const chunks = {
+        routes: pick("RoutesPage-"),
+        routeDetail: pick("RouteDetailPage-"),
+        auth: pick("AuthPage-"),
+      };
+      const tag = `<script>window.__SOULRIDE_CHUNKS__=${JSON.stringify(chunks)}</script>`;
+      const inject = (file: string) => {
+        const html = readFileSync(file, "utf8");
+        if (!html.includes("<!-- ROUTE_CHUNKS -->")) return;
+        writeFileSync(file, html.replace("<!-- ROUTE_CHUNKS -->", tag));
+      };
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const full = path.join(dir, name);
+          if (statSync(full).isDirectory()) walk(full);
+          else if (name.endsWith(".html")) inject(full);
+        }
+      };
+      walk(dist);
+    },
+  };
+}
+
+function fontDisplayOptionalPlugin(): Plugin {
+  return {
+    name: "font-display-optional",
+    apply: "build",
+    closeBundle() {
+      const dist = path.resolve(__dirname, "dist/assets");
+      for (const name of readdirSync(dist)) {
+        if (!name.endsWith(".css")) continue;
+        const file = path.join(dist, name);
+        const css = readFileSync(file, "utf8");
+        if (!css.includes("font-display:swap") && !css.includes("font-display: swap")) continue;
+        writeFileSync(file, css.replace(/font-display:\s*swap/g, "font-display:optional"));
+      }
+    },
+  };
+}
+
+function fontPreloadPlugin(): Plugin {
+  return {
+    name: "preload-manrope-800",
+    apply: "build",
+    closeBundle() {
+      const dist = path.resolve(__dirname, "dist");
+      const assetsDir = path.join(dist, "assets");
+      let files: string[] = [];
+      try {
+        files = readdirSync(assetsDir);
+      } catch {
+        return;
+      }
+      const latin = files.find((file) => file.includes("manrope-latin-800-normal") && file.endsWith(".woff2"));
+      const cyrillic = files.find(
+        (file) => file.includes("manrope-cyrillic-800-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
+      const oswald = files.find(
+        (file) => file.includes("oswald-cyrillic-700-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
+      const oswaldExt = files.find(
+        (file) => file.includes("oswald-cyrillic-ext-700-normal") && file.endsWith(".woff2"),
+      );
+      const inter = files.find(
+        (file) => file.includes("inter-cyrillic-400-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
+      const caveat = files.find(
+        (file) => file.includes("caveat-cyrillic-500-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
+      const caveatLatin = files.find(
+        (file) => file.includes("caveat-latin-500-normal") && file.endsWith(".woff2"),
+      );
+      if (!latin || !cyrillic) return;
+      const base = githubPagesBase();
+      const tags = [latin, cyrillic, oswald, oswaldExt, inter, caveat, caveatLatin].filter(Boolean)
+        .map(
+          (file) =>
+            `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}assets/${file}" />`,
+        )
+        .join("\n    ");
+      const inject = (file: string) => {
+        const html = readFileSync(file, "utf8");
+        if (html.includes("manrope-latin-800-normal")) return;
+        const next = html.includes("<!-- FONT_PRELOAD -->")
+          ? html.replace("<!-- FONT_PRELOAD -->", tags)
+          : html.replace("</head>", `    ${tags}\n  </head>`);
+        writeFileSync(file, next);
+      };
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const full = path.join(dir, name);
+          if (statSync(full).isDirectory()) walk(full);
+          else if (name.endsWith(".html")) inject(full);
+        }
+      };
+      walk(dist);
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   base: githubPagesBase(),
@@ -136,7 +259,7 @@ export default defineConfig(() => ({
       overlay: false,
     },
   },
-  plugins: [react(), spaFallbackPlugin()],
+  plugins: [react(), spaFallbackPlugin(), routeChunkPreloadPlugin(), fontPreloadPlugin(), fontDisplayOptionalPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

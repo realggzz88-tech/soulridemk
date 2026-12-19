@@ -90,7 +90,7 @@ export const soulrideTheme = {
     },
     spacing: {
       // 4px base grid; Tailwind defaults cover 0-96. Named layout tokens:
-      "tap": "2.75rem",            // 44px minimum tap target
+      "tap": "3rem",               // 48px minimum tap target
       "header": "var(--header-h)",
       "bottom-nav": "var(--bottom-nav-h)",
       "section": "4rem",           // mobile section rhythm (md: 6rem via section-lg)
