@@ -1,3 +1,6 @@
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
+import { ridingAdviceKey } from "@/hooks/use-weather";
 import { useWeather } from "@/hooks/use-weather";
 import { Cloud, Sun, CloudRain, CloudSnow, Wind, Thermometer, Droplets, CloudFog } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -36,6 +39,7 @@ const getWeatherIcon = (conditions: string, size: number = 24) => {
 };
 
 const WeatherWidget = ({ lat, lng, spotName, compact = false }: WeatherWidgetProps) => {
+  const t = usePhrase();
   // Live OpenWeather when VITE_OPENWEATHER_API_KEY is set; otherwise a local estimate.
   const { weather, loading, error } = useWeather(lat, lng);
 
@@ -65,8 +69,8 @@ const WeatherWidget = ({ lat, lng, spotName, compact = false }: WeatherWidgetPro
         <div className="flex items-center gap-3">
           <Cloud size={compact ? 20 : 24} className="text-muted-foreground" />
           <div>
-            <p className="text-sm text-muted-foreground">Weather unavailable</p>
-            <p className="text-xs text-muted-foreground/70">Configure API key for live data</p>
+            <p className="text-sm text-muted-foreground">{t("weather.unavailable")}</p>
+            <p className="text-xs text-muted-foreground/70">{t("weather.configure")}</p>
           </div>
         </div>
       </div>
@@ -98,7 +102,7 @@ const WeatherWidget = ({ lat, lng, spotName, compact = false }: WeatherWidgetPro
                 <span className="text-sm text-muted-foreground capitalize">{weather.description}</span>
               </div>
               {spotName && (
-                <p className="text-xs text-muted-foreground mt-1">Current conditions at {spotName}</p>
+                <p className="text-xs text-muted-foreground mt-1">{fill(t("weather.at"), { name: spotName })}</p>
               )}
             </div>
           </div>
@@ -109,17 +113,17 @@ const WeatherWidget = ({ lat, lng, spotName, compact = false }: WeatherWidgetPro
       <div className="grid grid-cols-3 divide-x divide-border/30">
         <div className="p-3 text-center">
           <Thermometer size={14} className="mx-auto mb-1 text-soul-amber" style={{ filter: "drop-shadow(0 0 4px hsl(32 85% 52% / 0.5))" }} />
-          <p className="text-xs text-muted-foreground">High/Low</p>
+          <p className="text-xs text-muted-foreground">{t("weather.highLow")}</p>
           <p className="text-sm font-medium">{weather.tempMax}° / {weather.tempMin}°</p>
         </div>
         <div className="p-3 text-center">
           <Droplets size={14} className="mx-auto mb-1 text-mountain-blue" style={{ filter: "drop-shadow(0 0 4px hsl(215 50% 55% / 0.5))" }} />
-          <p className="text-xs text-muted-foreground">Humidity</p>
+          <p className="text-xs text-muted-foreground">{t("weather.humidity")}</p>
           <p className="text-sm font-medium">{weather.humidity}%</p>
         </div>
         <div className="p-3 text-center">
           <Wind size={14} className="mx-auto mb-1 text-earth-green-glow" style={{ filter: "drop-shadow(0 0 4px hsl(160 50% 45% / 0.5))" }} />
-          <p className="text-xs text-muted-foreground">Wind</p>
+          <p className="text-xs text-muted-foreground">{t("weather.wind")}</p>
           <p className="text-sm font-medium">{weather.windSpeed} m/s</p>
         </div>
       </div>
@@ -127,7 +131,7 @@ const WeatherWidget = ({ lat, lng, spotName, compact = false }: WeatherWidgetPro
       {/* Riding Advice */}
       <div className="p-3 bg-background/30 border-t border-border/30">
         <p className="text-sm text-center text-foreground/90 tracking-wide">
-          {weather.ridingAdvice}
+          {t(ridingAdviceKey(weather.conditions, weather.temp, weather.windSpeed))}
         </p>
       </div>
     </div>

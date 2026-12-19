@@ -1,11 +1,19 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { usePhrase } from "@/locales/phrase";
+import { lazy, Suspense, useState, useMemo, useEffect, useRef } from "react";
 import { MapPin, Route, Clock, Utensils, Mountain, Zap, Sparkles, ExternalLink, Compass } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { spots } from "@/data/spots";
-import { macedonianLocations, foodDrinkStops, regionRouteMap, foodRegionMap } from "@/data/journeyData";
-import JourneyRouteMap from "./JourneyRouteMap";
+import {
+  foodDrinkStops,
+  foodRegionMap,
+  macedonianLocations,
+  regionRouteMap,
+  useUiSpots,
+  type Spot,
+} from "@/lib/content";
 import LocationCombobox from "./LocationCombobox";
+
+const JourneyRouteMap = lazy(() => import("./JourneyRouteMap"));
 
 const ADVENTURE_LEVELS = ["easy", "moderate", "challenging"] as const;
 type AdventureLevel = (typeof ADVENTURE_LEVELS)[number];
@@ -24,13 +32,15 @@ interface JourneyPreferences {
 interface GeneratedRoute {
   startLocation: typeof macedonianLocations[0];
   endLocation: typeof macedonianLocations[0];
-  stops: typeof spots;
+  stops: Spot[];
   foodStops: typeof foodDrinkStops;
   estimatedTime: string;
   estimatedDistance: string;
 }
 
 const JourneyPlanner = () => {
+  const t = usePhrase();
+  const spots = useUiSpots();
   const [startInput, setStartInput] = useState("");
   const [endInput, setEndInput] = useState("");
   const sectionRef = useRef<HTMLElement>(null);
@@ -280,7 +290,7 @@ const JourneyPlanner = () => {
                 color: 'hsl(35 50% 60%)',
               }}
             >
-              Креатор на патување
+              {t("planner.overline")}
             </span>
           </motion.div>
           
@@ -297,7 +307,7 @@ const JourneyPlanner = () => {
               textShadow: '2px 2px 0 hsl(0 0% 0% / 0.4)',
             }}
           >
-            СОЗДАЈ СВОЕ ПАТУВАЊЕ
+            {t("planner.title")}
           </motion.h2>
           
           <motion.p 
@@ -311,7 +321,7 @@ const JourneyPlanner = () => {
               color: 'hsl(140 22% 55%)',
             }}
           >
-            Внеси почеток и крај, добиј рута полна со погледи, мирни застанувања и локални вкусови.
+            {t("planner.body")}
           </motion.p>
         </div>
 
@@ -338,7 +348,7 @@ const JourneyPlanner = () => {
               value={startInput}
               onChange={setStartInput}
               label="Почетна локација"
-              placeholder="пр. Скопје"
+              placeholder={t("planner.startPlaceholder")}
               iconColor="hsl(140 22% 55%)"
             />
 
@@ -347,7 +357,7 @@ const JourneyPlanner = () => {
               value={endInput}
               onChange={setEndInput}
               label="Дестинација"
-              placeholder="пр. Охрид"
+              placeholder={t("planner.endPlaceholder")}
               iconColor="hsl(25 40% 55%)"
             />
           </div>
@@ -362,7 +372,7 @@ const JourneyPlanner = () => {
               }}
             >
               <Compass size={14} />
-              Преференции на патување
+              {t("planner.prefs")}
             </h3>
             
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -390,7 +400,7 @@ const JourneyPlanner = () => {
                       color: 'hsl(40 30% 80%)',
                     }}
                   >
-                    Погледи
+                    {t("planner.views")}
                   </span>
                 </div>
               </label>
@@ -419,7 +429,7 @@ const JourneyPlanner = () => {
                       color: 'hsl(40 30% 80%)',
                     }}
                   >
-                    Храна и пијалок
+                    {t("planner.food")}
                   </span>
                 </div>
               </label>
@@ -446,6 +456,7 @@ const JourneyPlanner = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label={t("planner.driveTime")}
                   min={2}
                   max={12}
                   value={preferences.maxDriveTime}
@@ -475,10 +486,11 @@ const JourneyPlanner = () => {
                       color: 'hsl(40 30% 80%)',
                     }}
                   >
-                    Авантура
+                    {t("planner.adventure")}
                   </span>
                 </div>
                 <select
+                  aria-label={t("planner.adventure")}
                   value={preferences.adventureLevel}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -491,9 +503,9 @@ const JourneyPlanner = () => {
                     color: 'hsl(40 30% 85%)',
                   }}
                 >
-                  <option value="easy" style={{ backgroundColor: 'hsl(200 20% 12%)' }}>Лесно живописно</option>
-                  <option value="moderate" style={{ backgroundColor: 'hsl(200 20% 12%)' }}>Умерено</option>
-                  <option value="challenging" style={{ backgroundColor: 'hsl(200 20% 12%)' }}>Кривулести патишта</option>
+                  <option value="easy" style={{ backgroundColor: 'hsl(200 20% 12%)' }}>{t("planner.easy")}</option>
+                  <option value="moderate" style={{ backgroundColor: 'hsl(200 20% 12%)' }}>{t("planner.moderate")}</option>
+                  <option value="challenging" style={{ backgroundColor: 'hsl(200 20% 12%)' }}>{t("planner.twisty")}</option>
                 </select>
               </div>
             </div>
@@ -509,12 +521,12 @@ const JourneyPlanner = () => {
               {isGenerating ? (
                 <>
                   <div className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" />
-                  <span>Се мапира твојата рута...</span>
+                  <span>{t("planner.mapping")}</span>
                 </>
               ) : (
                 <>
                   <Route size={20} />
-                  <span>Генерирај мој SoulRide</span>
+                  <span>{t("planner.generate")}</span>
                 </>
               )}
             </button>
@@ -527,7 +539,7 @@ const JourneyPlanner = () => {
                   color: 'hsl(35 15% 50%)',
                 }}
               >
-                Избери почетна локација и дестинација за да ја генерираш рутата
+                {t("planner.needEnds")}
               </p>
             )}
           </div>
@@ -549,7 +561,7 @@ const JourneyPlanner = () => {
                   color: 'hsl(40 30% 94%)',
                 }}
               >
-                ТВОЕТО ПАТУВАЊЕ ТЕ ЧЕКА
+                {t("planner.waiting")}
               </h3>
               <p 
                 className="text-lg"
@@ -567,7 +579,7 @@ const JourneyPlanner = () => {
               {[
                 { icon: Clock, value: generatedRoute.estimatedTime, label: "Вкупно време" },
                 { icon: Route, value: generatedRoute.estimatedDistance, label: "Растојание" },
-                { icon: Mountain, value: `${generatedRoute.stops.length} постојки`, label: "Погледи" },
+                { icon: Mountain, value: `${generatedRoute.stops.length} постојки`, label: t("planner.views") },
                 { icon: Utensils, value: `${generatedRoute.foodStops.length} места`, label: "Храна и одмор" },
               ].map((stat) => (
                 <div 
@@ -609,12 +621,16 @@ const JourneyPlanner = () => {
                 boxShadow: '0 4px 20px hsl(0 0% 0% / 0.3)',
               }}
             >
-              <JourneyRouteMap
-                startLocation={generatedRoute.startLocation}
-                endLocation={generatedRoute.endLocation}
-                stops={generatedRoute.stops}
-                foodStops={generatedRoute.foodStops}
-              />
+              <Suspense
+                fallback={<div className="w-full h-[400px] sm:h-[500px]" style={{ background: "hsl(200 20% 8%)" }} />}
+              >
+                <JourneyRouteMap
+                  startLocation={generatedRoute.startLocation}
+                  endLocation={generatedRoute.endLocation}
+                  stops={generatedRoute.stops}
+                  foodStops={generatedRoute.foodStops}
+                />
+              </Suspense>
             </div>
 
             {/* Open in Google Maps */}
@@ -626,7 +642,7 @@ const JourneyPlanner = () => {
                 className="btn-soul-secondary inline-flex items-center gap-2"
               >
                 <ExternalLink size={16} />
-                <span>Отвори во Google Maps</span>
+                <span>{t("planner.google")}</span>
               </a>
             </div>
           </motion.div>

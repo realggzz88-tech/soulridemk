@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, LogOut, MessageCircle, Bike } from "lucide-react";
 
 const UserMenu = () => {
+  const t = usePhrase();
   const { user, profile, signOut, loading } = useAuth();
 
   if (loading) {
@@ -33,7 +35,7 @@ const UserMenu = () => {
             className="font-medium"
             style={{ color: 'hsl(45 15% 70%)' }}
           >
-            Најави се
+            {t("menu.signIn")}
           </Button>
         </Link>
         <Link to="/signup">
@@ -45,7 +47,7 @@ const UserMenu = () => {
               color: 'hsl(45 20% 95%)',
             }}
           >
-            Регистрирај се
+            {t("menu.signUp")}
           </Button>
         </Link>
       </div>
@@ -111,7 +113,7 @@ const UserMenu = () => {
             style={{ color: 'hsl(45 15% 75%)' }}
           >
             <User className="h-4 w-4" />
-            Мој профил
+            {t("menu.profile")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
@@ -121,7 +123,7 @@ const UserMenu = () => {
             style={{ color: 'hsl(45 15% 75%)' }}
           >
             <MessageCircle className="h-4 w-4" />
-            Заедница
+            {t("menu.community")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator style={{ background: 'hsl(160 15% 25% / 0.2)' }} />
@@ -131,7 +133,7 @@ const UserMenu = () => {
           style={{ color: 'hsl(0 50% 60%)' }}
         >
           <LogOut className="h-4 w-4" />
-          Одјави се
+          {t("menu.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

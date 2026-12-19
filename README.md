@@ -30,20 +30,31 @@ npm run dev
 
 The dev server listens on port 8080.
 
-`VITE_OPENWEATHER_API_KEY` is optional. When it is missing or still the placeholder `YOUR_API_KEY`, spot pages show a stable local weather estimate instead of calling OpenWeather. A server-side proxy is the intended next step so a live key is not shipped to browsers.
+`VITE_OPENWEATHER_API_KEY` is optional. When it is missing or still the placeholder `YOUR_API_KEY`, spot pages say the weather is unavailable and do not invent a forecast.
 
 This repo does not run Supabase migrations for you. SQL history is in `supabase/migrations/`. Do not apply it to the hosted project unless you own that database and mean to change it.
+
+The live project `soulride` (`ghabitkxvxemjaxmglge`, eu-central-1) already has these migrations applied. They were applied through the Management API, which stored its own timestamps in `supabase_migrations.schema_migrations` instead of the versions in the filenames. Before CI runs `supabase db push` against that project, repair the history so the remote versions match the filenames. Otherwise `db push` tries to run SQL that is already in the database.
+
+```sh
+supabase link --project-ref ghabitkxvxemjaxmglge
+supabase migration list
+supabase migration repair --status reverted <api-timestamp> --linked
+supabase migration repair --status applied <filename-version> --linked
+```
+
+`migration list` shows each mismatch. Mark every API-only timestamp reverted, and mark every filename version that is already in the database applied. Repeat until local and remote versions agree, then let CI push.
 
 ## Environment variables
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `VITE_SUPABASE_URL` | For a custom project | Supabase project URL. If either this or the anon key is missing, the app uses the previously published public anon project and prints a console warning. It does not throw. |
+| `VITE_SUPABASE_URL` | For accounts, chat, and profiles | Supabase project URL. If this or the anon key is missing, or still a CI placeholder, the app does not call any hosted project. It logs an error and shows “Backend not configured”. The static pages still render. |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | For a custom project | Supabase anon/publishable key |
 | `VITE_SUPABASE_PROJECT_ID` | No (app) | Project ref. The Vite app does not read it today; `supabase/config.toml` holds the same id for the CLI |
 | `VITE_OPENWEATHER_API_KEY` | No | Live weather. Unset means the on-page estimate |
 
-Hosted builds should still set the Supabase variables in the host when they should point at a different project. They used to be committed in `.env`, which this repo no longer tracks. A build that omits them keeps starting with the old public anon configuration.
+Hosted builds should set the Supabase variables in the host. CI and GitHub Pages inject non-secret placeholders when the real values are absent, so the build still succeeds. Those placeholders are not a backend.
 
 ## Scripts
 
@@ -65,7 +76,7 @@ Vercel does not set `VITE_BASE`, so its production and preview builds keep Vite 
 
 ## Preview on GitHub Pages
 
-`.github/workflows/pages.yml` publishes a static build to GitHub Pages. It does not deploy to soulridemk.lovable.app or soulridemk.vercel.app.
+`.github/workflows/pages.yml` publishes a static build to GitHub Pages. It does not deploy to production.
 
 The site is a project page, so the build sets Vite `base` to `/<repo>/` (for this repo, `/soulridemk/`). React Router uses that basename. The Pages build copies `index.html` onto each known screen (`routes.html` and `routes/index.html`, `spots/<id>.html` and `spots/<id>/index.html`, and the other app paths) so both `/routes` and `/routes/` return 200. Anything else is `404.html`, which is the same app shell, so an unknown path still loads SoulRide instead of GitHub’s generic 404.
 

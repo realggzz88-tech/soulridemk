@@ -1,3 +1,4 @@
+import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,6 +14,9 @@ import { Send, MessageCircle, Loader2, Menu, Radio, ImagePlus, X } from "lucide-
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import Seo from "@/components/Seo";
+import { chatSeo, seoLine } from "@/lib/seo";
+import { useLang } from "@/features/shell/lang";
 
 interface Message {
   id: string;
@@ -38,6 +42,8 @@ interface UserProfile {
 }
 
 const ChatPage = () => {
+  const t = usePhrase();
+  const { lang } = useLang();
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -243,19 +249,24 @@ const ChatPage = () => {
     return '🔥';
   };
 
+  const pageSeo = (
+    <Seo title={seoLine(lang, chatSeo.title)} description={seoLine(lang, chatSeo.description)} path={chatSeo.path} noindex />
+  );
+
   if (loading) {
     return (
       <div 
         className="min-h-screen flex items-center justify-center pt-16"
         style={{ backgroundColor: 'hsl(20 15% 8%)' }}
       >
+        {pageSeo}
         <Loader2 className="h-8 w-8 animate-spin" style={{ color: 'hsl(15 70% 55%)' }} />
       </div>
     );
   }
 
   if (!user) {
-    return null;
+    return pageSeo;
   }
 
   const RoomList = ({ onSelect }: { onSelect?: (name: string) => void }) => (
@@ -312,6 +323,7 @@ const ChatPage = () => {
       className="min-h-screen pt-16"
       style={{ backgroundColor: 'hsl(20 15% 8%)' }}
     >
+      {pageSeo}
       <div className="flex h-[calc(100vh-4rem)]">
         {/* Desktop Sidebar */}
         <aside 
@@ -330,13 +342,13 @@ const ChatPage = () => {
               style={{ color: 'hsl(0 0% 100%)' }}
             >
               <MessageCircle className="h-5 w-5" style={{ color: 'hsl(170 60% 55%)' }} />
-              Soul Chat
+              {t("chat.title")}
             </h2>
             <p 
               className="text-sm mt-1 font-script"
               style={{ color: 'hsl(30 15% 55%)' }}
             >
-              Choose your tribe, share your story
+              {t("chat.lead")}
             </p>
           </div>
           <ScrollArea className="flex-1 p-4">
@@ -376,7 +388,7 @@ const ChatPage = () => {
                       style={{ color: 'hsl(0 0% 100%)' }}
                     >
                       <MessageCircle className="h-5 w-5" style={{ color: 'hsl(170 60% 55%)' }} />
-                      Soul Chat
+                      {t("chat.title")}
                     </h2>
                   </div>
                   <ScrollArea className="h-[calc(100vh-80px)] p-4">
@@ -402,7 +414,7 @@ const ChatPage = () => {
                     }}
                   >
                     <Radio className="h-2.5 w-2.5 animate-pulse" />
-                    Live
+                    {t("chat.live")}
                   </span>
                 </div>
                 {currentRoom && (
@@ -417,7 +429,7 @@ const ChatPage = () => {
             </div>
             <div className="text-right hidden sm:block">
               <p className="text-xs" style={{ color: 'hsl(30 10% 50%)' }}>
-                Riding as
+                {t("chat.ridingAs")}
               </p>
               <p className="text-sm font-medium" style={{ color: 'hsl(170 60% 55%)' }}>
                 {profile?.username}
@@ -434,7 +446,7 @@ const ChatPage = () => {
               className="text-sm font-script"
               style={{ color: 'hsl(15 60% 60%)' }}
             >
-              ✨ Be kind, share soulfully. Every rider has a story worth hearing.
+              {t("chat.kindness")}
             </p>
           </div>
 
@@ -448,7 +460,7 @@ const ChatPage = () => {
               <div className="flex flex-col items-center justify-center h-full py-12 text-center">
                 <MessageCircle className="h-12 w-12 mb-4" style={{ color: 'hsl(25 15% 25%)' }} />
                 <p style={{ color: 'hsl(30 10% 50%)' }}>
-                  No messages yet. Start the conversation!
+                  {t("chat.empty")}
                 </p>
               </div>
             ) : (
@@ -523,7 +535,8 @@ const ChatPage = () => {
                               <DialogTrigger asChild>
                                 <img
                                   src={message.image_url}
-                                  alt="Shared image"
+                                  alt={t("chat.shared")}
+                                  loading="lazy"
                                   className="mt-2 rounded-lg max-w-full cursor-pointer hover:opacity-90 transition-opacity"
                                   style={{ maxHeight: '200px' }}
                                   onClick={() => setSelectedImageUrl(message.image_url)}
@@ -535,7 +548,8 @@ const ChatPage = () => {
                               >
                                 <img
                                   src={message.image_url}
-                                  alt="Shared image full"
+                                  alt={t("chat.sharedFull")}
+                                  loading="lazy"
                                   className="w-full rounded-lg"
                                 />
                               </DialogContent>
@@ -564,7 +578,8 @@ const ChatPage = () => {
               <div className="mb-3 relative inline-block">
                 <img
                   src={pendingImageUrl}
-                  alt="Pending upload"
+                  alt={t("chat.pending")}
+                  loading="lazy"
                   className="h-20 rounded-lg"
                 />
                 <button
@@ -608,7 +623,7 @@ const ChatPage = () => {
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Share your story..."
+                placeholder={t("chat.placeholder")}
                 className="flex-1 min-h-[44px] max-h-32 resize-none rounded-xl"
                 style={{
                   background: 'hsl(20 12% 14%)',

@@ -1,8 +1,13 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import type { FeatureGroup, Map as LeafletMap, Marker } from "leaflet";
-import type { Spot } from "@/data/spots";
+import type { Spot } from "@/lib/content";
 import { Compass, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import { createMarkerClusterGroup } from "@/lib/leaflet-plugins";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
+import { useLang } from "@/features/shell/lang";
+import { spotText } from "@/lib/place-copy";
+import { fill } from "@/locales/interface";
+import { phrase, usePhrase } from "@/locales/phrase";
 import { cn } from "@/lib/utils";
 import MapLoadingSpinner from "./MapLoadingSpinner";
 import "leaflet/dist/leaflet.css";
@@ -19,6 +24,8 @@ interface SpotsOverviewMapProps {
 }
 
 export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
+  const { lang } = useLang();
+  const t = usePhrase();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
   const userMarkerRef = useRef<Marker | null>(null);
@@ -95,11 +102,15 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
       const map = L.map(mapRef.current, {
         scrollWheelZoom: true,
         zoomControl: false,
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
       }).setView([SKOPJE_COORDS.lat, SKOPJE_COORDS.lng], DEFAULT_ZOOM);
+      map.attributionControl?.setPrefix(t("map.leafletPrefix"));
       
       // Vintage earthy dark tiles
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      L.tileLayer(MAP_TILE_URL, {
+        attribution: MAP_TILE_ATTRIBUTION,
         maxZoom: 18,
         updateWhenIdle: true,
         keepBuffer: 4,
@@ -172,8 +183,11 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
 
       // Add spots with vintage popups
       spots.forEach((spot) => {
+        const markerTitle = spotText(spot.id, lang, spot).title;
         const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], {
           icon: createSpotIcon(spot),
+          title: markerTitle,
+          alt: markerTitle,
         });
 
         const distanceFromSkopje = Math.round(
@@ -185,15 +199,15 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
 
         marker.bindPopup(`
           <div style="padding: 12px; min-width: 200px; max-width: 280px; font-family: 'Libre Baskerville', Georgia, serif;">
-            <h3 style="font-family: 'Bitter', 'Rockwell', serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-bottom: 4px; color: hsl(40 30% 94%);">${spot.title}</h3>
-            <p style="font-size: 0.75rem; color: hsl(20 45% 55%); font-style: italic; margin-bottom: 8px; font-family: 'Caveat', cursive;">"${spot.poeticTagline}"</p>
-            <p style="font-size: 0.8rem; color: hsl(40 15% 60%); margin-bottom: 10px; line-height: 1.6;">${spot.description}</p>
+            <h3 style="font-family: 'Bitter', 'Rockwell', serif; font-size: 1.1rem; letter-spacing: 0.05em; margin-bottom: 4px; color: hsl(40 30% 94%);">${spotText(spot.id, lang, spot).title}</h3>
+            <p style="font-size: 0.75rem; color: hsl(20 45% 55%); font-style: italic; margin-bottom: 8px; font-family: 'Caveat', cursive;">"${spotText(spot.id, lang, spot).tagline}"</p>
+            <p style="font-size: 0.8rem; color: hsl(40 15% 60%); margin-bottom: 10px; line-height: 1.6;">${spotText(spot.id, lang, spot).description}</p>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
               <span style="font-size: 0.7rem; padding: 3px 8px; background: hsl(140 22% 42% / 0.2); border: 1px solid hsl(140 22% 42% / 0.3); border-radius: 999px; color: hsl(140 22% 55%); font-family: 'Special Elite', monospace;">📍 ${distanceFromSkopje} km</span>
               <span style="font-size: 0.7rem; padding: 3px 8px; background: hsl(20 45% 38% / 0.2); border: 1px solid hsl(20 45% 38% / 0.3); border-radius: 999px; color: hsl(20 45% 55%); font-family: 'Special Elite', monospace;">${spot.region}</span>
             </div>
             <a href="${import.meta.env.BASE_URL}spots/${spot.id}" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: hsl(140 22% 55%); text-decoration: none; font-weight: 500; font-family: 'Bitter', serif;">
-              Explore this spot
+              ${phrase(lang, "map.exploreSpot")}
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
           </div>
@@ -206,6 +220,21 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
       });
 
       map.addLayer(clusterGroup);
+      const labelControls = () => {
+        map.getContainer().querySelectorAll<HTMLElement>(".leaflet-marker-icon").forEach((element) => {
+          const title = element.getAttribute("title");
+          if (element.classList.contains("custom-cluster-icon") || element.classList.contains("marker-cluster")) {
+            const count = element.textContent?.trim() || "";
+            element.setAttribute("role", "button");
+            element.setAttribute("aria-label", fill(phrase(lang, "map.cluster"), { n: count }));
+          } else if (title) {
+            element.setAttribute("aria-label", title);
+          }
+        });
+      };
+      clusterGroup.on("animationend", labelControls);
+      map.on("zoomend", labelControls);
+      labelControls();
       clusterGroupRef.current = clusterGroup;
       mapInstanceRef.current = map;
       setIsLoaded(true);
@@ -226,7 +255,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
         mapInstanceRef.current = null;
       }
     };
-  }, [spots, getUserLocation]);
+  }, [spots, getUserLocation, lang, t]);
 
   // Add/update user marker when position changes
   useEffect(() => {
@@ -278,8 +307,8 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
 
       marker.bindPopup(`
         <div style="padding: 8px; text-align: center;">
-          <span style="color: hsl(32, 85%, 52%); font-size: 0.875rem; font-weight: 500;">✨ Your Position ✨</span>
-          <p style="font-size: 0.75rem; color: hsl(220, 10%, 60%); margin-top: 4px;">Start exploring nearby soul spots!</p>
+          <span style="color: hsl(32, 85%, 52%); font-size: 0.875rem; font-weight: 500;">${t("map.yourPosition")}</span>
+          <p style="font-size: 0.75rem; color: hsl(220, 10%, 60%); margin-top: 4px;">${t("map.nearby")}</p>
         </div>
       `);
 
@@ -287,7 +316,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
     };
 
     addUserMarker();
-  }, [userPosition]);
+  }, [userPosition, t]);
 
   return (
     <div className="space-y-4">
@@ -300,7 +329,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
         boxShadow: '0 0 40px hsl(140 22% 42% / 0.1), inset 0 0 60px hsl(20 45% 38% / 0.05)',
       }}
       >
-        {isLoading && <MapLoadingSpinner message="Loading spots map..." />}
+        {isLoading && <MapLoadingSpinner message={t("map.loadingSpots")} />}
         
         {/* Grain overlay */}
         <div className="absolute inset-0 pointer-events-none z-[500] grain-overlay opacity-15" />
@@ -324,8 +353,8 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
                 ? '1px solid hsl(140 22% 42% / 0.5)'
                 : '1px solid hsl(140 15% 25% / 0.4)',
             }}
-            aria-label="Locate me"
-            title="Locate me"
+            aria-label={t("map.locate")}
+            title={t("map.locate")}
           >
             <Compass 
               size={18} 
@@ -348,8 +377,8 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
               border: '1px solid hsl(140 15% 25% / 0.4)',
               color: 'hsl(40 15% 55%)',
             }}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
+            title={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
           >
             {isFullscreen ? (
               <Minimize2 size={18} />
@@ -373,7 +402,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
                 borderBottom: '1px solid hsl(140 15% 25% / 0.3)',
                 color: 'hsl(40 15% 55%)',
               }}
-              aria-label="Zoom in"
+              aria-label={t("map.zoomIn")}
             >
               <ZoomIn size={16} />
             </button>
@@ -381,7 +410,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
               onClick={handleZoomOut}
               className="p-2 transition-colors"
               style={{ color: 'hsl(40 15% 55%)' }}
-              aria-label="Zoom out"
+              aria-label={t("map.zoomOut")}
             >
               <ZoomOut size={16} />
             </button>
@@ -433,7 +462,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
                 5
               </div>
               <span style={{ color: 'hsl(40 15% 55%)', fontFamily: "'Special Elite', monospace", fontSize: '10px' }}>
-                Grouped spots (click to expand)
+                {t("spots.grouped")}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -445,7 +474,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
                 }}
               />
               <span style={{ color: 'hsl(40 15% 55%)', fontFamily: "'Special Elite', monospace", fontSize: '10px' }}>
-                Individual spot
+                {t("spots.individual")}
               </span>
             </div>
           </div>
@@ -500,9 +529,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
             fontFamily: "'Libre Baskerville', Georgia, serif",
           }}
         >
-          <span style={{ color: 'hsl(40 30% 88%)', fontWeight: '500' }}>For full offline GPS navigation:</span>{" "}
-          Export routes to apps like <span style={{ color: 'hsl(140 22% 55%)' }}>OsmAnd</span> or browser-cache OSM tiles. 
-          Enable location for routes from your spot.
+          {t("map.offline")}
         </p>
       </div>
     </div>
@@ -514,6 +541,8 @@ interface SpotDetailMapProps {
 }
 
 export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
+  const t = usePhrase();
+  const { lang } = useLang();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -538,10 +567,14 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
       const map = L.map(mapRef.current, {
         scrollWheelZoom: true,
         zoomControl: false,
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
       }).setView([spot.coordinates.lat, spot.coordinates.lng], 13);
+      map.attributionControl?.setPrefix(t("map.leafletPrefix"));
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      L.tileLayer(MAP_TILE_URL, {
+        attribution: MAP_TILE_ATTRIBUTION,
         maxZoom: 18,
       }).addTo(map);
 
@@ -584,15 +617,18 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
         popupAnchor: [0, -40],
       });
 
+      const detailTitle = spotText(spot.id, lang, spot).title;
       const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], {
         icon: customIcon,
+        title: detailTitle,
+        alt: detailTitle,
       }).addTo(map);
 
       marker.bindPopup(`
         <div style="padding: 12px; text-align: center;">
-          <span style="color: hsl(32, 85%, 52%); font-size: 0.75rem;">🏁 DESTINATION</span>
-          <h3 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.05em; margin-top: 4px;">${spot.title}</h3>
-          <p style="font-size: 0.75rem; color: hsl(160 50% 55%); font-style: italic; margin-top: 4px;">"${spot.poeticTagline}"</p>
+          <span style="color: hsl(32, 85%, 52%); font-size: 0.75rem;">${t("map.destination")}</span>
+          <h3 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.05em; margin-top: 4px;">${spotText(spot.id, lang, spot).title}</h3>
+          <p style="font-size: 0.75rem; color: hsl(160 50% 55%); font-style: italic; margin-top: 4px;">"${spotText(spot.id, lang, spot).tagline}"</p>
         </div>
       `, { className: "dark-popup" }).openPopup();
 
@@ -633,7 +669,7 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
               "bg-background/80 backdrop-blur-sm border border-border/50",
               "hover:bg-earth-green/20 hover:border-earth-green/50 hover:scale-105"
             )}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
           >
             {isFullscreen ? (
               <Minimize2 size={16} className="sm:w-[18px] sm:h-[18px] text-muted-foreground" />
@@ -687,9 +723,7 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
           </svg>
         </div>
         <p className="text-xs text-muted-foreground tracking-wide leading-relaxed">
-          <span className="text-foreground/90 font-medium">For full offline GPS navigation:</span>{" "}
-          Export routes to apps like <span className="text-earth-green-glow">OsmAnd</span> or browser-cache OSM tiles. 
-          Enable location for routes from your spot – fallback to central view if no permission.
+          {t("map.offline")}
         </p>
       </div>
     </div>

@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { Quote } from "lucide-react";
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
 
 const soulQuotes = [
   "The best views are earned on two wheels",
@@ -10,6 +12,7 @@ const soulQuotes = [
 ];
 
 const SoulQuote = () => {
+  const t = usePhrase();
   const [currentQuote, setCurrentQuote] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
 
@@ -56,7 +59,7 @@ const SoulQuote = () => {
                 ? "bg-earth-green-glow w-4"
                 : "bg-foreground/20 hover:bg-foreground/40"
             }`}
-            aria-label={`Quote ${index + 1}`}
+            aria-label={fill(t("quote.dot"), { n: index + 1 })}
           />
         ))}
       </div>

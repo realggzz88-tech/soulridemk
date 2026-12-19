@@ -1,17 +1,24 @@
 import { Mountain, Heart, Compass } from "lucide-react";
 import { useEffect } from "react";
+import { useLang } from "@/features/shell/lang";
 import { motion } from "framer-motion";
+import Seo from "@/components/Seo";
+import { aboutSeo, seoLine } from "@/lib/seo";
+import { usePhrase } from "@/locales/phrase";
 
 const AboutPage = () => {
+  const t = usePhrase();
+  const { lang } = useLang();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   return (
     <div 
-      className="min-h-screen pt-24 pb-16 page-enter"
+      className="min-h-screen pt-24 pb-16"
       style={{ backgroundColor: 'hsl(20 15% 8%)' }}
     >
+      <Seo title={t("about.title")} description={seoLine(lang, aboutSeo.description)} path={aboutSeo.path} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div 
@@ -24,19 +31,19 @@ const AboutPage = () => {
             className="text-sm uppercase tracking-[0.3em] mb-4 font-medium"
             style={{ color: 'hsl(170 60% 55%)' }}
           >
-            Нашата приказна
+            {t("about.overline")}
           </p>
           <h1 
             className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6"
             style={{ color: 'hsl(0 0% 100%)' }}
           >
-            За SoulRide
+            {t("about.title")}
           </h1>
           <p 
             className="text-xl font-script"
             style={{ color: 'hsl(30 15% 60%)' }}
           >
-            Инспирирачки мото-патувања низ неоткриени убавини
+            {t("about.tagline")}
           </p>
         </motion.div>
 
@@ -59,26 +66,19 @@ const AboutPage = () => {
               className="text-lg leading-relaxed mb-6"
               style={{ color: 'hsl(30 15% 75%)' }}
             >
-              SoulRide се роди од една едноставна вистина: најдобрите патишта се оние што повеќето 
-              возачи никогаш не ги наоѓаат. Тие не се на популарни GPS рути или туристички карти. 
-              Се кријат во превоите на планините, се вијат низ села што времето ги заборавило, 
-              и водат до гледишта што те тераат да застанеш и просто да дишеш.
+              {t("about.p1")}
             </p>
             <p 
               className="text-lg leading-relaxed mb-6"
               style={{ color: 'hsl(30 15% 75%)' }}
             >
-              Ние сме колектив од возачи, мечтатели и талкачи со база во Охрид, Македонија — земја 
-              каде древни езера го огледуваат бескрајното небо и планинските премини ги тестираат 
-              и машината и духот. Секое место што го споделуваме е возено, почувствувано и заработено 
-              низ безброј километри истражување.
+              {t("about.p2")}
             </p>
             <p 
               className="text-lg leading-relaxed"
               style={{ color: 'hsl(30 15% 75%)' }}
             >
-              Ова не е само директориум на дестинации. Тоа е покана да возите со намера, да барате 
-              убавина во заборавените катчиња, и да дозволите патот да ве трансформира еден завој по завој.
+              {t("about.p3")}
             </p>
           </div>
         </motion.div>
@@ -88,18 +88,18 @@ const AboutPage = () => {
           {[
             {
               icon: Mountain,
-              title: "Авантура",
-              description: "Ги гониме хоризонтите и ги прегрнуваме непознатите патеки.",
+              title: t("about.adventure"),
+              description: t("about.adventureBody"),
             },
             {
               icon: Heart,
-              title: "Автентичност",
-              description: "Секое место е лично откриено и со страст споделено.",
+              title: t("about.authenticity"),
+              description: t("about.authenticityBody"),
             },
             {
               icon: Compass,
-              title: "Слобода",
-              description: "Патот не одговара на никаков распоред. Ниту ние.",
+              title: t("about.freedom"),
+              description: t("about.freedomBody"),
             },
           ].map((value, index) => (
             <motion.div
@@ -122,12 +122,12 @@ const AboutPage = () => {
               >
                 <value.icon className="w-7 h-7" style={{ color: 'hsl(15 70% 55%)' }} />
               </div>
-              <h3 
+              <h2 
                 className="text-xl font-bold tracking-tight mb-2"
                 style={{ color: 'hsl(0 0% 100%)' }}
               >
                 {value.title}
-              </h3>
+              </h2>
               <p 
                 className="text-sm"
                 style={{ color: 'hsl(30 10% 60%)' }}
@@ -153,7 +153,7 @@ const AboutPage = () => {
             className="font-script text-xl"
             style={{ color: 'hsl(30 25% 65%)' }}
           >
-            "Најдобрите патишта не се означени на ниедна карта — ги наоѓаат оние што возат со душа."
+            {t("about.quote")}
           </p>
         </motion.div>
 
@@ -163,7 +163,7 @@ const AboutPage = () => {
             className="text-sm"
             style={{ color: 'hsl(30 10% 50%)' }}
           >
-            Создадено со душа во <span style={{ color: 'hsl(170 60% 55%)' }}>Охрид, Македонија</span>
+            {t("about.made")} <span style={{ color: 'hsl(170 60% 55%)' }}>{t("about.ohrid")}</span>
           </p>
         </div>
       </div>

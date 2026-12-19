@@ -1,22 +1,34 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ArrowRight, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { spots } from "@/data/spots";
+import { useUiSpots, type Spot } from "@/lib/content";
+import { SmartImage } from "./SmartImage";
 
-// Featured spots for the hero - nature-focused selection
-const heroSlides = [
-  { spot: spots.find(s => s.id === "galicica-pass"), tagline: "Where mountain air whispers secrets" },
-  { spot: spots.find(s => s.id === "st-jovan-kaneo-overlook"), tagline: "Ancient serenity by crystal waters" },
-  { spot: spots.find(s => s.id === "mavrovo-lake-loop"), tagline: "Stillness reflected in alpine calm" },
-  { spot: spots.find(s => s.id === "matka-canyon-overlook"), tagline: "Emerald depths, endless peace" },
-  { spot: spots.find(s => s.id === "vodno-mountain-cross"), tagline: "Rise gently above the everyday" },
-  { spot: spots.find(s => s.id === "galicica-national-park-summit"), tagline: "Two lakes cradled by mountains" },
-  { spot: spots.find(s => s.id === "smolare-waterfall"), tagline: "Where water finds its voice" },
-  { spot: spots.find(s => s.id === "kratovo-old-town"), tagline: "Stone bridges to quieter times" },
-].filter(slide => slide.spot) as { spot: typeof spots[0]; tagline: string }[];
+const HERO_SLIDE_IDS = [
+  { id: "galicica-pass", tagline: "Where mountain air whispers secrets" },
+  { id: "st-jovan-kaneo-overlook", tagline: "Ancient serenity by crystal waters" },
+  { id: "mavrovo-lake-loop", tagline: "Stillness reflected in alpine calm" },
+  { id: "matka-canyon-overlook", tagline: "Emerald depths, endless peace" },
+  { id: "vodno-mountain-cross", tagline: "Rise gently above the everyday" },
+  { id: "galicica-national-park-summit", tagline: "Two lakes cradled by mountains" },
+  { id: "smolare-waterfall", tagline: "Where water finds its voice" },
+  { id: "kratovo-old-town", tagline: "Stone bridges to quieter times" },
+] as const;
+
+function buildHeroSlides(spots: Spot[]) {
+  return HERO_SLIDE_IDS.flatMap((slide) => {
+    const spot = spots.find((item) => item.id === slide.id);
+    return spot ? [{ spot, tagline: slide.tagline }] : [];
+  });
+}
 
 const HeroCarousel = () => {
+  const t = usePhrase();
+  const spots = useUiSpots();
+  const heroSlides = useMemo(() => buildHeroSlides(spots), [spots]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -30,13 +42,13 @@ const HeroCarousel = () => {
     if (isTransitioning) return;
     setIsTransitioning(true);
     setCurrentIndex((prev) => (prev === 0 ? heroSlides.length - 1 : prev - 1));
-  }, [isTransitioning]);
+  }, [isTransitioning, heroSlides.length]);
 
   const goToNext = useCallback(() => {
     if (isTransitioning) return;
     setIsTransitioning(true);
     setCurrentIndex((prev) => (prev === heroSlides.length - 1 ? 0 : prev + 1));
-  }, [isTransitioning]);
+  }, [isTransitioning, heroSlides.length]);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsTransitioning(false), 1000);
@@ -97,14 +109,11 @@ const HeroCarousel = () => {
             index === currentIndex ? "opacity-100" : "opacity-0"
           )}
         >
-          <img
-            src={slide.spot.images[0]}
+          <SmartImage
+            photo={slide.spot.photos[0]}
             alt={slide.spot.title}
-            className="w-full h-full object-cover"
-            style={{ 
-              filter: 'brightness(0.55) saturate(0.85) contrast(1.05)',
-              objectPosition: 'center 35%'
-            }}
+            variant="hero"
+            imgStyle={{ filter: "brightness(0.55) saturate(0.85) contrast(1.05)" }}
           />
         </div>
       ))}
@@ -158,7 +167,7 @@ const HeroCarousel = () => {
             className="mt-3 text-sm sm:text-base tracking-[0.2em] uppercase font-light"
             style={{ color: 'hsl(160 25% 60%)' }}
           >
-            Ride with Soul
+            {t("showcase.ride")}
           </p>
         </div>
 
@@ -171,7 +180,7 @@ const HeroCarousel = () => {
             color: 'hsl(45 15% 80%)',
           }}
         >
-          Discover Macedonia's Quiet Beauties, Hidden Views, Local Flavors & Fellow Explorers
+          {t("showcase.discover")}
         </p>
 
         {/* Organic CTA Buttons */}
@@ -196,7 +205,7 @@ const HeroCarousel = () => {
               e.currentTarget.style.boxShadow = '0 4px 20px -4px hsl(160 30% 30% / 0.4)';
             }}
           >
-            <span>Start Your Journey</span>
+            <span>{t("showcase.start")}</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
           
@@ -218,7 +227,7 @@ const HeroCarousel = () => {
               e.currentTarget.style.borderColor = 'hsl(160 20% 40% / 0.3)';
             }}
           >
-            <span>Join Riders</span>
+            <span>{t("showcase.join")}</span>
           </Link>
         </div>
 
@@ -234,7 +243,7 @@ const HeroCarousel = () => {
             )}
             style={{ color: 'hsl(25 40% 60%)' }}
           >
-            Featured Destination
+            {t("showcase.featured")}
           </p>
           
           <h2 
@@ -257,7 +266,7 @@ const HeroCarousel = () => {
             )}
             style={{ color: 'hsl(45 15% 70%)' }}
           >
-            "{currentSlide.tagline}"
+            {`“${currentSlide.tagline}”`}
           </p>
 
           <Link
@@ -268,7 +277,7 @@ const HeroCarousel = () => {
             )}
             style={{ color: 'hsl(160 30% 55%)' }}
           >
-            <span>Explore this spot</span>
+            <span>{t("map.exploreSpot")}</span>
             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
@@ -292,7 +301,7 @@ const HeroCarousel = () => {
           e.currentTarget.style.background = 'hsl(200 15% 15% / 0.5)';
           e.currentTarget.style.borderColor = 'hsl(160 20% 40% / 0.2)';
         }}
-        aria-label="Previous slide"
+        aria-label={t("carousel.previousSlide")}
       >
         <ChevronLeft size={22} />
       </button>
@@ -313,7 +322,7 @@ const HeroCarousel = () => {
           e.currentTarget.style.background = 'hsl(200 15% 15% / 0.5)';
           e.currentTarget.style.borderColor = 'hsl(160 20% 40% / 0.2)';
         }}
-        aria-label="Next slide"
+        aria-label={t("carousel.nextSlide")}
       >
         <ChevronRight size={22} />
       </button>
@@ -340,7 +349,7 @@ const HeroCarousel = () => {
             } : {
               background: 'hsl(45 15% 70% / 0.3)',
             }}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={fill(t("carousel.goToSlide"), { n: index + 1 })}
           />
         ))}
       </div>

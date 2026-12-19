@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { usePhrase } from "@/locales/phrase";
 
 const ToastProvider = ToastPrimitives.Provider;
 
@@ -13,6 +14,7 @@ const ToastViewport = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Viewport
     ref={ref}
+    role="region"
     className={cn(
       "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
       className,
@@ -63,7 +65,9 @@ ToastAction.displayName = ToastPrimitives.Action.displayName;
 const ToastClose = React.forwardRef<
   React.ElementRef<typeof ToastPrimitives.Close>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Close>
->(({ className, ...props }, ref) => (
+>(({ className, ...props }, ref) => {
+  const t = usePhrase();
+  return (
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
@@ -71,11 +75,13 @@ const ToastClose = React.forwardRef<
       className,
     )}
     toast-close=""
+    aria-label={t("toast.close")}
     {...props}
   >
     <X className="h-4 w-4" />
   </ToastPrimitives.Close>
-));
+  );
+});
 ToastClose.displayName = ToastPrimitives.Close.displayName;
 
 const ToastTitle = React.forwardRef<

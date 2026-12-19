@@ -1,11 +1,15 @@
+import { useLang } from "@/features/shell/lang";
+import { spotText } from "@/lib/place-copy";
+import { usePhrase } from "@/locales/phrase";
 import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { Spot } from "@/data/spots";
+import type { Spot } from "@/lib/content";
 import { Compass, Navigation, Loader2, Maximize2, Minimize2, ZoomIn, ZoomOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import MapLoadingSpinner from "./MapLoadingSpinner";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-tiles";
 
 interface RouteMapProps {
   spots: Spot[];
@@ -16,6 +20,8 @@ interface RouteMapProps {
 const SKOPJE_COORDS = { lat: 41.9973, lng: 21.4280 };
 
 const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
+  const t = usePhrase();
+  const { lang } = useLang();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const routeLineRef = useRef<L.Polyline | null>(null);
@@ -27,6 +33,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
   const [isMapLoading, setIsMapLoading] = useState(true);
   const [locationStatus, setLocationStatus] = useState<"idle" | "success" | "denied">("idle");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const locationButtonLabel = isLocating ? t("map.locating") : locationStatus === "success" ? t("map.located") : t("map.useLocation");
 
   const toggleFullscreen = () => {
     setIsFullscreen(!isFullscreen);
@@ -109,22 +116,22 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         setLocationStatus("success");
         setIsLocating(false);
         toast({
-          title: "Location found!",
-          description: "Route will start from your current position.",
+          title: t("map.locationFound"),
+          description: t("map.locationFoundBody"),
         });
       },
       () => {
         setLocationStatus("denied");
         setIsLocating(false);
         toast({
-          title: "Location unavailable",
-          description: "Route starts from Skopje. Enable GPS for personalized routing.",
+          title: t("map.locationMissing"),
+          description: t("map.locationMissingBody"),
           variant: "destructive",
         });
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  }, []);
+  }, [t]);
 
   // Initialize map with vintage earthy tiles
   useEffect(() => {
@@ -141,20 +148,36 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       zoom: 9,
       zoomControl: false,
       scrollWheelZoom: true,
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
     });
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
     // Vintage earthy dark tiles with sepia filter applied via CSS
     L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      MAP_TILE_URL,
       {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
+        attribution: MAP_TILE_ATTRIBUTION,
         maxZoom: 19,
         className: 'vintage-map-tiles',
       }
     ).addTo(map);
 
+    map.attributionControl?.setPrefix(t("map.leafletPrefix"));
+    const labelChrome = () => {
+      map.getContainer().querySelectorAll<HTMLElement>(".leaflet-popup-close-button").forEach((button) => {
+        button.setAttribute("aria-label", t("map.closePopup"));
+      });
+      map.getContainer().querySelectorAll<HTMLElement>(".leaflet-marker-icon").forEach((marker) => {
+        const title = marker.getAttribute("title");
+        if (title) marker.setAttribute("aria-label", title);
+        marker.removeAttribute("aria-hidden");
+      });
+    };
+    map.on("popupopen", labelChrome);
+    labelChrome();
     mapRef.current = map;
     setIsMapLoading(false);
 
@@ -171,7 +194,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
     } catch {
       setIsMapLoading(false);
     }
-  }, [spots, getUserLocation]);
+  }, [spots, getUserLocation, t]);
 
   // Update markers and route line
   useEffect(() => {
@@ -196,12 +219,13 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
     ];
 
     const userIcon = createUserIcon();
-    const userMarker = L.marker([startPoint.lat, startPoint.lng], { icon: userIcon })
+    const startLabel = userLocation ? t("showcase.yourLocation") : t("map.start");
+    const userMarker = L.marker([startPoint.lat, startPoint.lng], { icon: userIcon, title: startLabel, alt: startLabel, keyboard: true })
       .addTo(mapRef.current)
       .bindPopup(
         `<div style="text-align: center; font-family: 'Bitter', serif; padding: 8px;">
-          <strong style="color: hsl(140 22% 50%);">${userLocation ? "Your Location" : "Start: Skopje"}</strong>
-          <p style="margin: 4px 0 0; font-size: 12px; color: hsl(40 15% 60%); font-family: 'Libre Baskerville', serif;">Route departure point</p>
+          <strong style="color: hsl(140 22% 50%);">${userLocation ? t("showcase.yourLocation") : t("map.start")}</strong>
+          <p style="margin: 4px 0 0; font-size: 12px; color: hsl(40 15% 60%); font-family: 'Libre Baskerville', serif;">${t("map.departure")}</p>
         </div>`,
         { className: 'vintage-popup' }
       );
@@ -209,13 +233,13 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
 
     spots.forEach((spot, index) => {
       const icon = createSpotIcon(index);
-      const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], { icon })
+      const marker = L.marker([spot.coordinates.lat, spot.coordinates.lng], { icon, title: spotText(spot.id, lang, spot).title, alt: spotText(spot.id, lang, spot).title })
         .addTo(mapRef.current!)
         .bindPopup(
           `<div style="text-align: center; font-family: 'Bitter', serif; min-width: 150px; padding: 8px;">
-            <strong style="color: hsl(20 45% 50%); font-size: 12px;">Stop ${index + 1}</strong>
-            <h3 style="margin: 4px 0; font-size: 15px; color: hsl(40 30% 92%); font-family: 'Bitter', serif;">${spot.title}</h3>
-            <p style="margin: 0; font-size: 11px; color: hsl(40 15% 55%); font-style: italic; font-family: 'Caveat', cursive;">"${spot.poeticTagline}"</p>
+            <strong style="color: hsl(20 45% 50%); font-size: 12px;">${t("map.stop").replace("{{n}}", String(index + 1))}</strong>
+            <h3 style="margin: 4px 0; font-size: 15px; color: hsl(40 30% 92%); font-family: 'Bitter', serif;">${spotText(spot.id, lang, spot).title}</h3>
+            <p style="margin: 0; font-size: 11px; color: hsl(40 15% 55%); font-style: italic; font-family: 'Caveat', cursive;">"${spotText(spot.id, lang, spot).tagline}"</p>
           </div>`,
           { className: "vintage-popup" }
         );
@@ -245,11 +269,11 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
     routeLineRef.current = routeLine;
 
     const bounds = L.latLngBounds(waypoints);
-    mapRef.current.fitBounds(bounds, { padding: [50, 50] });
+    if (mapRef.current) mapRef.current.fitBounds(bounds, { padding: [50, 50], animate: false });
     } catch {
       // Keep the route page usable when the map cannot draw.
     }
-  }, [spots, userLocation]);
+  }, [spots, userLocation, lang, t]);
 
   return (
     <div className={cn(
@@ -261,7 +285,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       boxShadow: '0 0 40px hsl(140 22% 42% / 0.1), inset 0 0 60px hsl(20 45% 38% / 0.05)',
     }}
     >
-      {isMapLoading && <MapLoadingSpinner message="Loading route map..." />}
+      {isMapLoading && <MapLoadingSpinner message={t("map.loadingRoute")} />}
       
       {/* Grain overlay */}
       <div className="absolute inset-0 pointer-events-none z-[500] grain-overlay opacity-20" />
@@ -280,6 +304,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         <button
           onClick={getUserLocation}
           disabled={isLocating}
+          aria-label={locationButtonLabel}
           className={cn(
             "flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full backdrop-blur-md border transition-all duration-300 text-sm",
             locationStatus === "success"
@@ -304,15 +329,16 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
           )}
           <span className="font-medium hidden sm:inline" style={{ fontFamily: "'Bitter', serif" }}>
             {isLocating
-              ? "Locating..."
+              ? t("map.locating")
               : locationStatus === "success"
-              ? "Located"
-              : "Use My Location"}
+              ? t("map.located")
+              : t("map.useLocation")}
           </span>
         </button>
 
         <button
           onClick={toggleFullscreen}
+          aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
           className="p-2 sm:p-2.5 rounded-full backdrop-blur-md border transition-all"
           style={{
             background: 'hsl(200 20% 10% / 0.8)',
@@ -331,7 +357,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
           }}
         >
           <button 
-            onClick={handleZoomIn} 
+            onClick={handleZoomIn}
+            aria-label={t("map.zoomIn")}
             className="p-2 transition-colors border-b"
             style={{ 
               borderColor: 'hsl(140 15% 25% / 0.3)',
@@ -341,7 +368,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
             <ZoomIn size={14} />
           </button>
           <button 
-            onClick={handleZoomOut} 
+            onClick={handleZoomOut}
+            aria-label={t("map.zoomOut")}
             className="p-2 transition-colors"
             style={{ color: 'hsl(40 15% 60%)' }}
           >
@@ -353,6 +381,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       {isFullscreen && (
         <button
           onClick={toggleFullscreen}
+          aria-label={t("map.exitFullscreen")}
           className="absolute top-3 sm:top-4 left-3 sm:left-4 z-[400] p-2 sm:p-2.5 rounded-full backdrop-blur-md border"
           style={{
             background: 'hsl(200 20% 10% / 0.8)',
@@ -382,9 +411,9 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                   fontFamily: "'Special Elite', monospace",
                 }}
               >
-                {userLocation ? "Route from your location" : "Route from Skopje (enable GPS for custom start)"}
+                {userLocation ? t("detail.routeFromYou") : t("scenic.fromSkopje")}
               </p>
-              <h4 
+              <p 
                 className="text-base sm:text-lg tracking-wider"
                 style={{
                   fontFamily: "'Bitter', 'Rockwell', serif",
@@ -392,7 +421,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                 }}
               >
                 {routeTitle}
-              </h4>
+              </p>
             </div>
             <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm" style={{ color: 'hsl(40 15% 55%)' }}>
               <span className="flex items-center gap-1">
@@ -403,7 +432,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                     borderColor: 'hsl(40 30% 85%)',
                   }}
                 />
-                Start
+                {t("map.start")}
               </span>
               <span className="flex items-center gap-1">
                 <div 
@@ -413,7 +442,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                     borderColor: 'hsl(40 30% 85%)',
                   }}
                 />
-                Stops
+                {t("map.stops")}
               </span>
             </div>
           </div>

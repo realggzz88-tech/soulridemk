@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { fill } from "@/locales/interface";
+import { usePhrase } from "@/locales/phrase";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { 
   Mountain, 
@@ -11,17 +13,23 @@ import {
   TreePine
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { spots } from "@/data/spots";
+import { useUiSpots } from "@/lib/content";
+import { SmartImage } from "./SmartImage";
 
-// Featured spots for the beauties carousel
-const featuredSpots = [
-  spots.find(s => s.id === "st-jovan-kaneo-overlook"),
-  spots.find(s => s.id === "matka-canyon-overlook"),
-  spots.find(s => s.id === "galicica-pass"),
-  spots.find(s => s.id === "mavrovo-lake-loop"),
-].filter(Boolean);
+const FEATURED_SPOT_IDS = [
+  "st-jovan-kaneo-overlook",
+  "matka-canyon-overlook",
+  "galicica-pass",
+  "mavrovo-lake-loop",
+];
 
 const WhySoulRide = () => {
+  const t = usePhrase();
+  const spots = useUiSpots();
+  const featuredSpots = useMemo(
+    () => FEATURED_SPOT_IDS.map((id) => spots.find((spot) => spot.id === id)).filter(Boolean),
+    [spots],
+  );
   const [activeBeauty, setActiveBeauty] = useState(0);
 
   const features = [
@@ -82,19 +90,19 @@ const WhySoulRide = () => {
             className="text-sm uppercase tracking-[0.3em] mb-4 font-medium"
             style={{ color: 'hsl(170 60% 55%)' }}
           >
-            Зошто SoulRide
+            {t("why.overline")}
           </p>
           <h2 
             className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-6"
             style={{ color: 'hsl(0 0% 100%)' }}
           >
-            Истражи ја душата на Македонија
+            {t("why.title")}
           </h2>
           <p 
             className="max-w-xl mx-auto text-lg font-light leading-relaxed"
             style={{ color: 'hsl(30 10% 60%)' }}
           >
-            Патување низ неверојатни пејзажи, топла заедница и патишта што водат кон чудо.
+            {t("why.body")}
           </p>
         </div>
 
@@ -145,15 +153,15 @@ const WhySoulRide = () => {
                 <div className="mt-4 space-y-3">
                   <div className="relative h-32 rounded-xl overflow-hidden">
                     {featuredSpots.map((spot, i) => (
-                      <img
+                      <div
                         key={spot?.id}
-                        src={spot?.images[0]}
-                        alt={spot?.title}
                         className={cn(
-                          "absolute inset-0 w-full h-full object-cover transition-all duration-700",
+                          "absolute inset-0 transition-opacity duration-700",
                           i === activeBeauty ? "opacity-100" : "opacity-0"
                         )}
-                      />
+                      >
+                        <SmartImage photo={spot?.photos[0]} alt={spot?.title} variant="card" />
+                      </div>
                     ))}
                     <div 
                       className="absolute inset-0"
@@ -171,6 +179,7 @@ const WhySoulRide = () => {
                       <button
                         key={i}
                         onClick={() => setActiveBeauty(i)}
+                        aria-label={fill(t("map.beauty"), { n: i + 1 })}
                         className="flex-1 h-1.5 rounded-full transition-all duration-300"
                         style={{
                           backgroundColor: i === activeBeauty ? 'hsl(15 70% 50%)' : 'hsl(25 15% 25%)',
@@ -247,7 +256,7 @@ const WhySoulRide = () => {
             to="/spots"
             className="btn-primary arrow-animate group"
           >
-            <span>Истражи ги сите дестинации</span>
+            <span>{t("why.all")}</span>
             <ArrowRight size={16} className="arrow-icon group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>

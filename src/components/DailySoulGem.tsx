@@ -1,7 +1,9 @@
+import { usePhrase } from "@/locales/phrase";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, ArrowRight, Star } from "lucide-react";
-import { spots } from "@/data/spots";
+import { useUiSpots } from "@/lib/content";
+import { SmartImage } from "./SmartImage";
 
 const dailyQuotes = [
   "Денешното возење ја повикува твојата душа",
@@ -12,6 +14,8 @@ const dailyQuotes = [
 ];
 
 const DailySoulGem = () => {
+  const t = usePhrase();
+  const spots = useUiSpots();
   const dailySpot = useMemo(() => {
     const today = new Date();
     const dayOfYear = Math.floor(
@@ -20,7 +24,7 @@ const DailySoulGem = () => {
     );
     const index = dayOfYear % spots.length;
     return spots[index];
-  }, []);
+  }, [spots]);
 
   const dailyQuote = useMemo(() => {
     const today = new Date();
@@ -42,7 +46,7 @@ const DailySoulGem = () => {
               className="text-sm tracking-[0.2em] uppercase font-medium"
               style={{ color: 'hsl(15 70% 60%)' }}
             >
-              Дневен бисер
+              {t("gem.overline")}
             </span>
             <Star size={16} style={{ color: 'hsl(15 70% 55%)' }} className="fill-current" />
           </div>
@@ -79,10 +83,11 @@ const DailySoulGem = () => {
             <div className="grid md:grid-cols-2 gap-0">
               {/* Image side */}
               <div className="relative aspect-[4/3] md:aspect-auto overflow-hidden">
-                <img
-                  src={dailySpot.images[0]}
+                <SmartImage
+                  photo={dailySpot.photos[0]}
                   alt={dailySpot.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  variant="card"
+                  imgClassName="transition-transform duration-700 group-hover:scale-105"
                 />
                 
                 {/* Overlay gradients */}
@@ -130,7 +135,7 @@ const DailySoulGem = () => {
                   className="font-script text-lg mb-3"
                   style={{ color: 'hsl(170 60% 55%)' }}
                 >
-                  "{dailySpot.poeticTagline}"
+                  {`“${dailySpot.poeticTagline}”`}
                 </p>
                 
                 <h3 
@@ -151,7 +156,7 @@ const DailySoulGem = () => {
                   className="flex items-center gap-2 font-medium group-hover:gap-3 transition-all"
                   style={{ color: 'hsl(15 70% 55%)' }}
                 >
-                  <span>Откриј го денешниот бисер</span>
+                  <span>{t("gem.open")}</span>
                   <ArrowRight 
                     size={18}
                     className="transition-transform duration-300 group-hover:translate-x-1" 
