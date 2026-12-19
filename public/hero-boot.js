@@ -8,7 +8,7 @@
   path = path.replace(/\/index\.html$/, "").replace(/^\/+|\/+$/g, "");
   if (path === "") return;
   var hero = document.getElementById("boot-hero");
-  var title = document.getElementById("boot-title");
+  var copy = document.getElementById("boot-copy");
   if (hero) hero.remove();
-  if (title) title.remove();
+  if (copy) copy.remove();
 })();

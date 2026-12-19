@@ -44,6 +44,9 @@ const CreditsPage = () => {
           <p className="mt-3 text-sm" style={{ color: "hsl(30 10% 60%)" }}>
             {t("credits.note")}
           </p>
+          <p className="mt-3 text-sm" style={{ color: "hsl(30 10% 60%)" }}>
+            {t("credits.heroOpen")}
+          </p>
         </header>
 
         <Section title={t("credits.spots")} groups={spots} />

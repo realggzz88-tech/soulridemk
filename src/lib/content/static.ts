@@ -1,7 +1,13 @@
 import { spots as sourceSpots, type Spot as UiSpot } from "@/data/spots";
 import { routes as sourceRoutes, type Route as UiRoute } from "@/data/routes";
+import mkRouteDetails from "@/data/mk-route-details.json";
 import { catalogPhotos } from "./catalog";
 import type { Lang, Route, RouteDetails, Spot, SpotText } from "./types";
+
+const mkDetails = mkRouteDetails.routes as Record<
+  string,
+  { duration: string; elevation: string; roadCondition: string; bestSeason: string; fuelStops: string }
+>;
 
 /**
  * MK copy is not in `src/data` yet (backend B1). Both languages carry the
@@ -68,18 +74,41 @@ function mapRoute(route: UiRoute): Route {
       position,
       thingsToDo: bothLangs(route.thingsToDo[spotSlug] ?? ""),
     })),
-    t: bothLangs({
-      title: route.title,
-      description: route.description,
-      longDescription: route.longDescription,
-      tagline: route.poeticTagline,
-      durationText: route.duration,
-      highlights: route.highlights,
-      activities: route.activities,
-      riderTips: route.riderTips,
-      eatAndRest: route.eatAndRest,
-    }),
-    details: bothLangs(details),
+    t: {
+      en: {
+        title: route.title,
+        description: route.description,
+        longDescription: route.longDescription,
+        tagline: route.poeticTagline,
+        durationText: route.duration,
+        highlights: route.highlights,
+        activities: route.activities,
+        riderTips: route.riderTips,
+        eatAndRest: route.eatAndRest,
+      },
+      mk: {
+        title: route.title,
+        description: route.description,
+        longDescription: route.longDescription,
+        tagline: route.poeticTagline,
+        durationText: mkDetails[route.id]?.duration ?? route.duration,
+        highlights: route.highlights,
+        activities: route.activities,
+        riderTips: route.riderTips,
+        eatAndRest: route.eatAndRest,
+      },
+    },
+    details: {
+      en: details,
+      mk: mkDetails[route.id]
+        ? {
+            elevation: mkDetails[route.id].elevation,
+            roadCondition: mkDetails[route.id].roadCondition,
+            bestSeason: mkDetails[route.id].bestSeason,
+            fuelStops: mkDetails[route.id].fuelStops,
+          }
+        : details,
+    },
   };
   uiRoutes.set(content, route);
   return content;

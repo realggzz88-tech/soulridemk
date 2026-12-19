@@ -34,8 +34,8 @@ const Navbar = () => {
       >
         {t("nav.skip")}
       </a>
-      <header className="sticky top-0 z-header flex h-14 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur md:hidden">
-        <Link to="/" className="inline-flex min-h-11 items-center font-display text-xl font-extrabold tracking-tight text-foreground">
+      <header className="sticky top-0 z-header flex h-14 items-center gap-4 border-b border-border bg-background/95 px-4 backdrop-blur md:hidden">
+        <Link to="/" aria-label="SoulRide" className="inline-flex min-h-11 items-center font-display text-xl font-extrabold tracking-tight text-foreground">
           Soul<span className="text-primary">Ride</span>
         </Link>
         <LangSwitch lang={lang} setLang={setLang} label={t("nav.language")} className="ml-auto" />
@@ -43,7 +43,7 @@ const Navbar = () => {
 
       <header className="sticky top-0 z-header hidden h-16 border-b border-border bg-background/95 backdrop-blur md:block">
         <div className="mx-auto flex h-full max-w-content items-center gap-8 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="inline-flex min-h-11 items-center font-display text-xl font-extrabold tracking-tight text-foreground">
+          <Link to="/" aria-label="SoulRide" className="inline-flex min-h-11 items-center px-1 font-display text-xl font-extrabold tracking-tight text-foreground">
             Soul<span className="text-primary">Ride</span>
           </Link>
           <nav className="flex gap-1" aria-label={t("nav.primary")}>

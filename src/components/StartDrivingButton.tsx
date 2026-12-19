@@ -137,6 +137,7 @@ export const StartRouteButton = ({
   className,
   variant = "hero" 
 }: StartRouteButtonProps) => {
+  const t = usePhrase();
   const [isLoading, setIsLoading] = useState(false);
 
   const openGoogleMapsRoute = (originLat: number, originLng: number) => {
@@ -223,8 +224,8 @@ export const StartRouteButton = ({
         
         <span className="relative z-10">
           {isLoading 
-            ? "Getting Location..." 
-            : `Start ${waypoints.length}-Stop Journey`
+            ? t("drive.locating")
+            : t("drive.journey").replace("{{n}}", String(waypoints.length))
           }
         </span>
         

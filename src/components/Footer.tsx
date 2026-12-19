@@ -26,11 +26,8 @@ const Footer = () => {
           {/* Brand */}
           <div className="space-y-4 md:col-span-1">
             <Link to="/" className="inline-flex min-h-11 items-center">
-              <span 
-                className="text-2xl font-bold tracking-tight"
-                style={{ color: 'hsl(0 0% 100%)' }}
-              >
-                Soul<span style={{ color: 'hsl(15 70% 55%)' }}>Ride</span>
+              <span className="font-display text-2xl font-extrabold tracking-tight text-foreground">
+                Soul<span className="text-primary">Ride</span>
               </span>
             </Link>
             <p 

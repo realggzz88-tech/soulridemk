@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "@/App";
 
@@ -21,6 +21,7 @@ async function preload(path: string) {
     await import("@/components/HomeBelowFold");
     return import("@/pages/HomePage");
   }
+  if (path.startsWith("/routes/")) return import("@/pages/RouteDetailPage");
   if (path === "/spots") return import("@/pages/SpotsPage");
   if (path.startsWith("/spots/")) return import("@/pages/SpotDetailPage");
   if (path === "/login") return import("@/pages/AuthPage");
@@ -118,6 +119,39 @@ describe("rendered interface languages", () => {
     expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sign in/ })).toBeInTheDocument();
     expect(text()).not.toMatch(/Добредојде|Најави се|Лозинка|Е-пошта/);
+  });
+
+  it("renders the night hero in Macedonian and English", async () => {
+    await renderLang("/", "mk");
+    expect(await screen.findByRole("heading", { level: 1, name: "Возење што се памети" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Истражи рути" })).toHaveAttribute("href", "/routes");
+    expect(screen.getByRole("link", { name: "Приклучи се на братството" })).toHaveAttribute("href", "/chat");
+    expect(document.documentElement.lang).toBe("mk");
+    cleanup();
+
+    await renderLang("/", "en");
+    expect(await screen.findByRole("heading", { level: 1, name: "Rides you remember" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore routes" })).toHaveAttribute("href", "/routes");
+    expect(screen.getByRole("link", { name: "Join the brotherhood" })).toHaveAttribute("href", "/chat");
+    expect(document.documentElement.lang).toBe("en");
+    await waitFor(() => expect(document.title).toContain("Rides you remember"));
+  });
+
+  it("renders the route dashboard in both languages from real fields", async () => {
+    await renderLang("/routes/eastern-waterfalls-loop", "mk");
+    expect(await screen.findByRole("heading", { name: "Табла на рутата" })).toBeInTheDocument();
+    expect(screen.getByRole("meter", { name: "Тежина" })).toHaveAttribute("aria-valuetext", "Умерена, 2 од 3");
+    expect(screen.getByText("Висинска разлика 800 м")).toBeInTheDocument();
+    expect(screen.getByText("Наполни гориво во Струмица пред тргнување")).toBeInTheDocument();
+    expect(document.querySelector("[data-en-badge]")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/curves|hairpin|ascent|climb/i);
+    cleanup();
+
+    await renderLang("/routes/eastern-waterfalls-loop", "en");
+    expect(await screen.findByRole("heading", { name: "Route dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("meter", { name: "Difficulty" })).toHaveAttribute("aria-valuetext", "Moderate, 2 of 3");
+    expect(screen.getByText("Elevation range 800 m")).toBeInTheDocument();
+    expect(screen.getByText("Fill up in Strumica before departure")).toBeInTheDocument();
   });
 
   it("keeps the admin queue in Macedonian by default", async () => {
