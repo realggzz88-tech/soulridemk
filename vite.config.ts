@@ -40,6 +40,9 @@ function spaFallbackPlugin(): Plugin {
           if (bootStart >= 0 && bootEnd > bootStart) {
             next = `${next.slice(0, bootStart)}${next.slice(bootEnd)}`;
           }
+          next = next
+            .replace(/<img\s+id="boot-hero"[\s\S]*?\/>/, "")
+            .replace(/<h1\s+id="boot-title"[\s\S]*?<\/h1>/, "");
         }
         if (pagePath === "/spots") {
           next = next.replace(

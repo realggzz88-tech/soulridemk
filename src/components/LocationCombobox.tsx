@@ -117,6 +117,7 @@ const LocationCombobox = ({
             setIsOpen(!isOpen);
             if (!isOpen) inputRef.current?.focus();
           }}
+          aria-label={t("planner.toggleList")}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
         >
           <ChevronDown

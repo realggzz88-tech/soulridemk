@@ -104,7 +104,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
         </p>
         
         {/* Photo Caption - Poetic */}
-        <h2 
+        <p 
           className={cn(
             "font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl tracking-wider text-center max-w-3xl transition-all duration-600",
             isTransitioning ? "opacity-0 translate-y-3" : "opacity-100 translate-y-0"
@@ -115,7 +115,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
           }}
         >
           {currentPhoto.caption}
-        </h2>
+        </p>
         
         {/* Spot Name */}
         <p 

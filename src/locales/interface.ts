@@ -126,6 +126,12 @@ export const ui = {
     destination: { mk: "Одредиште", en: "Destination" },
     start: { mk: "Почеток", en: "Start" },
     loadingRoute: { mk: "Се вчитува картата на рутата…", en: "Loading the route map…" },
+    useLocation: { mk: "Користи ја мојата локација", en: "Use my location" },
+    locating: { mk: "Ја барам локацијата…", en: "Locating…" },
+    located: { mk: "Локацијата е пронајдена", en: "Located" },
+    closePopup: { mk: "Затвори", en: "Close popup" },
+    leafletPrefix: { mk: "Библиотека за интерактивни карти", en: "A JavaScript library for interactive maps" },
+    beauty: { mk: "Поглед {{n}}", en: "View {{n}}" },
     stop: { mk: "Постојка {{n}}", en: "Stop {{n}}" },
     cluster: { mk: "{{n}} места", en: "{{n}} places" },
     locationFound: { mk: "Локацијата е пронајдена", en: "Location found" },
@@ -144,9 +150,6 @@ export const ui = {
     osmCredit: { mk: "© OpenStreetMap contributors", en: "© OpenStreetMap contributors" },
     linkedPlaces: { mk: "Поврзани места", en: "Linked places" },
     tapToMove: { mk: "Допри за да ја поместиш мапата", en: "Tap to move the map" },
-    locating: { mk: "Се бара локацијата…", en: "Finding location…" },
-    located: { mk: "Локацијата е најдена", en: "Location found" },
-    useLocation: { mk: "Користи ја мојата локација", en: "Use my location" },
   },
   footer: {
     blurb: {
@@ -297,6 +300,9 @@ export const ui = {
     views: { mk: "Погледи", en: "Views" },
     food: { mk: "Храна и пијалок", en: "Food and drink" },
     adventure: { mk: "Авантура", en: "Adventure" },
+    driveTime: { mk: "Најдолго возење", en: "Maximum drive time" },
+    driveHours: { mk: "до {{n}} ч", en: "up to {{n}} h" },
+    toggleList: { mk: "Прикажи го списокот", en: "Show the list" },
     easy: { mk: "Лесно живописно", en: "Easy and scenic" },
     moderate: { mk: "Умерено", en: "Moderate" },
     twisty: { mk: "Кривулести патишта", en: "Winding roads" },
@@ -499,6 +505,7 @@ export const ui = {
   loader: { mk: "Се вчитува патот напред…", en: "Loading the road ahead…" },
   toast: {
     region: { mk: "Известувања (F8)", en: "Notifications (F8)" },
+    sonner: { mk: "Известувања (Alt+T)", en: "Notifications (Alt+T)" },
     close: { mk: "Затвори го известувањето", en: "Close notification" },
   },
   quote: {

@@ -46,6 +46,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
   const [locationStatus, setLocationStatus] = useState<"idle" | "success" | "denied">("idle");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [moveEnabled, setMoveEnabled] = useState(() => typeof window !== "undefined" && window.innerWidth >= 768);
+  const locationButtonLabel = isLocating ? t("map.locating") : locationStatus === "success" ? t("map.located") : t("map.useLocation");
 
   const toggleFullscreen = () => {
     setIsFullscreen(!isFullscreen);
@@ -116,6 +117,26 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         maxZoom: 19,
       }).addTo(map);
 
+      map.attributionControl?.setPrefix(t("map.leafletPrefix"));
+      const labelChrome = () => {
+        map.getContainer().querySelectorAll<HTMLElement>(".leaflet-popup-close-button").forEach((button) => {
+          button.setAttribute("aria-label", t("map.closePopup"));
+        });
+        map.getContainer().querySelectorAll<HTMLElement>(".leaflet-marker-icon").forEach((marker) => {
+          const title = marker.getAttribute("title");
+          if (title) marker.setAttribute("aria-label", title);
+          marker.removeAttribute("aria-hidden");
+        });
+        map.getContainer().querySelectorAll<HTMLElement>(".leaflet-control-zoom-in").forEach((button) => {
+          button.setAttribute("aria-label", t("map.zoomIn"));
+        });
+        map.getContainer().querySelectorAll<HTMLElement>(".leaflet-control-zoom-out").forEach((button) => {
+          button.setAttribute("aria-label", t("map.zoomOut"));
+        });
+      };
+      map.on("popupopen", labelChrome);
+      labelChrome();
+
       mapRef.current = map;
       setIsMapLoading(false);
 
@@ -130,7 +151,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
     } catch {
       setIsMapLoading(false);
     }
-  }, [spots]);
+  }, [spots, t]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -190,6 +211,11 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
             { className: "vintage-popup" },
           );
         markersRef.current.push(marker);
+      });
+      mapRef.current?.getContainer().querySelectorAll<HTMLElement>(".leaflet-marker-icon").forEach((marker) => {
+        const title = marker.getAttribute("title");
+        if (title) marker.setAttribute("aria-label", title);
+        marker.removeAttribute("aria-hidden");
       });
 
       const waypoints = spots.map((s) => [s.coordinates.lat, s.coordinates.lng] as [number, number]);
@@ -261,6 +287,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
           type="button"
           onClick={getUserLocation}
           disabled={isLocating}
+          aria-label={locationButtonLabel}
           className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#8C6A3A] bg-[#EFE3CC] px-3 text-sm text-[#2A1F17]"
         >
           {isLocating ? <Loader2 size={16} className="animate-spin" /> : locationStatus === "success" ? <Navigation size={16} /> : <Compass size={16} />}
