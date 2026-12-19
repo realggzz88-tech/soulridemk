@@ -19,11 +19,6 @@ export interface MapTwine {
   points: Array<{ lat: number; lng: number }>;
 }
 
-export interface MapRouteLabel {
-  id: string;
-  label: string;
-}
-
 export function PhysicalMap({
   pins,
   twine = [],
@@ -31,7 +26,6 @@ export function PhysicalMap({
   attribution,
   linkedPlacesLabel,
   places,
-  routeLabels = [],
 }: {
   pins: MapPin[];
   twine?: MapTwine[];
@@ -39,7 +33,6 @@ export function PhysicalMap({
   attribution: string;
   linkedPlacesLabel: string;
   places: Array<{ id: string; href: string; label: string }>;
-  routeLabels?: MapRouteLabel[];
 }) {
   return (
     <figure className="physical-map paper grain" role="group" aria-label={label}>
@@ -89,13 +82,6 @@ export function PhysicalMap({
             </Link>
           );
         })}
-        {routeLabels.length > 0 && (
-          <ul className="route-legend" aria-hidden="true">
-            {routeLabels.map((route) => (
-              <li key={route.id}>{route.label}</li>
-            ))}
-          </ul>
-        )}
         <div className="map-compass" aria-hidden="true">
           <CompassRose size={56} />
         </div>

@@ -5,7 +5,7 @@ import { routes } from "@/data/routes";
 import { spots } from "@/data/spots";
 
 import { useLang } from "@/features/shell/lang";
-import { routeText, spotText } from "@/lib/place-copy";
+import { spotText } from "@/lib/place-copy";
 import { usePhrase } from "@/locales/phrase";
 import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/PhysicalMap";
 
@@ -75,7 +75,6 @@ export function VintageBanner() {
             attribution={t("map.osmCredit")}
             linkedPlacesLabel={t("map.linkedPlaces")}
             places={pins.map((pin) => ({ id: pin.id, href: pin.href, label: pin.label }))}
-            routeLabels={routes.map((route) => ({ id: route.id, label: routeText(route.id, lang, route).title }))}
           />
         </div>
         <div className="flex flex-col gap-3 sm:flex-row xl:col-span-5">

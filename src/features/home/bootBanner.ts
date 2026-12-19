@@ -3,7 +3,7 @@ import { spots } from "@/data/spots";
 import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "@/features/map/macedonia-paths";
 import { spreadPins } from "@/features/map/spreadPins";
 import { sagPath } from "@/features/map/twine";
-import { routeText, spotText } from "@/lib/place-copy";
+import { spotText } from "@/lib/place-copy";
 
 const COMPASS_SVG = `<svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#C9A66B" stroke-width="1.5"/><circle cx="32" cy="32" r="18" stroke="#C9A66B" stroke-width="1"/><path d="M32 4 L36 28 L32 32 L28 28 Z" fill="#C9A66B"/><path d="M32 60 L36 36 L32 32 L28 36 Z" fill="#8C6A3A"/><path d="M4 32 L28 28 L32 32 L28 36 Z" fill="#8C6A3A"/><path d="M60 32 L36 28 L32 32 L36 36 Z" fill="#C9A66B"/><circle cx="32" cy="32" r="3" fill="#C9A66B"/></svg>`;
 
@@ -93,21 +93,6 @@ export function enhanceBootBanner(
     compass.setAttribute("aria-hidden", "true");
     compass.innerHTML = COMPASS_SVG;
     canvas.appendChild(compass);
-  }
-  if (canvas) {
-    let legend = canvas.querySelector(".route-legend");
-    if (!legend) {
-      legend = document.createElement("ul");
-      legend.className = "route-legend";
-      legend.setAttribute("aria-hidden", "true");
-      canvas.appendChild(legend);
-    }
-    legend.replaceChildren();
-    for (const route of routes) {
-      const item = document.createElement("li");
-      item.textContent = routeText(route.id, lang, route).title;
-      legend.appendChild(item);
-    }
   }
   if (canvas && !canvas.querySelector("[data-pin]")) {
     const ids = [...new Set(routes.flatMap((route) => route.spotIds))];
