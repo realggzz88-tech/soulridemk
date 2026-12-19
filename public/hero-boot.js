@@ -14,23 +14,24 @@
   document.documentElement.lang = lang;
 
   var hero = document.getElementById("boot-hero");
-  var title = document.getElementById("boot-title");
+  var copy = document.getElementById("boot-copy");
 
   if (path === "") {
-    if (hero) {
-      hero.setAttribute(
-        "alt",
-        lang === "en" ? "A road at sunset through the mountains" : "Пат на зајдисонце низ планини",
-      );
-    }
-    if (title && lang === "en") {
-      title.innerHTML = 'The forgotten<br /><span class="relative">roads</span>';
+    if (lang === "en" && copy) {
+      var title = document.getElementById("hero-title");
+      if (title) title.innerHTML = "<span>Rides you</span><span>remember</span>";
+      var tag = copy.querySelector(".hero-tag");
+      if (tag) tag.textContent = "“The road remembers those who ride with heart”";
+      var primary = copy.querySelector(".hero-cta-primary");
+      if (primary) primary.textContent = "Explore routes";
+      var secondary = copy.querySelector(".hero-cta-secondary");
+      if (secondary) secondary.textContent = "Join the brotherhood";
     }
     return;
   }
 
   if (hero) hero.remove();
-  if (title) title.remove();
+  if (copy) copy.remove();
 
   if (path === "spots") {
     var heading = document.createElement("h1");

@@ -1,0 +1,55 @@
+{
+  "needsNativeCheck": true,
+  "note": "Interim Macedonian for route duration and details. Needs a native review. Not an English fallback.",
+  "routes": {
+    "eastern-waterfalls-loop": {
+      "duration": "4–5 часа",
+      "elevation": "400–1.200 м",
+      "roadCondition": "Асфалт со макадамски делници кај водопадите",
+      "bestSeason": "Април до октомври",
+      "fuelStops": "Наполни гориво во Струмица пред тргнување"
+    },
+    "western-lakes-tour": {
+      "duration": "5–6 часа",
+      "elevation": "695–1.568 м",
+      "roadCondition": "Асфалт со макадамски закрпи на врвот",
+      "bestSeason": "Мај до септември",
+      "fuelStops": "Наполни гориво во Охрид пред искачувањето"
+    },
+    "central-canyon-ride": {
+      "duration": "6–7 часа",
+      "elevation": "300–850 м",
+      "roadCondition": "Одржан асфалт по целата рута",
+      "bestSeason": "Цела година (зими избегнувај го искачувањето до Маркови Кули)",
+      "fuelStops": "Повеќе пумпи покрај главниот пат"
+    },
+    "northern-mountain-pass": {
+      "duration": "4–5 часа",
+      "elevation": "1.200–1.800 м",
+      "roadCondition": "Асфалт, тесен, без браници на врвот",
+      "bestSeason": "Јуни до септември (снегот го затвора превојот зиме)",
+      "fuelStops": "Последно гориво во Маврови Анови"
+    },
+    "southern-winery-escape": {
+      "duration": "3–4 часа",
+      "elevation": "150–450 м",
+      "roadCondition": "Одржан асфалт по целата рута",
+      "bestSeason": "Цела година (есен за гроздоберот)",
+      "fuelStops": "Демир Капија и Неготино"
+    },
+    "pelister-peaks-hike": {
+      "duration": "5–6 часа",
+      "elevation": "600–2.200 м",
+      "roadCondition": "Асфалт до влезот на паркот, макадам на планинските патеки",
+      "bestSeason": "Јуни до октомври (снегот ги покрива врвовите зиме)",
+      "fuelStops": "Битола пред влезот во паркот"
+    },
+    "prespa-hidden-shores": {
+      "duration": "4–5 часа",
+      "elevation": "850–1.050 м",
+      "roadCondition": "Асфалт со погруби делници покрај езерото",
+      "bestSeason": "Април до октомври (пеликаните се најдобри напролет)",
+      "fuelStops": "Само во Ресен — наполни пред да тргнеш кон брегот"
+    }
+  }
+}

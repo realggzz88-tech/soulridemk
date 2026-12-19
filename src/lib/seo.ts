@@ -15,7 +15,7 @@ const difficultyMk: Record<Route["difficulty"], string> = {
 };
 
 export const homeSeo = {
-  title: "SoulRide · Заборавените патишта на Македонија",
+  title: "SoulRide · Возење што се памети",
   description:
     "Мото и планинарење низ Северна Македонија: скриени места, планински превои, езера и рути. SoulRide ги собира патиштата што картите ги забораваат.",
   path: "/",

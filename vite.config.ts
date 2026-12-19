@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
 import path from "path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -37,6 +37,7 @@ function spaFallbackPlugin(): Plugin {
         if (pagePath !== "/") {
           next = next
             .replace(/<img\s+id="boot-hero"[\s\S]*?\/>/, "")
+            .replace(/<div id="boot-copy"[\s\S]*?(?=<script src="[^"]*hero-boot\.js")/, "")
             .replace(/<h1\s+id="boot-title"[\s\S]*?<\/h1>/, "");
         }
         if (pagePath === "/spots") {
@@ -66,7 +67,7 @@ function spaFallbackPlugin(): Plugin {
       };
       const home = withMeta(
         shell,
-        "SoulRide · Заборавените патишта на Македонија",
+        "SoulRide · Возење што се памети",
         "Мото и планинарење низ Северна Македонија: скриени места, планински превои, езера и рути.",
         "/",
       );
@@ -126,6 +127,51 @@ function spaFallbackPlugin(): Plugin {
   };
 }
 
+function fontPreloadPlugin(): Plugin {
+  return {
+    name: "preload-manrope-800",
+    apply: "build",
+    closeBundle() {
+      const dist = path.resolve(__dirname, "dist");
+      const assetsDir = path.join(dist, "assets");
+      let files: string[] = [];
+      try {
+        files = readdirSync(assetsDir);
+      } catch {
+        return;
+      }
+      const latin = files.find((file) => file.includes("manrope-latin-800-normal") && file.endsWith(".woff2"));
+      const cyrillic = files.find(
+        (file) => file.includes("manrope-cyrillic-800-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
+      if (!latin || !cyrillic) return;
+      const base = githubPagesBase();
+      const tags = [latin, cyrillic]
+        .map(
+          (file) =>
+            `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}assets/${file}" />`,
+        )
+        .join("\n    ");
+      const inject = (file: string) => {
+        const html = readFileSync(file, "utf8");
+        if (html.includes("manrope-latin-800-normal")) return;
+        const next = html.includes("<!-- FONT_PRELOAD -->")
+          ? html.replace("<!-- FONT_PRELOAD -->", tags)
+          : html.replace("</head>", `    ${tags}\n  </head>`);
+        writeFileSync(file, next);
+      };
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const full = path.join(dir, name);
+          if (statSync(full).isDirectory()) walk(full);
+          else if (name.endsWith(".html")) inject(full);
+        }
+      };
+      walk(dist);
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(() => ({
   base: githubPagesBase(),
@@ -136,7 +182,7 @@ export default defineConfig(() => ({
       overlay: false,
     },
   },
-  plugins: [react(), spaFallbackPlugin()],
+  plugins: [react(), spaFallbackPlugin(), fontPreloadPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

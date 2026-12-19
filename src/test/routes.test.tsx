@@ -57,9 +57,9 @@ describe("routes", () => {
 
   it("renders the home page", async () => {
     await renderAt("/");
-    expect(await screen.findByRole("heading", { name: /Заборавените/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Возење што/i })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Истражи ги сите рути" })).toHaveAttribute("href", "/routes");
-    await waitFor(() => expect(document.title).toContain("Заборавените патишта"));
+    await waitFor(() => expect(document.title).toContain("Возење што се памети"));
   });
 
   it("renders the route catalog", async () => {
@@ -132,7 +132,7 @@ describe("routes", () => {
 
   it("gives public pages distinct titles", async () => {
     const expected: Record<string, string> = {
-      "/": "Заборавените патишта",
+      "/": "Возење што се памети",
       "/spots": "Места за возење",
       "/spots/galicica-pass": "Превој Галичица",
       "/routes": "Рути за мотор низ Македонија",

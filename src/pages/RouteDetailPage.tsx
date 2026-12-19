@@ -19,7 +19,8 @@ import { useLang } from "@/features/shell/lang";
 import { routeFacts, routeText, spotText } from "@/lib/place-copy";
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
-import { difficultyLabel, formatStops, regionLabel } from "@/features/routes/format";
+import { RouteDashboard } from "@/features/routes/RouteDashboard";
+import { difficultyLabel, regionLabel } from "@/features/routes/format";
 
 const RouteMap = lazy(() => import("@/components/RouteMap"));
 const routeMapFrame = "h-[300px] sm:h-[400px] md:h-[500px]";
@@ -94,7 +95,7 @@ const RouteDetailPage = () => {
 
   // Share functionality
   const handleShare = async () => {
-    const shareText = `🏍️ ${text.title} | Soulride Macedonia\n\n"${text.tagline}"\n\n📍 ${route.distance} • ⏱️ ${route.duration} • 🎯 ${route.spotIds.length} stops\n\n`;
+    const shareText = `${text.title} | SoulRide\n\n"${text.tagline}"\n\n${route.distance} • ${route.duration}\n\n`;
     const shareUrl = window.location.href;
 
     try {
@@ -160,23 +161,10 @@ const RouteDetailPage = () => {
               </h1>
             </div>
 
-            {/* Quick Stats & Share */}
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <MapPin size={16} className="text-soul-amber" />
-                <span>{facts?.distance ?? route.distance}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Clock size={16} className="text-earth-green-glow" />
-                <span>{facts?.duration ?? route.duration}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Mountain size={16} className="text-mountain-blue" />
-                <span>{formatStops(lang, route.spotIds.length)}</span>
-              </div>
               <button
                 onClick={handleShare}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/30 border border-border/50 hover:bg-muted/50 transition-all"
+                className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/30 border border-border/50 hover:bg-muted/50 transition-all"
               >
                 {copied ? <Check size={14} className="text-earth-green-glow" /> : <Share2 size={14} />}
                 <span>{copied ? t("detail.shareCopied") : t("detail.share")}</span>
@@ -186,6 +174,8 @@ const RouteDetailPage = () => {
           </div>
         </div>
       </section>
+
+      <RouteDashboard slug={id} />
 
       {/* Full-Width Interactive Map - HERO POSITION */}
       <section className="px-4 md:px-8 pb-8">
@@ -293,14 +283,9 @@ const RouteDetailPage = () => {
                           </Link>
                         </div>
                         
-                        {/* Distance indicator between stops */}
                         {index < routeSpots.length - 1 && (
-                          <div className="flex items-center gap-3 ml-5 py-2">
+                          <div className="flex items-center gap-3 ml-5 py-2" aria-hidden="true">
                             <div className="w-[2px] h-6 bg-gradient-to-b from-earth-green/50 to-soul-amber/50 rounded-full" />
-                            <span className="text-xs text-muted-foreground italic flex items-center gap-1.5">
-                              <Route size={10} className="text-earth-green-glow" />
-                              {fill(t("detail.scenic"), { km: 15 + index * 8 })}
-                            </span>
                           </div>
                         )}
                       </div>
@@ -362,67 +347,6 @@ const RouteDetailPage = () => {
       <section className="py-10 px-4 md:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-8">
-            {/* Route Technical Details */}
-            <div className="gradient-border rounded-xl p-[1px]">
-              <div className="bg-card rounded-xl p-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <Route size={20} className="text-mountain-blue" style={{ filter: "drop-shadow(0 0 6px hsl(215 50% 55% / 0.5))" }} />
-                  <h3 className="font-display text-lg tracking-wider text-gradient-card">
-                    {t("detail.essentials")}
-                  </h3>
-                </div>
-                <p className="text-xs text-muted-foreground mb-5 ml-8">
-                  {t("detail.know")}
-                </p>
-                
-                {/* Table-style details */}
-                <div className="space-y-0 border border-border/30 rounded-lg overflow-hidden">
-                  <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
-                    <span className="text-muted-foreground flex items-center gap-2">
-                      <MapPin size={14} className="text-soul-amber" />
-                      {t("detail.distance")}
-                    </span>
-                    <span className="font-medium text-foreground">{facts?.distance ?? route.distance}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm py-3 px-4 border-b border-border/20">
-                    <span className="text-muted-foreground flex items-center gap-2">
-                      <Clock size={14} className="text-earth-green-glow" />
-                      {t("detail.duration")}
-                    </span>
-                    <span className="font-medium text-foreground">{facts?.duration ?? route.duration}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
-                    <span className="text-muted-foreground flex items-center gap-2">
-                      <TrendingUp size={14} className="text-mountain-blue" />
-                      {t("detail.elevation")}
-                    </span>
-                    <span className="font-medium text-foreground text-right max-w-[55%]">{facts?.routeDetails.elevation ?? route.routeDetails.elevation}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm py-3 px-4 border-b border-border/20">
-                    <span className="text-muted-foreground flex items-center gap-2">
-                      <Route size={14} className="text-muted-foreground" />
-                      {t("detail.road")}
-                    </span>
-                    <span className="font-medium text-foreground text-right max-w-[55%]">{facts?.routeDetails.roadCondition ?? route.routeDetails.roadCondition}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm py-3 px-4 bg-muted/10 border-b border-border/20">
-                    <span className="text-muted-foreground flex items-center gap-2">
-                      <Sun size={14} className="text-soul-amber" />
-                      {t("detail.season")}
-                    </span>
-                    <span className="font-medium text-earth-green-glow">{facts?.routeDetails.bestSeason ?? route.routeDetails.bestSeason}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm py-3 px-4">
-                    <span className="text-muted-foreground flex items-center gap-2">
-                      <Fuel size={14} className="text-destructive" />
-                      {t("detail.fuel")}
-                    </span>
-                    <span className="font-medium text-soul-amber text-right max-w-[55%]">{facts?.routeDetails.fuelStops ?? route.routeDetails.fuelStops}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             {/* Rider Tips */}
             <div className="gradient-border rounded-xl p-[1px]">
               <div className="bg-card rounded-xl p-6">
