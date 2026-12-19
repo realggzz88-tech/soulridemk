@@ -187,7 +187,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       }
 
       spots.forEach((spot, index) => {
-        const title = spotText(spot.id, lang, spot).title;
+        const title = `${index + 1}. ${spotText(spot.id, lang, spot).title}`;
         const icon = L.divIcon({
           className: "pushpin-marker",
           html: pinHtml(index),
