@@ -18,7 +18,7 @@ const englishLeftovers = [
 
 async function preload(path: string) {
   if (path === "/") {
-    await import("@/components/HomeBelowFold");
+    await import("@/features/home/HomeSections");
     return import("@/pages/HomePage");
   }
   if (path.startsWith("/routes/")) return import("@/pages/RouteDetailPage");
@@ -122,18 +122,21 @@ describe("rendered interface languages", () => {
     expect(text()).not.toMatch(/Добредојде|Најави се|Лозинка|Е-пошта/);
   });
 
-  it("renders the night hero in Macedonian and English", async () => {
+  it("renders the vintage banner in Macedonian and English", async () => {
     await renderLang("/", "mk");
     expect(await screen.findByRole("heading", { level: 1, name: "Возење што се памети" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Истражи рути" })).toHaveAttribute("href", "/routes");
-    expect(screen.getByRole("link", { name: "Приклучи се на братството" })).toHaveAttribute("href", "/chat");
+    expect(screen.getAllByRole("link", { name: "Истражи рути" })[0]).toHaveAttribute("href", "/routes");
+    expect(screen.getByRole("heading", { level: 2, name: "Твојот винтиџ пасош" })).toBeInTheDocument();
+    expect(screen.getByText("ПАСОШ НА ВОЗАЧ")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("RIDER PASSPORT");
     expect(document.documentElement.lang).toBe("mk");
     cleanup();
 
     await renderLang("/", "en");
     expect(await screen.findByRole("heading", { level: 1, name: "Rides you remember" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explore routes" })).toHaveAttribute("href", "/routes");
-    expect(screen.getByRole("link", { name: "Join the brotherhood" })).toHaveAttribute("href", "/chat");
+    expect(screen.getAllByRole("link", { name: "Explore routes" })[0]).toHaveAttribute("href", "/routes");
+    expect(screen.getByRole("heading", { level: 2, name: "Your vintage rider passport" })).toBeInTheDocument();
+    expect(screen.getByText("RIDER PASSPORT")).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
     await waitFor(() => expect(document.title).toContain("Rides you remember"));
   });

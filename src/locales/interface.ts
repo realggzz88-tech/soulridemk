@@ -37,6 +37,7 @@ export const ui = {
     },
     cta: { mk: "Истражи рути", en: "Explore routes" },
     join: { mk: "Приклучи се на братството", en: "Join the brotherhood" },
+    passport: { mk: "Отвори го пасошот", en: "Open your passport" },
   },
   seo: {
     homeTitle: {
@@ -139,6 +140,13 @@ export const ui = {
     },
     routesAria: { mk: "Мапа на рутите", en: "Map of the routes" },
     attribution: { mk: "Leaflet · © OpenStreetMap", en: "Leaflet · © OpenStreetMap" },
+    countryAria: { mk: "Мапа на рутите низ Северна Македонија", en: "Map of routes across North Macedonia" },
+    osmCredit: { mk: "© OpenStreetMap contributors", en: "© OpenStreetMap contributors" },
+    linkedPlaces: { mk: "Поврзани места", en: "Linked places" },
+    tapToMove: { mk: "Допри за да ја поместиш мапата", en: "Tap to move the map" },
+    locating: { mk: "Се бара локацијата…", en: "Finding location…" },
+    located: { mk: "Локацијата е најдена", en: "Location found" },
+    useLocation: { mk: "Користи ја мојата локација", en: "Use my location" },
   },
   footer: {
     blurb: {
@@ -193,6 +201,66 @@ export const ui = {
     allSpots: { mk: "Истражи ги сите места", en: "Explore every spot" },
     roadCalls: { mk: "„Патот повикува. Дали ќе одговориш?“", en: "“The road is calling. Will you answer?”" },
     allRoutes: { mk: "Истражи ги сите рути", en: "Explore all the routes" },
+    passportTitle: { mk: "Твојот винтиџ пасош", en: "Your vintage rider passport" },
+    passportStamp: { mk: "Вклучено со секоја сметка", en: "Included with every account" },
+    passportBody: {
+      mk: "Секоја SoulRide сметка доаѓа со винтиџ пасош од кожа. Пријави се на местата што ги возиш и собирај печати со мастило: Охрид, Маврово, Матка, Пелистер, Кокино. Собери доволно места во еден регион и добиваш регионален беџ.",
+      en: "Every SoulRide account comes with a vintage leather passport. Check in at the places you ride and collect ink stamps: Ohrid, Mavrovo, Matka, Pelister, Kokino. Stamp enough places in one region to earn a region badge.",
+    },
+    claimPassport: { mk: "Земи го својот пасош", en: "Claim your passport" },
+    communitiesTitle: { mk: "Заедници", en: "Communities" },
+    communitiesBody: {
+      mk: "Најди го своето братство. Разговарај со возачи, офроуд екипи и истражувачи.",
+      en: "Find your brotherhood. Talk with riders, off-road crews and explorers.",
+    },
+    joinChat: { mk: "Влези во разговор", en: "Join the chat" },
+    signInToPost: { mk: "Најави се за да пишуваш.", en: "Sign in to post." },
+    builderTitle: { mk: "Намести си сам рута", en: "Build your own route" },
+    builderBody: {
+      mk: "Избери почеток, додај места и види ја својата рута на мапата.",
+      en: "Pick a start, add places and see your route on the map.",
+    },
+    builderStart: { mk: "Започни", en: "Start" },
+    seasonTitle: { mk: "3 тури во сезона", en: "3 tours in season" },
+    seasonBody: { mk: "Рути што сега се во вистинско време.", en: "Routes that are at their best right now." },
+    seasonWinter: {
+      mk: "Зимски месеци: само {{n}} тури се во сезона. Другите доаѓаат наскоро.",
+      en: "Winter months: only {{n}} tours are in season. The others come soon.",
+    },
+    inSeasonStamp: { mk: "Во сезона", en: "In season" },
+    comingSoon: { mk: "Наскоро во сезона", en: "Coming into season" },
+    places: { mk: "места", en: "places" },
+    recommendedTitle: { mk: "3 најпрепорачани тури", en: "3 most recommended tours" },
+    recommendedBody: { mk: "Нашите главни тури низ Македонија.", en: "Our flagship tours across Macedonia." },
+    allRoutesCta: { mk: "Сите рути", en: "All routes" },
+    combosTitle: { mk: "Кафана + поглед", en: "Ride, eat, see" },
+    combosBody: {
+      mk: "Застани да јадеш и види нешто блиску: видиковец, кањон, водопад или знаменитост.",
+      en: "Stop to eat and see something nearby: a viewpoint, canyon, waterfall or landmark.",
+    },
+    fromRoute: { mk: "Предлог од рутата", en: "From the route" },
+    finaleTitle: { mk: "Истражи ја душата на Македонија", en: "Explore the soul of Macedonia" },
+    finaleBody: {
+      mk: "Патишта, езера, кањони и места што се паметат.",
+      en: "Roads, lakes, canyons and places you remember.",
+    },
+    seePlaces: { mk: "Види ги местата", en: "See the places" },
+    orderOfPlaces: { mk: "Редослед на места", en: "Order of places" },
+  },
+  passport: {
+    cover: { mk: "ПАСОШ НА ВОЗАЧ", en: "RIDER PASSPORT" },
+    subtitle: { mk: "Твоето патување. Твоите печати.", en: "Your journey. Your stamps." },
+    signupNote: {
+      mk: "Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.",
+      en: "Every account gets a vintage rider passport. Collect stamps from the places you ride.",
+    },
+  },
+  rooms: {
+    motorbike: { mk: "Мотоциклисти", en: "Motorbike Riders" },
+    offroad: { mk: "Офроуд", en: "Offroaders" },
+    explorers: { mk: "Истражувачи", en: "Explorers" },
+    scenic: { mk: "Сценски возачи", en: "Scenic Drivers" },
+    hikers: { mk: "Планинари и скитници", en: "Hikers and Wanderers" },
   },
   why: {
     overline: { mk: "Зошто SoulRide", en: "Why SoulRide" },

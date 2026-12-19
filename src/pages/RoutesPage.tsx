@@ -21,7 +21,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
   const [params, setParams] = useSearchParams();
   const query = queryFromParams(params);
   const preview = params.get("state");
-  const mapOn = params.get("map") === "1";
+  const mapOn = true;
   const [items, setItems] = useState<RouteListItem[] | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -66,7 +66,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
         : "";
 
   return (
-    <div className={`bg-background ${mapOn ? "xl:pr-0" : ""}`}>
+    <div className={`vintage-page leather grain min-h-screen ${mapOn ? "xl:pr-0" : ""}`}>
       <Seo title={t("routes.meta.title")} description={t("routes.meta.description")} path="/routes" />
       <div className="mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8">
         <header className="pb-4 pt-6 md:pb-6 md:pt-10">
@@ -74,7 +74,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
             <Route aria-hidden className="h-4 w-4" />
             {t("routes.overline")}
           </p>
-          <h1 className="mt-1.5 text-balance font-display text-[31px] font-extrabold leading-[1.15] text-foreground lg:text-[44px]">
+          <h1 className="vintage-h2 mt-1.5 text-balance">
             {t("routes.title")}
           </h1>
           <p className="mt-1 font-script text-[22px] leading-tight text-accent">{t("routes.tagline")}</p>
@@ -93,8 +93,8 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
           />
         )}
 
-        <div className={mapOn ? "xl:grid xl:grid-cols-12 xl:gap-6" : ""}>
-          <div className={mapOn ? "xl:col-span-7" : ""}>
+        <div className={mapOn ? "lg:grid lg:grid-cols-12 lg:gap-6" : ""}>
+          <div className={mapOn ? "lg:col-span-7" : ""}>
             {showLoading && <RouteSkeletons label={t("routes.loading")} />}
             {showError && (
               <StatusBlock
@@ -109,7 +109,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               >
                 <button
                   type="button"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow"
                   onClick={() => setAttempt((value) => value + 1)}
                 >
                   <RefreshCw aria-hidden className="h-4 w-4" />
@@ -117,7 +117,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
                 </button>
                 <Link
                   to="/"
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-input px-5 text-[15px] font-semibold"
+                  className="inline-flex h-12 items-center justify-center rounded-lg border border-input px-5 text-[15px] font-semibold"
                 >
                   {t("common.error.home")}
                 </Link>
@@ -132,7 +132,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
                 }
                 title={t("routes.none.title")}
               >
-                <Link to="/spots" className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow">
+                <Link to="/spots" className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow">
                   {t("routes.none.action")}
                 </Link>
               </StatusBlock>
@@ -149,7 +149,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               >
                 <button
                   type="button"
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow"
+                  className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow"
                   onClick={() => updateQuery({ difficulty: "all", regions: [], length: "all", sort: "recommended" })}
                 >
                   {t("routes.empty.action")}
@@ -166,7 +166,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               </ul>
             )}
           </div>
-          {mapOn && !showError && <RouteMapPanel className="mt-6 hidden xl:col-span-5 xl:mt-6 xl:block" />}
+          {mapOn && !showError && <RouteMapPanel className="mt-6 hidden lg:col-span-5 lg:mt-6 lg:block" />}
         </div>
       </div>
     </div>

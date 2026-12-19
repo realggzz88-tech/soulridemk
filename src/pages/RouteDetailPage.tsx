@@ -23,7 +23,7 @@ import { RouteDashboard } from "@/features/routes/RouteDashboard";
 import { difficultyLabel, regionLabel } from "@/features/routes/format";
 
 const RouteMap = lazy(() => import("@/components/RouteMap"));
-const routeMapFrame = "h-[300px] sm:h-[400px] md:h-[500px]";
+const routeMapFrame = "h-[320px] sm:h-[420px] md:h-[520px]";
 
 const RouteDetailPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -118,7 +118,7 @@ const RouteDetailPage = () => {
   const meta = routeSeo(route, lang, text.title);
 
   return (
-    <div className="min-h-screen grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
+    <div className="vintage-page leather grain min-h-screen">
       <Seo title={meta.title} description={meta.description} path={meta.path} />
       {/* Hero Photo Slider - Immediate Visual Impact */}
       <RoutePhotoSlider photos={sliderPhotos} routeTitle={text.title} />
@@ -164,7 +164,7 @@ const RouteDetailPage = () => {
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <button
                 onClick={handleShare}
-                className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/30 border border-border/50 hover:bg-muted/50 transition-all"
+                className="flex min-h-12 items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/30 border border-border/50 hover:bg-muted/50 transition-all"
               >
                 {copied ? <Check size={14} className="text-earth-green-glow" /> : <Share2 size={14} />}
                 <span>{copied ? t("detail.shareCopied") : t("detail.share")}</span>

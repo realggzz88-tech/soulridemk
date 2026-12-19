@@ -35,9 +35,11 @@ function spaFallbackPlugin(): Plugin {
         let next = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
         next = next.replace(/<link rel="canonical"[^>]*>\s*/g, "");
         if (pagePath !== "/") {
-          next = next
-            .replace(/<img\s+id="boot-hero"[\s\S]*?\/>/, "")
-            .replace(/<h1\s+id="boot-title"[\s\S]*?<\/h1>/, "");
+          const bootStart = next.indexOf('<div id="boot-copy"');
+          const bootEnd = next.indexOf('<script src=', bootStart);
+          if (bootStart >= 0 && bootEnd > bootStart) {
+            next = `${next.slice(0, bootStart)}${next.slice(bootEnd)}`;
+          }
         }
         if (pagePath === "/spots") {
           next = next.replace(
@@ -126,6 +128,23 @@ function spaFallbackPlugin(): Plugin {
   };
 }
 
+function fontDisplayOptionalPlugin(): Plugin {
+  return {
+    name: "font-display-optional",
+    apply: "build",
+    closeBundle() {
+      const dist = path.resolve(__dirname, "dist/assets");
+      for (const name of readdirSync(dist)) {
+        if (!name.endsWith(".css")) continue;
+        const file = path.join(dist, name);
+        const css = readFileSync(file, "utf8");
+        if (!css.includes("font-display:swap") && !css.includes("font-display: swap")) continue;
+        writeFileSync(file, css.replace(/font-display:\s*swap/g, "font-display:optional"));
+      }
+    },
+  };
+}
+
 function fontPreloadPlugin(): Plugin {
   return {
     name: "preload-manrope-800",
@@ -143,9 +162,18 @@ function fontPreloadPlugin(): Plugin {
       const cyrillic = files.find(
         (file) => file.includes("manrope-cyrillic-800-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
       );
+      const oswald = files.find(
+        (file) => file.includes("oswald-cyrillic-700-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
+      const oswaldExt = files.find(
+        (file) => file.includes("oswald-cyrillic-ext-700-normal") && file.endsWith(".woff2"),
+      );
+      const inter = files.find(
+        (file) => file.includes("inter-cyrillic-400-normal") && !file.includes("cyrillic-ext") && file.endsWith(".woff2"),
+      );
       if (!latin || !cyrillic) return;
       const base = githubPagesBase();
-      const tags = [latin, cyrillic]
+      const tags = [latin, cyrillic, oswald, oswaldExt, inter].filter(Boolean)
         .map(
           (file) =>
             `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}assets/${file}" />`,
@@ -181,7 +209,7 @@ export default defineConfig(() => ({
       overlay: false,
     },
   },
-  plugins: [react(), spaFallbackPlugin(), fontPreloadPlugin()],
+  plugins: [react(), spaFallbackPlugin(), fontPreloadPlugin(), fontDisplayOptionalPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

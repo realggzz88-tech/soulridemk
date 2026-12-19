@@ -9,21 +9,15 @@ function read(rel: string) {
 }
 
 describe("phase A hero and logo files", () => {
-  it("keeps the hero beam in CSS and the boot copy in Macedonian", () => {
-    const hero = read("src/components/HeroSection.tsx");
-    const css = read("src/styles/hero.css");
+  it("keeps the vintage banner boot copy in Macedonian and skips the night hero photo", () => {
+    const banner = read("src/features/home/VintageBanner.tsx");
     const html = read("index.html");
-    expect(hero).not.toMatch(/canvas|WebGL|requestAnimationFrame|three|pixi/i);
-    expect(css).toContain("conic-gradient");
-    expect(css).toContain("radial-gradient");
-    expect(css).toContain("mask-image");
-    expect(css).not.toMatch(/filter:/);
-    expect(html).toContain("Возење што");
-    expect(html).toContain("се памети");
+    expect(banner).not.toMatch(/canvas|WebGL|requestAnimationFrame|three|pixi|leaflet/i);
+    expect(html).toContain("Возење што се памети");
     expect(html).toContain('href="%BASE_URL%routes"');
-    expect(html).toContain('alt=""');
-    expect(html).not.toContain("filter:");
-    expect(html).not.toContain("120vh");
+    expect(html).not.toContain("boot-hero");
+    expect(html).not.toContain("hero/bg-800.webp");
+    expect(html).not.toContain("УВНЛИЯ");
   });
 
   it("uses a wordmark and an isolated S mark, with no motorcycle file", () => {
