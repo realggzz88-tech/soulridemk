@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
 import { useLang } from "@/features/shell/lang";
-import { useUiRoutes } from "@/lib/content";
-import { routeFacts, routeText } from "@/lib/place-copy";
+import { useUiRoutes, useUiSpots } from "@/lib/content";
+import { routeFacts, routeText, spotText } from "@/lib/place-copy";
+import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/PhysicalMap";
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { PassportBook } from "@/features/vintage/PassportBook";
@@ -55,6 +56,7 @@ export function HomeSections() {
   const { lang } = useLang();
   const { user } = useAuth();
   const routes = useUiRoutes();
+  const spots = useUiSpots();
   const [rooms, setRooms] = useState<Array<{ name: string; motif: (typeof ROOM_SEED)[number]["motif"] }>>([...ROOM_SEED]);
   const [builderOpen, setBuilderOpen] = useState(false);
 
@@ -85,6 +87,26 @@ export function HomeSections() {
   }, [routes]);
 
   const comboRoutes = routes.slice(0, 3);
+  const builderPins: MapPin[] = [...new Set(routes.flatMap((route) => route.spotIds))].flatMap((id) => {
+    const spot = spots.find((item) => item.id === id);
+    if (!spot) return [];
+    return [
+      {
+        id,
+        lat: spot.coordinates.lat,
+        lng: spot.coordinates.lng,
+        label: spotText(id, lang, spot).title,
+        href: `/spots/${id}`,
+      },
+    ];
+  });
+  const builderTwine: MapTwine[] = routes.map((route) => ({
+    id: route.id,
+    points: route.spotIds.flatMap((id) => {
+      const spot = spots.find((item) => item.id === id);
+      return spot ? [{ lat: spot.coordinates.lat, lng: spot.coordinates.lng }] : [];
+    }),
+  }));
 
   return (
     <div className="home-vintage">
@@ -127,7 +149,7 @@ export function HomeSections() {
               <li key={room.name} className="w-[140px] shrink-0 snap-start md:w-auto">
                 <Link
                   to={`/chat?room=${encodeURIComponent(room.name)}`}
-                  className="leather-panel grain flex min-h-[140px] flex-col items-center justify-center gap-3 px-3 py-4 text-center no-underline"
+                  className="leather-panel club-patch grain flex min-h-[140px] flex-col items-center justify-center gap-3 px-3 py-4 text-center no-underline"
                 >
                   <span className="rivet left-1/2 top-2 -translate-x-1/2" aria-hidden="true" />
                   <PatchMotif motif={room.motif} />
@@ -160,9 +182,23 @@ export function HomeSections() {
             {t("home.builderBody")}
           </p>
           {!builderOpen ? (
-            <button type="button" className="btn-ember mt-6" onClick={() => setBuilderOpen(true)}>
-              {t("home.builderStart")}
-            </button>
+            <div className="mt-6 grid items-start gap-6 xl:grid-cols-12">
+              <div className="leather-frame grain xl:col-span-7">
+                <PhysicalMap
+                  pins={builderPins}
+                  twine={builderTwine}
+                  label={t("map.countryAria")}
+                  attribution={t("map.osmCredit")}
+                  linkedPlacesLabel={t("map.linkedPlaces")}
+                  places={builderPins.map((pin) => ({ id: pin.id, href: pin.href, label: pin.label }))}
+                />
+              </div>
+              <div className="xl:col-span-5">
+                <button type="button" className="btn-ember" onClick={() => setBuilderOpen(true)}>
+                  {t("home.builderStart")}
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="mt-6">
               <JourneyPlanner />
@@ -235,6 +271,9 @@ export function HomeSections() {
               const facts = routeFacts(route.id, lang, route);
               const eat = facts.eatAndRest[0];
               const text = routeText(route.id, lang, route);
+              const sightId = route.spotIds[0];
+              const sight = spots.find((item) => item.id === sightId);
+              const sightName = sightId ? spotText(sightId, lang, sight).title : "";
               if (!eat) return null;
               return (
                 <Link
@@ -249,7 +288,14 @@ export function HomeSections() {
                   </div>
                   <div className="ticket__stub flex-1 pl-4">
                     <p className="vintage-card-title">{text.title}</p>
-                    <p className="vintage-note mt-2">{text.tagline}</p>
+                    {sightName ? (
+                      <>
+                        <p className="vintage-data mt-2" style={{ color: "#5A4A3C" }}>
+                          {t("home.nearbySight")}
+                        </p>
+                        <p className="vintage-note mt-1">{sightName}</p>
+                      </>
+                    ) : null}
                   </div>
                 </Link>
               );
@@ -260,14 +306,12 @@ export function HomeSections() {
 
       <CompassDivider />
 
-      <section className="vintage-section leather grain relative overflow-hidden" aria-labelledby="finale-heading">
-        <div className="pointer-events-none absolute inset-0 grid place-items-center opacity-40" aria-hidden="true">
-          <CompassRose size={280} />
+      <section className="vintage-section leather grain finale-stitch relative overflow-hidden" aria-labelledby="finale-heading">
+        <div className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 opacity-40 xl:block" aria-hidden="true">
+          <CompassRose size={220} />
         </div>
         <div className="relative mx-auto max-w-3xl text-center">
-          <div className="wax-seal mx-auto mb-6" aria-hidden="true">
-            <CompassRose size={36} />
-          </div>
+          <div className="wax-seal mx-auto mb-6" aria-hidden="true" />
           <h2 id="finale-heading" className="vintage-h2" style={{ fontSize: "clamp(36px, 6vw, 72px)" }}>
             {t("home.finaleTitle")}
           </h2>

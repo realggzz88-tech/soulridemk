@@ -5,10 +5,9 @@ import { routes } from "@/data/routes";
 import { spots } from "@/data/spots";
 
 import { useLang } from "@/features/shell/lang";
-import { spotText } from "@/lib/place-copy";
+import { routeText, spotText } from "@/lib/place-copy";
 import { usePhrase } from "@/locales/phrase";
 import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/PhysicalMap";
-import { CompassRose } from "@/features/vintage/CompassRose";
 
 export function VintageBanner() {
   const t = usePhrase();
@@ -76,10 +75,8 @@ export function VintageBanner() {
             attribution={t("map.osmCredit")}
             linkedPlacesLabel={t("map.linkedPlaces")}
             places={pins.map((pin) => ({ id: pin.id, href: pin.href, label: pin.label }))}
+            routeLabels={routes.map((route) => ({ id: route.id, label: routeText(route.id, lang, route).title }))}
           />
-          <div className="pointer-events-none absolute right-8 top-8 hidden opacity-30 xl:block" aria-hidden="true">
-            <CompassRose size={88} />
-          </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row xl:col-span-5">
           <Link to="/routes" className="btn-ember w-full sm:w-auto">

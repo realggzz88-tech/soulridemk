@@ -19,6 +19,11 @@ export interface MapTwine {
   points: Array<{ lat: number; lng: number }>;
 }
 
+export interface MapRouteLabel {
+  id: string;
+  label: string;
+}
+
 export function PhysicalMap({
   pins,
   twine = [],
@@ -26,6 +31,7 @@ export function PhysicalMap({
   attribution,
   linkedPlacesLabel,
   places,
+  routeLabels = [],
 }: {
   pins: MapPin[];
   twine?: MapTwine[];
@@ -33,6 +39,7 @@ export function PhysicalMap({
   attribution: string;
   linkedPlacesLabel: string;
   places: Array<{ id: string; href: string; label: string }>;
+  routeLabels?: MapRouteLabel[];
 }) {
   return (
     <figure className="physical-map paper grain" role="group" aria-label={label}>
@@ -57,6 +64,7 @@ export function PhysicalMap({
         </svg>
         <div className="physical-map__folds" aria-hidden="true" />
         <div className="physical-map__vignette" aria-hidden="true" />
+        <div className="physical-map__age" aria-hidden="true" />
         {spreadPins(
           pins.map((pin) => ({ ...pin, ...projectPoint(pin.lat, pin.lng) })),
           MAP_WIDTH,
@@ -81,7 +89,14 @@ export function PhysicalMap({
             </Link>
           );
         })}
-        <div className="pointer-events-none absolute bottom-2 right-2 opacity-80" aria-hidden="true">
+        {routeLabels.length > 0 && (
+          <ul className="route-legend" aria-hidden="true">
+            {routeLabels.map((route) => (
+              <li key={route.id}>{route.label}</li>
+            ))}
+          </ul>
+        )}
+        <div className="map-compass" aria-hidden="true">
           <CompassRose size={56} />
         </div>
       </div>

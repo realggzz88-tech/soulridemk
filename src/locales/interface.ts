@@ -224,6 +224,8 @@ export const ui = {
       en: "Pick a start, add places and see your route on the map.",
     },
     builderStart: { mk: "Започни", en: "Start" },
+    viewRoute: { mk: "Види ја рутата", en: "View route" },
+    nearbySight: { mk: "Поглед на рутата", en: "Sight on the route" },
     seasonTitle: { mk: "3 тури во сезона", en: "3 tours in season" },
     seasonBody: { mk: "Рути што сега се во вистинско време.", en: "Routes that are at their best right now." },
     seasonWinter: {

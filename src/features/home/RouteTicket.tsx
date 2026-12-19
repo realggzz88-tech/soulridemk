@@ -37,7 +37,7 @@ export function RouteTicket({
         height={450}
         loading="lazy"
         decoding="async"
-        className={`object-cover ${large ? "h-44 w-full md:h-auto md:w-2/5" : "h-36 w-full"}`}
+        className={`object-cover ${large ? "h-44 w-full md:h-auto md:min-h-[220px] md:w-[38%]" : "h-36 w-full"}`}
       />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap gap-2">
@@ -66,6 +66,14 @@ export function RouteTicket({
           </p>
         )}
       </div>
+      {large && (
+        <div className="ticket__stub flex w-full flex-col justify-center gap-3 p-4 md:w-[22%]">
+          <Stamp rotate={2}>{`${route.spotIds.length} ${t("home.places")}`}</Stamp>
+          <p className="vintage-data" style={{ color: "#5A4A3C" }}>
+            {t("home.viewRoute")}
+          </p>
+        </div>
+      )}
     </Link>
   );
 }

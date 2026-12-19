@@ -13,7 +13,7 @@ export function GaugeCard({
   return (
     <figure
       className={cn(
-        "relative flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-card p-4 shadow-md md:p-5",
+        "leather-panel grain relative flex flex-col justify-between overflow-hidden p-4 md:p-5",
         className,
       )}
     >

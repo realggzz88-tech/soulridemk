@@ -109,7 +109,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               >
                 <button
                   type="button"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow"
+                  className="btn-ember"
                   onClick={() => setAttempt((value) => value + 1)}
                 >
                   <RefreshCw aria-hidden className="h-4 w-4" />
@@ -132,7 +132,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
                 }
                 title={t("routes.none.title")}
               >
-                <Link to="/spots" className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow">
+                <Link to="/spots" className="btn-ember">
                   {t("routes.none.action")}
                 </Link>
               </StatusBlock>
@@ -149,7 +149,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               >
                 <button
                   type="button"
-                  className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-5 text-[15px] font-semibold text-primary-foreground shadow-glow"
+                  className="btn-ember"
                   onClick={() => updateQuery({ difficulty: "all", regions: [], length: "all", sort: "recommended" })}
                 >
                   {t("routes.empty.action")}

@@ -124,11 +124,11 @@ export function RouteFilters({ items, query, shown, onChange, defaultOpen = fals
           aria-expanded={sheetOpen}
           onClick={() => setSheetOpen(true)}
         >
-          <span className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-input px-3.5 text-sm font-medium">
+          <span className="inline-flex h-9 items-center gap-1.5 border border-[hsl(var(--brass)/0.55)] px-3.5 text-sm font-medium text-[hsl(var(--parchment-text))]">
             <SlidersHorizontal aria-hidden className="h-4 w-4" />
             {t("routes.filters.open")}
             {sheetCount > 0 && (
-              <span className="inline-grid h-5 min-w-5 place-items-center rounded-pill bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+              <span className="inline-grid h-5 min-w-5 place-items-center bg-[hsl(var(--paper))] px-1.5 text-xs font-bold text-[#2A1F17]">
                 {sheetCount}
               </span>
             )}
@@ -189,8 +189,8 @@ function Chip({
       <span
         className={
           pressed
-            ? "inline-flex h-9 items-center gap-1 rounded-pill border border-primary bg-primary px-3.5 text-sm font-medium text-primary-foreground"
-            : "inline-flex h-9 items-center gap-1 rounded-pill border border-input bg-transparent px-3.5 text-sm font-medium text-foreground"
+            ? "inline-flex h-9 items-center gap-1 border border-[hsl(var(--brass))] bg-[hsl(var(--paper))] px-3.5 text-sm font-medium text-[#2A1F17]"
+            : "inline-flex h-9 items-center gap-1 border border-[hsl(var(--brass)/0.55)] bg-transparent px-3.5 text-sm font-medium text-[hsl(var(--parchment-text))]"
         }
       >
         {icon}
