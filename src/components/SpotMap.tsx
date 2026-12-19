@@ -106,6 +106,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
         fadeAnimation: false,
         markerZoomAnimation: false,
       }).setView([SKOPJE_COORDS.lat, SKOPJE_COORDS.lng], DEFAULT_ZOOM);
+      map.attributionControl?.setPrefix(t("map.leafletPrefix"));
       
       // Vintage earthy dark tiles
       L.tileLayer(MAP_TILE_URL, {
@@ -254,7 +255,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
         mapInstanceRef.current = null;
       }
     };
-  }, [spots, getUserLocation, lang]);
+  }, [spots, getUserLocation, lang, t]);
 
   // Add/update user marker when position changes
   useEffect(() => {
@@ -315,7 +316,7 @@ export const SpotsOverviewMap = ({ spots }: SpotsOverviewMapProps) => {
     };
 
     addUserMarker();
-  }, [userPosition]);
+  }, [userPosition, t]);
 
   return (
     <div className="space-y-4">
@@ -570,6 +571,7 @@ export const SpotDetailMap = ({ spot }: SpotDetailMapProps) => {
         fadeAnimation: false,
         markerZoomAnimation: false,
       }).setView([spot.coordinates.lat, spot.coordinates.lng], 13);
+      map.attributionControl?.setPrefix(t("map.leafletPrefix"));
 
       L.tileLayer(MAP_TILE_URL, {
         attribution: MAP_TILE_ATTRIBUTION,

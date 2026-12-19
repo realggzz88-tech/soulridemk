@@ -1,14 +1,17 @@
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, toast } from "sonner";
+import { usePhrase } from "@/locales/phrase";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
+  const t = usePhrase();
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
+      containerAriaLabel={t("toast.sonner")}
       className="toaster group"
       toastOptions={{
         classNames: {

@@ -456,6 +456,7 @@ const JourneyPlanner = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label={t("planner.driveTime")}
                   min={2}
                   max={12}
                   value={preferences.maxDriveTime}
@@ -489,6 +490,7 @@ const JourneyPlanner = () => {
                   </span>
                 </div>
                 <select
+                  aria-label={t("planner.adventure")}
                   value={preferences.adventureLevel}
                   onChange={(e) => {
                     const value = e.target.value;

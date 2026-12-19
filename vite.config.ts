@@ -37,6 +37,7 @@ function spaFallbackPlugin(): Plugin {
         if (pagePath !== "/") {
           next = next
             .replace(/<img\s+id="boot-hero"[\s\S]*?\/>/, "")
+            .replace(/<div id="boot-copy"[\s\S]*?(?=<script src="[^"]*hero-boot\.js")/, "")
             .replace(/<h1\s+id="boot-title"[\s\S]*?<\/h1>/, "");
         }
         if (pagePath === "/spots") {
