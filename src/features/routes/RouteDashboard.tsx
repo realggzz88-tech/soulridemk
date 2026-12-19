@@ -163,7 +163,6 @@ function Tiles({ model, weatherSlug }: { model: DashboardModel; weatherSlug?: st
       {model.surface ? (
         <GaugeCard label={t("detail.dash.surface")} className={TILE.surface}>
           <SurfaceStrip lang={lang} surface={model.surface} />
-          <p className="mt-2 text-body text-foreground">{surfaceLabel(lang, model.surface)}</p>
           <p className="sr-only">{fill(t("detail.dash.srSurface"), { surface: surfaceLabel(lang, model.surface) })}</p>
         </GaugeCard>
       ) : null}

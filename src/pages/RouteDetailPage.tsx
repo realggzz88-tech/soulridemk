@@ -16,7 +16,7 @@ import { MapPlaceholder } from "@/components/MapPlaceholder";
 import Seo from "@/components/Seo";
 import { routeSeo } from "@/lib/seo";
 import { useLang } from "@/features/shell/lang";
-import { routeText } from "@/lib/place-copy";
+import { routeText, spotText } from "@/lib/place-copy";
 import { usePhrase } from "@/locales/phrase";
 import { RouteDashboard } from "@/features/routes/RouteDashboard";
 import { difficultyLabel, regionLabel } from "@/features/routes/format";
@@ -50,23 +50,15 @@ const RouteDetailPage = () => {
 
   // Generate photos for slider from route spots
   const sliderPhotos = useMemo(() => {
-    const poeticCaptions = [
-      "Beauty along the way",
-      "Where the road whispers secrets",
-      "A moment of wonder",
-      "The soul of the journey",
-      "Lost in the horizon",
-      "Nature's masterpiece unfolds",
-    ];
-    
-    return routeSpots.slice(0, 6).flatMap((spot, spotIndex) =>
-      spot.photos.slice(0, 1).map((photo) => ({
+    return routeSpots.slice(0, 6).flatMap((spot, spotIndex) => {
+      const localized = spotText(spot.id, lang, spot);
+      return spot.photos.slice(0, 1).map((photo) => ({
         photo,
-        title: spot.title,
-        caption: `${poeticCaptions[spotIndex % poeticCaptions.length]}: ${spot.title.split(" ").slice(0, 3).join(" ")}`,
-      })),
-    );
-  }, [routeSpots]);
+        title: localized.title,
+        caption: `${t(`carousel.caption${spotIndex % 8}`)}: ${localized.title}`,
+      }));
+    });
+  }, [routeSpots, lang, t]);
 
   if (!route) {
     return (
@@ -114,7 +106,7 @@ const RouteDetailPage = () => {
 
   return (
     <div className="min-h-screen grain-overlay" style={{ backgroundColor: 'hsl(var(--background))' }}>
-      <Seo title={lang === "mk" ? `${text.title} · Рута` : meta.title} description={lang === "mk" ? text.description : meta.description} path={meta.path} />
+      <Seo title={`${text.title} · ${t("profile.routeWord")}`} description={lang === "mk" ? text.description : meta.description} path={meta.path} />
       {/* Hero Photo Slider - Immediate Visual Impact */}
       <RoutePhotoSlider photos={sliderPhotos} routeTitle={text.title} />
       {/* Compact Header with Route Info */}

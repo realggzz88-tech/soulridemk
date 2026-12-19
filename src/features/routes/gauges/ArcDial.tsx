@@ -54,8 +54,8 @@ export function ArcDial({
           animate={{ strokeDasharray: `${ARC * shown} ${CIRCUMFERENCE}` }}
           transition={reduce ? { duration: 0 } : { duration: 0.7, ease: [0.2, 0, 0, 1] }}
         />
-        <text x="22" y="142" className="fill-muted-foreground font-mono text-[11px]">0</text>
-        <text x="158" y="142" className="fill-muted-foreground font-mono text-[11px]">{formatNumber(lang, scaleMaxKm)}</text>
+        <text x="19" y="142" textAnchor="end" className="fill-muted-foreground font-mono text-[11px]">0</text>
+        <text x="181" y="142" className="fill-muted-foreground font-mono text-[11px]">{formatNumber(lang, scaleMaxKm)}</text>
       </svg>
       <p className="font-mono text-4xl font-medium tabular-nums text-foreground">
         ~{formatNumber(lang, distanceKm)}

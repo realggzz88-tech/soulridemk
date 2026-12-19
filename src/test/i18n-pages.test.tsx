@@ -145,6 +145,9 @@ describe("rendered interface languages", () => {
     expect(screen.getByText("Наполни гориво во Струмица пред тргнување")).toBeInTheDocument();
     expect(document.querySelector("[data-en-badge]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/curves|hairpin|ascent|climb/i);
+    expect(document.body.textContent).not.toContain("Beauty along the way");
+    expect(document.body.textContent).toContain("Колешински водопад");
+    await waitFor(() => expect(document.title).toContain("· Рута"));
     cleanup();
 
     await renderLang("/routes/eastern-waterfalls-loop", "en");
@@ -152,6 +155,8 @@ describe("rendered interface languages", () => {
     expect(screen.getByRole("meter", { name: "Difficulty" })).toHaveAttribute("aria-valuetext", "Moderate, 2 of 3");
     expect(screen.getByText("Elevation range 800 m")).toBeInTheDocument();
     expect(screen.getByText("Fill up in Strumica before departure")).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toContain("· Route"));
+    expect(document.title).not.toContain("Рута");
   });
 
   it("keeps the admin queue in Macedonian by default", async () => {
