@@ -1,3 +1,4 @@
+import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -178,6 +179,7 @@ const WhySoulRide = () => {
                       <button
                         key={i}
                         onClick={() => setActiveBeauty(i)}
+                        aria-label={fill(t("map.beauty"), { n: i + 1 })}
                         className="flex-1 h-1.5 rounded-full transition-all duration-300"
                         style={{
                           backgroundColor: i === activeBeauty ? 'hsl(15 70% 50%)' : 'hsl(25 15% 25%)',

@@ -33,6 +33,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
   const [isMapLoading, setIsMapLoading] = useState(true);
   const [locationStatus, setLocationStatus] = useState<"idle" | "success" | "denied">("idle");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const locationButtonLabel = isLocating ? t("map.locating") : locationStatus === "success" ? t("map.located") : t("map.useLocation");
 
   const toggleFullscreen = () => {
     setIsFullscreen(!isFullscreen);
@@ -164,6 +165,19 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       }
     ).addTo(map);
 
+    map.attributionControl?.setPrefix(t("map.leafletPrefix"));
+    const labelChrome = () => {
+      map.getContainer().querySelectorAll<HTMLElement>(".leaflet-popup-close-button").forEach((button) => {
+        button.setAttribute("aria-label", t("map.closePopup"));
+      });
+      map.getContainer().querySelectorAll<HTMLElement>(".leaflet-marker-icon").forEach((marker) => {
+        const title = marker.getAttribute("title");
+        if (title) marker.setAttribute("aria-label", title);
+        marker.removeAttribute("aria-hidden");
+      });
+    };
+    map.on("popupopen", labelChrome);
+    labelChrome();
     mapRef.current = map;
     setIsMapLoading(false);
 
@@ -180,7 +194,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
     } catch {
       setIsMapLoading(false);
     }
-  }, [spots, getUserLocation]);
+  }, [spots, getUserLocation, t]);
 
   // Update markers and route line
   useEffect(() => {
@@ -205,7 +219,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
     ];
 
     const userIcon = createUserIcon();
-    const userMarker = L.marker([startPoint.lat, startPoint.lng], { icon: userIcon })
+    const startLabel = userLocation ? t("showcase.yourLocation") : t("map.start");
+    const userMarker = L.marker([startPoint.lat, startPoint.lng], { icon: userIcon, title: startLabel, alt: startLabel, keyboard: true })
       .addTo(mapRef.current)
       .bindPopup(
         `<div style="text-align: center; font-family: 'Bitter', serif; padding: 8px;">
@@ -289,6 +304,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         <button
           onClick={getUserLocation}
           disabled={isLocating}
+          aria-label={locationButtonLabel}
           className={cn(
             "flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full backdrop-blur-md border transition-all duration-300 text-sm",
             locationStatus === "success"
@@ -313,15 +329,16 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
           )}
           <span className="font-medium hidden sm:inline" style={{ fontFamily: "'Bitter', serif" }}>
             {isLocating
-              ? "Locating..."
+              ? t("map.locating")
               : locationStatus === "success"
-              ? "Located"
-              : "Use My Location"}
+              ? t("map.located")
+              : t("map.useLocation")}
           </span>
         </button>
 
         <button
           onClick={toggleFullscreen}
+          aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
           className="p-2 sm:p-2.5 rounded-full backdrop-blur-md border transition-all"
           style={{
             background: 'hsl(200 20% 10% / 0.8)',
@@ -340,7 +357,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
           }}
         >
           <button 
-            onClick={handleZoomIn} 
+            onClick={handleZoomIn}
+            aria-label={t("map.zoomIn")}
             className="p-2 transition-colors border-b"
             style={{ 
               borderColor: 'hsl(140 15% 25% / 0.3)',
@@ -350,7 +368,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
             <ZoomIn size={14} />
           </button>
           <button 
-            onClick={handleZoomOut} 
+            onClick={handleZoomOut}
+            aria-label={t("map.zoomOut")}
             className="p-2 transition-colors"
             style={{ color: 'hsl(40 15% 60%)' }}
           >
@@ -362,6 +381,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       {isFullscreen && (
         <button
           onClick={toggleFullscreen}
+          aria-label={t("map.exitFullscreen")}
           className="absolute top-3 sm:top-4 left-3 sm:left-4 z-[400] p-2 sm:p-2.5 rounded-full backdrop-blur-md border"
           style={{
             background: 'hsl(200 20% 10% / 0.8)',
@@ -393,7 +413,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
               >
                 {userLocation ? t("detail.routeFromYou") : t("scenic.fromSkopje")}
               </p>
-              <h4 
+              <p 
                 className="text-base sm:text-lg tracking-wider"
                 style={{
                   fontFamily: "'Bitter', 'Rockwell', serif",
@@ -401,7 +421,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
                 }}
               >
                 {routeTitle}
-              </h4>
+              </p>
             </div>
             <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm" style={{ color: 'hsl(40 15% 55%)' }}>
               <span className="flex items-center gap-1">
