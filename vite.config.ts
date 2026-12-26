@@ -36,7 +36,7 @@ function spaFallbackPlugin(): Plugin {
         next = next.replace(/<link rel="canonical"[^>]*>\s*/g, "");
         if (pagePath !== "/") {
           const bootStart = next.indexOf('<div id="boot-copy"');
-          const bootEnd = next.indexOf('<script src=', bootStart);
+          const bootEnd = next.indexOf('<div id="boot-signup"', bootStart);
           if (bootStart >= 0 && bootEnd > bootStart) {
             next = `${next.slice(0, bootStart)}${next.slice(bootEnd)}`;
           }
@@ -154,11 +154,14 @@ function routeChunkPreloadPlugin(): Plugin {
         routeDetail: pick("RouteDetailPage-"),
         auth: pick("AuthPage-"),
       };
-      const tag = `<script>window.__SOULRIDE_CHUNKS__=${JSON.stringify(chunks)}</script>`;
+      writeFileSync(
+        path.join(dist, "boot-chunks.js"),
+        `window.__SOULRIDE_CHUNKS__=${JSON.stringify(chunks)};\n`,
+      );
       const inject = (file: string) => {
         const html = readFileSync(file, "utf8");
         if (!html.includes("<!-- ROUTE_CHUNKS -->")) return;
-        writeFileSync(file, html.replace("<!-- ROUTE_CHUNKS -->", tag));
+        writeFileSync(file, html.replace("<!-- ROUTE_CHUNKS -->", ""));
       };
       const walk = (dir: string) => {
         for (const name of readdirSync(dir)) {

@@ -1,5 +1,5 @@
 import { usePhrase } from "@/locales/phrase";
-import { useState, useEffect, useLayoutEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Input } from "@/components/ui/input";
@@ -56,7 +56,9 @@ const AuthPage = ({ mode }: AuthPageProps) => {
     setIsLogin(mode === "login");
   }, [mode]);
 
-  const bootPassport = typeof document !== "undefined" && Boolean(document.getElementById("boot-signup"));
+  const bootPassport =
+    typeof document !== "undefined" &&
+    Boolean(document.getElementById("boot-signup") && !document.getElementById("boot-signup")?.hidden);
 
   const validateForm = () => {
     try {

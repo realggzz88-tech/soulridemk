@@ -35,6 +35,33 @@
     document.head.appendChild(link);
   }
 
+  var signupBoot = document.getElementById("boot-signup");
+  if (path === "signup" && signupBoot) {
+    var signupHeading = signupBoot.querySelector("h1");
+    var lead = signupBoot.querySelector(".boot-lead");
+    if (signupHeading) signupHeading.textContent = lang === "en" ? "Join the ride" : "Приклучи се на возењето";
+    if (lead) lead.textContent = lang === "en" ? "Start your journey with soul" : "Започни го твоето патување со душа";
+    var passportTitle = signupBoot.querySelector(".passport-title");
+    var subtitle = signupBoot.querySelector(".vintage-note");
+    if (passportTitle) passportTitle.textContent = lang === "en" ? "RIDER PASSPORT" : "ПАСОШ НА ВОЗАЧ";
+    if (lang === "en") {
+      var stamps = signupBoot.querySelectorAll(".stamp");
+      var names = ["OHRID", "MAVROVO", "MATKA", "PELISTER", "KOKINO"];
+      stamps.forEach(function (stamp, index) { stamp.textContent = names[index] || stamp.textContent; });
+    }
+    if (subtitle) subtitle.textContent = lang === "en" ? "Your journey. Your stamps." : "Твоето патување. Твоите печати.";
+    var note = document.getElementById("boot-signup-note");
+    if (note) {
+      note.textContent =
+        lang === "en"
+          ? "Every account gets a vintage rider passport. Collect stamps from the places you ride."
+          : "Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.";
+    }
+    signupBoot.hidden = false;
+  } else if (signupBoot) {
+    signupBoot.remove();
+  }
+
   if (path === "") {
     if (lang === "en" && copy) {
       var title = document.getElementById("hero-title");
@@ -110,30 +137,5 @@
 
   if (path === "signup" || path === "login") {
     preloadChunk("auth");
-  }
-
-  var signupBoot = document.getElementById("boot-signup");
-  if (path === "signup" && signupBoot) {
-    var heading = signupBoot.querySelector("h1");
-    var lead = signupBoot.querySelector(".boot-lead");
-    if (heading) heading.textContent = lang === "en" ? "Join the ride" : "Приклучи се на возењето";
-    if (lead) lead.textContent = lang === "en" ? "Start your journey with soul" : "Започни го твоето патување со душа";
-    var title = signupBoot.querySelector(".passport-title");
-    var subtitle = signupBoot.querySelector(".vintage-note");
-    if (title) title.textContent = lang === "en" ? "RIDER PASSPORT" : "ПАСОШ НА ВОЗАЧ";
-    if (lang === "en") {
-      var stamps = signupBoot.querySelectorAll(".stamp");
-      var names = ["OHRID", "MAVROVO", "MATKA", "PELISTER", "KOKINO"];
-      stamps.forEach(function (stamp, index) { stamp.textContent = names[index] || stamp.textContent; });
-    }
-    if (subtitle) subtitle.textContent = lang === "en" ? "Your journey. Your stamps." : "Твоето патување. Твоите печати.";
-    var note = document.getElementById("boot-signup-note");
-    if (note) {
-      note.textContent =
-        lang === "en"
-          ? "Every account gets a vintage rider passport. Collect stamps from the places you ride."
-          : "Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.";
-    }
-    signupBoot.hidden = false;
   }
 })();

@@ -65,8 +65,7 @@
         <a class="vintage-boot-secondary" href="%BASE_URL%signup">Отвори го пасошот</a>
       </div>
     </div>
-    <script src="%BASE_URL%hero-boot.js"></script>
-    <div id="boot-signup">
+    <div id="boot-signup" hidden>
       <h1>Приклучи се на возењето</h1>
       <p class="boot-lead">Започни го твоето патување со душа</p>
       <div class="passport-book leather">
@@ -78,13 +77,8 @@
       </div>
       <p id="boot-signup-note" style="margin:16px 0 0;max-width:311px;text-align:center;color:#D6C3A5;font:400 16px/1.45 Bitter,Georgia,serif">Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.</p>
     </div>
-    <script>
-      (function () {
-        var boot = document.getElementById("boot-signup");
-        if (!boot) return;
-        if (!/\/signup\/?$/.test(location.pathname)) boot.remove();
-      })();
-    </script>
+    <script src="%BASE_URL%boot-chunks.js"></script>
+    <script src="%BASE_URL%hero-boot.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

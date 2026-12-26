@@ -18,6 +18,9 @@ describe("phase A hero and logo files", () => {
     expect(html).not.toContain("boot-hero");
     expect(html).not.toContain("hero/bg-800.webp");
     expect(html).not.toContain("УВНЛИЯ");
+    expect(html).toContain('id="boot-signup" hidden');
+    expect(html).toContain('src="%BASE_URL%boot-chunks.js"');
+    expect(html).not.toMatch(/<script(?![^>]*\ssrc=)[^>]*>/);
   });
 
   it("uses a wordmark and an isolated S mark, with no motorcycle file", () => {
