@@ -9,8 +9,8 @@ const FALLBACK_SRC = `${import.meta.env.BASE_URL}image-fallback.svg`;
 
 const SIZES = {
   card: "(min-width:1280px) 400px, (min-width:640px) 50vw, 100vw",
-  hero: "100vw",
-  gallery: "(min-width:1024px) 80vw, 100vw",
+  hero: "(max-width: 767px) 480px, 100vw",
+  gallery: "(max-width: 767px) 480px, (min-width:1024px) 80vw, 100vw",
   thumb: "80px",
 } as const;
 

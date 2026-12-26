@@ -50,7 +50,7 @@ const RouteDetailPage = () => {
     const start = () => setMapReady(true);
     const idle = window.requestIdleCallback;
     if (idle) {
-      const handle = idle(start, { timeout: 1200 });
+      const handle = idle(start, { timeout: 2500 });
       return () => window.cancelIdleCallback(handle);
     }
     const timer = window.setTimeout(start, 200);
