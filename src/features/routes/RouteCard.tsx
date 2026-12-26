@@ -21,9 +21,10 @@ interface RouteCardProps {
   item: RouteListItem;
   priority?: boolean;
   forceFail?: boolean;
+  holdImage?: boolean;
 }
 
-export function RouteCard({ item, priority = false, forceFail = false }: RouteCardProps) {
+export function RouteCard({ item, priority = false, forceFail = false, holdImage = false }: RouteCardProps) {
   const { lang } = useLang();
   const [failed, setFailed] = useState(forceFail);
   const title = routeTitle(lang, item.id);
@@ -36,7 +37,7 @@ export function RouteCard({ item, priority = false, forceFail = false }: RouteCa
       to={`/routes/${item.id}`}
       className="ticket ticket-link paper grain group flex min-w-0 flex-col overflow-hidden no-underline outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <div className="relative aspect-[16/9] bg-[hsl(var(--paper-aged))]">
+      <div className="relative aspect-[16/9] bg-[hsl(var(--paper-aged))]" data-route-hero={priority ? "true" : undefined}>
         {showFail ? (
           <div
             role="img"
@@ -46,7 +47,7 @@ export function RouteCard({ item, priority = false, forceFail = false }: RouteCa
             <ImageOff aria-hidden className="h-6 w-6" />
             <span className="px-4 text-center text-[13px] font-medium">{unavailable}</span>
           </div>
-        ) : (
+        ) : holdImage ? null : (
           <img
             src={src}
             alt={title}

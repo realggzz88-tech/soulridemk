@@ -27,9 +27,24 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
   const [status, setStatus] = useState<"loading" | "ready" | "error">(seeded ? "ready" : "loading");
   const [attempt, setAttempt] = useState(0);
 
+  const holdHero = typeof document !== "undefined" && Boolean(document.getElementById("boot-routes-image"));
+
   useLayoutEffect(() => {
     document.getElementById("boot-routes")?.remove();
-    document.getElementById("boot-routes-image")?.remove();
+    const boot = document.getElementById("boot-routes-image");
+    const slot = document.querySelector("[data-route-hero]");
+    if (boot && slot) {
+      boot.className = "h-full w-full object-cover";
+      boot.style.position = "static";
+      boot.style.top = "";
+      boot.style.left = "";
+      boot.style.width = "";
+      boot.style.aspectRatio = "";
+      slot.appendChild(boot);
+    } else {
+      boot?.remove();
+    }
+    return () => document.getElementById("boot-routes-image")?.remove();
   }, []);
 
   useEffect(() => {
@@ -166,7 +181,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               <ul className={`grid grid-cols-1 gap-4 py-4 sm:grid-cols-2 md:gap-6 md:py-6 ${mapOn ? "xl:grid-cols-2" : "lg:grid-cols-3"} motion-safe:animate-fade-in`}>
                 {visible.map((item, index) => (
                   <li key={item.id}>
-                    <RouteCard item={item} priority={index === 0} forceFail={preview === "imgfail" && (index === 1 || index === 4)} />
+                    <RouteCard item={item} priority={index === 0} holdImage={index === 0 && holdHero} forceFail={preview === "imgfail" && (index === 1 || index === 4)} />
                   </li>
                 ))}
               </ul>
