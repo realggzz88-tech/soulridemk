@@ -44,7 +44,7 @@
     },
     {
       "source": "/routes",
-      "destination": "/index.html"
+      "destination": "/routes.html"
     },
     {
       "source": "/routes/central-canyon-ride",

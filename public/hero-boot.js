@@ -88,7 +88,7 @@
   if (path === "routes") {
     preloadImage(base + "img/routes/eastern-waterfalls-loop.webp");
     preloadChunk("routes");
-    var routesBoot = document.createElement("div");
+    var routesBoot = document.getElementById("boot-routes") || document.createElement("div");
     routesBoot.id = "boot-routes";
     routesBoot.innerHTML =
       "<h1>" +
@@ -98,15 +98,18 @@
         ? "The road remembers the rider who rides with heart"
         : "Патот го памети оној што вози со срце") +
       "</p>";
-    document.body.insertBefore(routesBoot, document.getElementById("root"));
-    var routesImage = document.createElement("img");
-    routesImage.id = "boot-routes-image";
-    routesImage.src = base + "img/routes/eastern-waterfalls-loop.webp";
-    routesImage.alt = "";
-    routesImage.width = 800;
-    routesImage.height = 450;
-    routesImage.setAttribute("fetchpriority", "high");
-    document.body.insertBefore(routesImage, document.getElementById("root"));
+    if (!routesBoot.parentNode) document.body.insertBefore(routesBoot, document.getElementById("root"));
+    var routesImage = document.getElementById("boot-routes-image");
+    if (!routesImage) {
+      routesImage = document.createElement("img");
+      routesImage.id = "boot-routes-image";
+      routesImage.src = base + "img/routes/eastern-waterfalls-loop.webp";
+      routesImage.alt = "";
+      routesImage.width = 800;
+      routesImage.height = 450;
+      routesImage.setAttribute("fetchpriority", "high");
+      document.body.insertBefore(routesImage, document.getElementById("root"));
+    }
   }
 
   var routeHero = {

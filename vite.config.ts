@@ -115,7 +115,17 @@ function spaFallbackPlugin(): Plugin {
       ];
       const urls = [`${origin}/`];
       for (const page of pages) {
-        const html = withMeta(shell, escapeHtml(page.title), escapeHtml(page.description), page.pagePath, page.noindex);
+        let html = withMeta(shell, escapeHtml(page.title), escapeHtml(page.description), page.pagePath, page.noindex);
+        if (page.pagePath === "/routes") {
+          html = html.replace(
+            "</head>",
+            `    <link rel="preload" as="image" href="${githubPagesBase()}img/routes/eastern-waterfalls-loop.webp" fetchpriority="high" />\n  </head>`,
+          );
+          html = html.replace(
+            '<div id="root"></div>',
+            `<div id="boot-routes"><h1>Сите рути</h1><p>Патот го памети оној што вози со срце</p></div>\n    <img id="boot-routes-image" src="${githubPagesBase()}img/routes/eastern-waterfalls-loop.webp" alt="" width="800" height="450" fetchpriority="high" />\n    <div id="root"></div>`,
+          );
+        }
         const target = path.join(dist, page.file);
         mkdirSync(path.dirname(target), { recursive: true });
         writeFileSync(target, html);
