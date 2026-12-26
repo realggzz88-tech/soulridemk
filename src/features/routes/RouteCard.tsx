@@ -21,16 +21,32 @@ interface RouteCardProps {
   item: RouteListItem;
   priority?: boolean;
   forceFail?: boolean;
-  holdImage?: boolean;
+  reuseBootPhoto?: boolean;
 }
 
-export function RouteCard({ item, priority = false, forceFail = false, holdImage = false }: RouteCardProps) {
+export function RouteCard({ item, priority = false, forceFail = false, reuseBootPhoto = false }: RouteCardProps) {
   const { lang } = useLang();
   const [failed, setFailed] = useState(forceFail);
   const title = routeTitle(lang, item.id);
   const unavailable = translate(lang, "common.photoUnavailable");
   const src = `${import.meta.env.BASE_URL}img/routes/${item.id}.webp`;
   const showFail = failed || forceFail;
+  const photo =
+    showFail || reuseBootPhoto ? null : (
+      <img
+        src={src}
+        alt={title}
+        width={800}
+        height={450}
+        decoding="async"
+        loading={priority ? "eager" : "lazy"}
+        {...(priority ? { fetchpriority: "high" } : { fetchpriority: "auto" })}
+        sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+        onError={() => setFailed(true)}
+        style={{ objectPosition: focal[item.id] ?? "50% 50%" }}
+        className="h-full w-full object-cover"
+      />
+    );
 
   return (
     <Link
@@ -47,20 +63,8 @@ export function RouteCard({ item, priority = false, forceFail = false, holdImage
             <ImageOff aria-hidden className="h-6 w-6" />
             <span className="px-4 text-center text-[13px] font-medium">{unavailable}</span>
           </div>
-        ) : holdImage ? null : (
-          <img
-            src={src}
-            alt={title}
-            width={800}
-            height={450}
-            decoding="async"
-            loading={priority ? "eager" : "lazy"}
-            {...(priority ? { fetchpriority: "high" } : { fetchpriority: "auto" })}
-            sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
-            onError={() => setFailed(true)}
-            style={{ objectPosition: focal[item.id] ?? "50% 50%" }}
-            className="h-full w-full object-cover"
-          />
+        ) : (
+          photo
         )}
       </div>
       <div className="flex flex-col gap-2 p-4">

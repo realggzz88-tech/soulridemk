@@ -181,7 +181,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               <ul className={`grid grid-cols-1 gap-4 py-4 sm:grid-cols-2 md:gap-6 md:py-6 ${mapOn ? "xl:grid-cols-2" : "lg:grid-cols-3"} motion-safe:animate-fade-in`}>
                 {visible.map((item, index) => (
                   <li key={item.id}>
-                    <RouteCard item={item} priority={index === 0} holdImage={index === 0 && holdHero} forceFail={preview === "imgfail" && (index === 1 || index === 4)} />
+                    <RouteCard item={item} priority={index === 0} reuseBootPhoto={index === 0 && holdHero} forceFail={preview === "imgfail" && (index === 1 || index === 4)} />
                   </li>
                 ))}
               </ul>
