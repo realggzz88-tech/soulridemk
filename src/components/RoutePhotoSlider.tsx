@@ -1,6 +1,6 @@
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Photo } from "@/lib/content";
@@ -22,6 +22,23 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const holdBootHero = typeof document !== "undefined" && Boolean(document.getElementById("boot-route-hero"));
+
+  useLayoutEffect(() => {
+    const boot = document.getElementById("boot-route-hero");
+    const slot = document.querySelector("[data-route-hero-slide]");
+    if (boot && slot) {
+      boot.style.position = "absolute";
+      boot.style.inset = "0";
+      boot.style.top = "0";
+      boot.style.width = "100%";
+      boot.style.height = "100%";
+      boot.style.maxHeight = "none";
+      boot.style.minHeight = "0";
+      slot.appendChild(boot);
+    }
+    return () => document.getElementById("boot-route-hero")?.remove();
+  }, []);
 
   const goToPrevious = useCallback(() => {
     if (isTransitioning) return;
@@ -68,13 +85,17 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
             "absolute inset-0 transition-all duration-[800ms] ease-out",
             index === currentIndex ? "opacity-100" : "opacity-0"
           )}
+          data-route-hero-slide={index === 0 ? "true" : undefined}
         >
-          <SmartImage
-            photo={photo.photo}
-            alt={photo.title}
-            variant="hero"
-            imgStyle={{ filter: "brightness(0.5) contrast(1.1) saturate(0.9)" }}
-          />
+          {(index === currentIndex || index === 0) && !(index === 0 && holdBootHero) && (
+            <SmartImage
+              photo={photo.photo}
+              alt={photo.title}
+              variant="hero"
+              priority={index === 0}
+              imgStyle={{ filter: "brightness(0.5) contrast(1.1) saturate(0.9)" }}
+            />
+          )}
         </div>
       ))}
 
@@ -167,10 +188,9 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
               className={cn(
                 "rounded-full transition-all duration-300",
                 index === currentIndex
-                  ? "w-6 h-2 bg-gradient-to-r from-[hsl(160_40%_40%)] to-[hsl(32_55%_50%)]"
-                  : "w-2 h-2 bg-[hsl(0_0%_100%/0.3)] hover:bg-[hsl(0_0%_100%/0.5)]"
+                  ? "h-2 w-6 bg-[#F47434]"
+                  : "h-2 w-2 bg-[#C9A66B]/70 hover:bg-[#C9A66B]"
               )}
-              style={index === currentIndex ? { boxShadow: '0 0 12px hsl(32 55% 45% / 0.5)' } : {}}
               aria-label={fill(t("carousel.goToPhoto"), { n: index + 1 })}
             />
           ))}

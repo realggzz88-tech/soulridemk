@@ -209,31 +209,14 @@ const JourneyPlanner = () => {
     const maxStops = Math.min(Math.max(Math.floor(preferences.maxDriveTime / 1.5), 2), 6);
     routeSpots = routeSpots.slice(0, maxStops);
     
-    let routeFoodStops: typeof foodDrinkStops = [];
-    if (preferences.includeFoodStops) {
-      routeFoodStops = getRouteFoodStops(startLoc.id, endLoc.id, intermediateSpotIds);
-      routeFoodStops = routeFoodStops.slice(0, Math.min(3, Math.floor(preferences.maxDriveTime / 2)));
-    }
-
-    const baseTime = 2;
-    const stopTime = routeSpots.length * 0.5;
-    const foodTime = routeFoodStops.length * 0.75;
-    const totalTime = baseTime + stopTime + foodTime;
-    
-    const estimatedTime = totalTime < 3 
-      ? `${Math.round(totalTime * 60)} minutes`
-      : `${Math.floor(totalTime)}-${Math.ceil(totalTime + 1)} hours`;
-    
-    const estimatedDistance = `${Math.round(50 + routeSpots.length * 25 + routeFoodStops.length * 10)} km`;
-
     setTimeout(() => {
       setGeneratedRoute({
         startLocation: startLoc,
         endLocation: endLoc,
         stops: routeSpots,
-        foodStops: routeFoodStops,
-        estimatedTime,
-        estimatedDistance,
+        foodStops: [],
+        estimatedTime: "",
+        estimatedDistance: "",
       });
       setIsGenerating(false);
     }, 1000);
@@ -347,7 +330,7 @@ const JourneyPlanner = () => {
               locations={macedonianLocations}
               value={startInput}
               onChange={setStartInput}
-              label="Почетна локација"
+              label={t("planner.startLabel")}
               placeholder={t("planner.startPlaceholder")}
               iconColor="hsl(140 22% 55%)"
             />
@@ -356,7 +339,7 @@ const JourneyPlanner = () => {
               locations={macedonianLocations}
               value={endInput}
               onChange={setEndInput}
-              label="Дестинација"
+              label={t("planner.endLabel")}
               placeholder={t("planner.endPlaceholder")}
               iconColor="hsl(25 40% 55%)"
             />
@@ -451,7 +434,7 @@ const JourneyPlanner = () => {
                       color: 'hsl(40 30% 80%)',
                     }}
                   >
-                    {preferences.maxDriveTime}h max
+                    {t("planner.driveHours").replace("{{n}}", String(preferences.maxDriveTime))}
                   </span>
                 </div>
                 <input
@@ -577,10 +560,8 @@ const JourneyPlanner = () => {
             {/* Stats */}
             <div className="flex flex-wrap justify-center gap-6 mb-8">
               {[
-                { icon: Clock, value: generatedRoute.estimatedTime, label: "Вкупно време" },
-                { icon: Route, value: generatedRoute.estimatedDistance, label: "Растојание" },
-                { icon: Mountain, value: `${generatedRoute.stops.length} постојки`, label: t("planner.views") },
-                { icon: Utensils, value: `${generatedRoute.foodStops.length} места`, label: "Храна и одмор" },
+                { icon: Route, value: t("home.orderOfPlaces"), label: t("map.linkedPlaces") },
+                { icon: Mountain, value: String(generatedRoute.stops.length), label: t("planner.views") },
               ].map((stat) => (
                 <div 
                   key={stat.label}
@@ -628,7 +609,7 @@ const JourneyPlanner = () => {
                   startLocation={generatedRoute.startLocation}
                   endLocation={generatedRoute.endLocation}
                   stops={generatedRoute.stops}
-                  foodStops={generatedRoute.foodStops}
+                  foodStops={[]}
                 />
               </Suspense>
             </div>

@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useLayoutEffect } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -45,6 +45,9 @@ function Frame() {
   const t = usePhrase();
   const { pathname } = useLocation();
   const gemFlow = pathname === "/suggest";
+  useLayoutEffect(() => {
+    if (pathname !== "/") document.getElementById("boot-copy")?.remove();
+  }, [pathname]);
   return (
     <div className="min-h-screen flex flex-col">
       {!gemFlow && <Navbar />}
@@ -56,7 +59,7 @@ function Frame() {
           {t("banner.backend")}
         </div>
       )}
-      <main id="main" className={gemFlow ? "flex-1" : "flex-1 pb-24 md:pb-0"}>
+      <main id="main" className={gemFlow ? "flex-1" : "flex-1 pt-14 pb-24 md:pt-16 md:pb-0"}>
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<HomePage />} />

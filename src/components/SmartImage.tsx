@@ -9,15 +9,16 @@ const FALLBACK_SRC = `${import.meta.env.BASE_URL}image-fallback.svg`;
 
 const SIZES = {
   card: "(min-width:1280px) 400px, (min-width:640px) 50vw, 100vw",
-  hero: "100vw",
-  gallery: "(min-width:1024px) 80vw, 100vw",
+  hero: "(max-width: 767px) 480px, 100vw",
+  gallery: "(max-width: 767px) 480px, (min-width:1024px) 80vw, 100vw",
   thumb: "80px",
 } as const;
 
 export type SmartImageVariant = keyof typeof SIZES;
 
 function srcSet(photo: Photo) {
-  return photo.widths.map((width) => `${variantSrc(photo, width, "webp")} ${width}w`).join(", ");
+  const widths = photo.widths.includes(480) ? photo.widths : [480, ...photo.widths.filter((size) => size !== 1600)];
+  return widths.map((size) => `${variantSrc(photo, size, "webp")} ${size}w`).join(", ");
 }
 
 function creditParts(photo: Photo) {
@@ -122,8 +123,9 @@ export function SmartImage({
         />
       ) : null}
       <picture>
+        <source media="(max-width: 767px)" srcSet={`${variantSrc(photo, 480, "webp")} 480w`} sizes="480px" />
         <img
-          src={variantSrc(photo, 800, "webp")}
+          src={variantSrc(photo, priority ? 480 : 800, "webp")}
           srcSet={srcSet(photo)}
           sizes={SIZES[variant]}
           alt={primaryAlt}

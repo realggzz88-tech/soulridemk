@@ -103,7 +103,7 @@ export function RouteFilters({ items, query, shown, onChange, defaultOpen = fals
         </MenuChip>
         <MenuChip label={`${t("routes.sort.label")}: ${t(`routes.sort.${query.sort}`)}`} className="md:ml-auto">
           {sorts.map((sort) => (
-            <label key={sort} className="flex min-h-11 cursor-pointer items-center gap-3 px-1 text-sm">
+            <label key={sort} className="flex min-h-12 cursor-pointer items-center gap-3 px-1 text-sm">
               <input
                 type="radio"
                 name="route-sort-desktop"
@@ -119,16 +119,16 @@ export function RouteFilters({ items, query, shown, onChange, defaultOpen = fals
         <button
           ref={openButtonRef}
           type="button"
-          className="inline-flex h-11 shrink-0 items-center md:hidden"
+          className="inline-flex h-12 shrink-0 items-center md:hidden"
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
           onClick={() => setSheetOpen(true)}
         >
-          <span className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-input px-3.5 text-sm font-medium">
+          <span className="inline-flex h-9 items-center gap-1.5 border border-[hsl(var(--brass)/0.55)] px-3.5 text-sm font-medium text-[hsl(var(--parchment-text))]">
             <SlidersHorizontal aria-hidden className="h-4 w-4" />
             {t("routes.filters.open")}
             {sheetCount > 0 && (
-              <span className="inline-grid h-5 min-w-5 place-items-center rounded-pill bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+              <span className="inline-grid h-5 min-w-5 place-items-center bg-[hsl(var(--paper))] px-1.5 text-xs font-bold text-[#2A1F17]">
                 {sheetCount}
               </span>
             )}
@@ -184,13 +184,13 @@ function Chip({
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex h-11 shrink-0 items-center disabled:cursor-not-allowed disabled:opacity-[0.45]"
+      className="inline-flex h-12 shrink-0 items-center disabled:cursor-not-allowed disabled:opacity-[0.45]"
     >
       <span
         className={
           pressed
-            ? "inline-flex h-9 items-center gap-1 rounded-pill border border-primary bg-primary px-3.5 text-sm font-medium text-primary-foreground"
-            : "inline-flex h-9 items-center gap-1 rounded-pill border border-input bg-transparent px-3.5 text-sm font-medium text-foreground"
+            ? "inline-flex h-9 items-center gap-1 border border-[hsl(var(--brass))] bg-[hsl(var(--paper))] px-3.5 text-sm font-medium text-[#2A1F17]"
+            : "inline-flex h-9 items-center gap-1 border border-[hsl(var(--brass)/0.55)] bg-transparent px-3.5 text-sm font-medium text-[hsl(var(--parchment-text))]"
         }
       >
         {icon}
@@ -224,7 +224,7 @@ function MenuChip({ label, children, className = "" }: { label: string; children
     <div className={`relative hidden md:block ${className}`} ref={ref}>
       <button
         type="button"
-        className="inline-flex h-11 items-center"
+        className="inline-flex h-12 items-center"
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
@@ -320,7 +320,7 @@ function FilterSheet({
           </h2>
           <button
             type="button"
-            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-lg"
+            className="ml-auto inline-flex h-12 w-12 items-center justify-center rounded-lg"
             aria-label={t("routes.filters.close")}
             onClick={onClose}
           >
@@ -365,7 +365,7 @@ function FilterSheet({
         <section className="border-b border-border px-5 py-4">
           <h3 className="mb-2 text-[15px] font-bold">{t("routes.sort.label")}</h3>
           {sorts.map((sort) => (
-            <label key={sort} className="flex min-h-11 items-center gap-3 text-[15px]">
+            <label key={sort} className="flex min-h-12 items-center gap-3 text-[15px]">
               <input
                 type="radio"
                 name="route-sort-sheet"
@@ -379,10 +379,10 @@ function FilterSheet({
         </section>
         </div>
         <div className="flex gap-2 border-t border-border bg-popover px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button type="button" className="inline-flex h-11 items-center justify-center rounded-lg border border-input px-4 text-[15px] font-semibold" onClick={onClear}>
+          <button type="button" className="inline-flex h-12 items-center justify-center rounded-lg border border-input px-4 text-[15px] font-semibold" onClick={onClear}>
             {t("routes.filters.clearShort")}
           </button>
-          <button type="button" className="inline-flex h-11 flex-1 items-center justify-center rounded-lg bg-primary px-4 text-[15px] font-semibold text-primary-foreground shadow-glow" onClick={onClose}>
+          <button type="button" className="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-primary px-4 text-[15px] font-semibold text-primary-foreground shadow-glow" onClick={onClose}>
             {plural(lang, "routes.filters.show", shown)}
           </button>
         </div>

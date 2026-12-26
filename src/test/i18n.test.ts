@@ -38,6 +38,11 @@ describe("interface translations", () => {
     const rows = leaves();
     expect(rows.length).toBeGreaterThan(40);
     for (const [key, value] of rows) {
+      if (key === "hero.alt") {
+        expect(value.mk, key).toBe("");
+        expect(value.en, key).toBe("");
+        continue;
+      }
       expect(value.mk.trim(), key).not.toBe("");
       expect(value.en.trim(), key).not.toBe("");
     }
@@ -61,7 +66,11 @@ describe("interface translations", () => {
 
   it("fails when a visible interface string is not translated", () => {
     const leftovers: string[] = [];
-    for (const file of [...filesIn(path.join(root, "src/pages")), ...filesIn(path.join(root, "src/components"))]) {
+    for (const file of [
+      ...filesIn(path.join(root, "src/pages")),
+      ...filesIn(path.join(root, "src/components")),
+      ...filesIn(path.join(root, "src/features")),
+    ]) {
       if (file.includes(".test.")) continue;
       for (const value of visibleLiterals(readFileSync(file, "utf8"))) {
         if (uncovered(value)) leftovers.push(`${path.relative(root, file)}: ${value}`);
@@ -72,7 +81,11 @@ describe("interface translations", () => {
 
   it("fails when an aria-label or photo alt is stuck in one language", () => {
     const leftovers: string[] = [];
-    for (const file of [...filesIn(path.join(root, "src/pages")), ...filesIn(path.join(root, "src/components"))]) {
+    for (const file of [
+      ...filesIn(path.join(root, "src/pages")),
+      ...filesIn(path.join(root, "src/components")),
+      ...filesIn(path.join(root, "src/features")),
+    ]) {
       if (file.includes(".test.")) continue;
       const source = readFileSync(file, "utf8");
       const relative = path.relative(root, file);

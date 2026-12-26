@@ -63,30 +63,12 @@ const StartDrivingButton = ({
         onClick={handleStartDriving}
         disabled={isLoading}
         className={cn(
-          "group relative inline-flex items-center gap-3 font-display tracking-wider transition-all duration-300 overflow-hidden",
-          isHero && [
-            "px-10 py-5 rounded-2xl text-lg",
-            "bg-gradient-to-r from-[hsl(160_35%_25%)] via-[hsl(100_30%_30%)] to-[hsl(32_60%_42%)]",
-            "text-[hsl(40_15%_96%)]",
-            "hover:scale-105 hover:shadow-[0_0_50px_hsl(32_70%_50%/0.5),0_0_100px_hsl(160_50%_40%/0.3)]",
-            "shadow-[0_4px_30px_hsl(160_40%_30%/0.4),0_0_60px_hsl(32_70%_50%/0.2),inset_0_1px_0_hsl(40_30%_80%/0.15)]",
-          ],
-          isPrimary && [
-            "px-6 py-3.5 rounded-xl text-base",
-            "bg-gradient-to-r from-earth-green to-soul-amber text-background",
-            "hover:shadow-[0_0_30px_hsl(var(--amber-soul)/0.5),0_0_60px_hsl(var(--earth-green)/0.3)]",
-            "hover:scale-105",
-          ],
-          variant === "secondary" && [
-            "px-4 py-2.5 rounded-xl text-sm",
-            "bg-soul-amber/20 border border-soul-amber/30 text-soul-amber",
-            "hover:bg-soul-amber/30 hover:shadow-[0_0_25px_hsl(var(--amber-soul)/0.4)]",
-          ],
-          "disabled:opacity-70 disabled:cursor-wait"
+          "group relative inline-flex min-h-12 items-center gap-3",
+          (isHero || isPrimary) && "btn-ember",
+          variant === "secondary" && "btn-brass",
+          "disabled:opacity-70 disabled:cursor-wait",
         )}
       >
-        {/* Shine effect on hover */}
-        <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 pointer-events-none" />
         
         {/* Motorbike-inspired icon or navigation */}
         {isLoading ? (
@@ -193,25 +175,11 @@ export const StartRouteButton = ({
         onClick={handleStartRoute}
         disabled={isLoading}
         className={cn(
-          "group relative inline-flex items-center gap-3 font-display tracking-wider transition-all duration-300 overflow-hidden",
-          isHero && [
-            "px-8 py-4 sm:px-10 sm:py-5 rounded-2xl text-base sm:text-lg",
-            "bg-gradient-to-r from-[hsl(160_35%_25%)] via-[hsl(100_30%_30%)] to-[hsl(32_60%_42%)]",
-            "text-[hsl(40_15%_96%)]",
-            "hover:scale-105 hover:shadow-[0_0_50px_hsl(32_70%_50%/0.5),0_0_100px_hsl(160_50%_40%/0.3)]",
-            "shadow-[0_4px_30px_hsl(160_40%_30%/0.4),0_0_60px_hsl(32_70%_50%/0.2),inset_0_1px_0_hsl(40_30%_80%/0.15)]",
-          ],
-          variant === "primary" && [
-            "px-6 py-3.5 rounded-xl text-base",
-            "bg-gradient-to-r from-earth-green to-soul-amber text-background",
-            "hover:shadow-[0_0_30px_hsl(var(--amber-soul)/0.5),0_0_60px_hsl(var(--earth-green)/0.3)]",
-            "hover:scale-105",
-          ],
-          "disabled:opacity-70 disabled:cursor-wait"
+          "group relative inline-flex min-h-12 items-center gap-3",
+          isHero || variant === "primary" ? "btn-ember" : "btn-brass",
+          "disabled:opacity-70 disabled:cursor-wait",
         )}
       >
-        {/* Shine effect */}
-        <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 pointer-events-none" />
         
         {isLoading ? (
           <Loader2 size={isHero ? 24 : 20} className="animate-spin relative z-10" />

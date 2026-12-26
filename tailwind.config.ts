@@ -17,6 +17,8 @@ export default {
       fontFamily: {
         ...soulrideTheme.extend.fontFamily,
         serif: ["Georgia", "serif"],
+        stamp: ['"Oswald"', "sans-serif"],
+        slab: ['"Bitter"', "serif"],
       },
       colors: {
         ...soulrideTheme.extend.colors,
@@ -45,6 +47,13 @@ export default {
           DEFAULT: legacyColor("cream-light"),
           warm: legacyColor("cream-warm"),
         },
+        leather: { DEFAULT: "hsl(var(--leather))", raised: "hsl(var(--leather-raised))" },
+        paper: { DEFAULT: "hsl(var(--paper))", aged: "hsl(var(--paper-aged))" },
+        parchment: "hsl(var(--parchment-text))",
+        brass: "hsl(var(--brass))",
+        ink: { DEFAULT: "hsl(var(--ink))", muted: "hsl(var(--ink-muted))" },
+        "ember-ink": "hsl(var(--ember-ink))",
+        "teal-ink": "hsl(var(--teal-ink))",
       },
       keyframes: {
         ...soulrideTheme.extend.keyframes,

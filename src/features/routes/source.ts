@@ -1,4 +1,5 @@
 import { getRoutes } from "@/lib/content";
+import { staticContentRoutes } from "@/lib/content/static";
 import { toRouteListItem, type RouteListItem } from "./model";
 
 /**
@@ -7,8 +8,7 @@ import { toRouteListItem, type RouteListItem } from "./model";
  * `stage2/data-layer` owns `getRoutes()`. The list UI stays on `RouteListItem`.
  * Do not import `@/data` from the list components.
  */
-export async function loadRouteList(): Promise<RouteListItem[]> {
-  const routes = await getRoutes();
+function toList(routes: Awaited<ReturnType<typeof getRoutes>>): RouteListItem[] {
   return routes.map((route, order) =>
     toRouteListItem(
       {
@@ -26,4 +26,12 @@ export async function loadRouteList(): Promise<RouteListItem[]> {
       order,
     ),
   );
+}
+
+export function bundledRouteList(): RouteListItem[] {
+  return toList(staticContentRoutes());
+}
+
+export async function loadRouteList(): Promise<RouteListItem[]> {
+  return toList(await getRoutes());
 }

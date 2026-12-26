@@ -86,7 +86,9 @@ describe("routes page", () => {
     expect(screen.queryByText("Soul Routes")).not.toBeInTheDocument();
     expect(screen.queryByText("Eastern Waterfalls Loop")).not.toBeInTheDocument();
 
-    const card = await screen.findByRole("link", { name: /Источни водопади/ });
+    const card = (await screen.findAllByRole("link", { name: /Источни водопади/ })).find((link) =>
+      link.className.includes("ticket"),
+    )!;
     expect(screen.getByText("7 рути")).toBeInTheDocument();
     expect(card).toHaveAttribute("href", "/routes/eastern-waterfalls-loop");
     expect(card.className).toMatch(/focus-visible:outline/);
@@ -110,12 +112,12 @@ describe("routes page", () => {
     );
     const easy = await screen.findByRole("button", { name: /Лесна \(1\)/ });
     expect(easy).toHaveAttribute("aria-pressed", "false");
-    expect(easy.className).toContain("h-11");
+    expect(easy.className).toContain("h-12");
     fireEvent.click(easy);
     expect(easy).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("1 од 7 рути")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Источни водопади/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Винарии на Демир Капија/ })).toBeInTheDocument();
+    expect(screen.queryAllByRole("link", { name: /Источни водопади/ }).some((link) => link.className.includes("ticket"))).toBe(false);
+    expect(screen.getAllByRole("link", { name: /Винарии на Демир Капија/ }).length).toBeGreaterThan(0);
   });
 
   it("shows the empty state and clears it", async () => {
@@ -126,7 +128,7 @@ describe("routes page", () => {
     );
     expect(await screen.findByRole("heading", { name: "Нема рути за овие филтри" })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Исчисти филтри" })[0]);
-    expect(await screen.findByRole("link", { name: /Источни водопади/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Источни водопади" })).toBeInTheDocument();
   });
 
   it("shows an error state and retries", async () => {
@@ -144,6 +146,6 @@ describe("routes page", () => {
     );
     expect(await screen.findByRole("heading", { name: "Нешто тргна наопаку" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Обиди се повторно" }));
-    expect(await screen.findByRole("link", { name: /Источни водопади/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Источни водопади" })).toBeInTheDocument();
   });
 });

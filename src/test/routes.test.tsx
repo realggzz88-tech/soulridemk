@@ -26,7 +26,7 @@ vi.mock("@/integrations/supabase/client", () => ({
  */
 async function preload(path: string) {
   if (path === "/") {
-    await import("@/components/HomeBelowFold");
+    await import("@/features/home/HomeSections");
     return import("@/pages/HomePage");
   }
   if (path === "/routes") return import("@/pages/RoutesPage");
@@ -57,9 +57,9 @@ describe("routes", () => {
 
   it("renders the home page", async () => {
     await renderAt("/");
-    expect(await screen.findByRole("heading", { name: /Заборавените/i })).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Истражи ги сите рути" })).toHaveAttribute("href", "/routes");
-    await waitFor(() => expect(document.title).toContain("Заборавените патишта"));
+    expect(await screen.findByRole("heading", { name: /Возење што/i })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Сите рути" })).toHaveAttribute("href", "/routes");
+    await waitFor(() => expect(document.title).toContain("Возење што се памети"));
   });
 
   it("renders the route catalog", async () => {
@@ -68,7 +68,7 @@ describe("routes", () => {
     expect(screen.getAllByRole("link", { name: "Рути" })[0]).toHaveAttribute("href", "/routes");
     expect(screen.getAllByRole("link", { name: "Места" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "Омилени" })[0]).toHaveAttribute("href", "/favorites");
-    expect(await screen.findByRole("link", { name: /Источни водопади/ })).toHaveAttribute(
+    expect(screen.getAllByRole("link", { name: /Источни водопади/ })[0]).toHaveAttribute(
       "href",
       "/routes/eastern-waterfalls-loop",
     );
@@ -132,7 +132,7 @@ describe("routes", () => {
 
   it("gives public pages distinct titles", async () => {
     const expected: Record<string, string> = {
-      "/": "Заборавените патишта",
+      "/": "Возење што се памети",
       "/spots": "Места за возење",
       "/spots/galicica-pass": "Превој Галичица",
       "/routes": "Рути за мотор низ Македонија",
