@@ -48,31 +48,31 @@
     },
     {
       "source": "/routes/central-canyon-ride",
-      "destination": "/index.html"
+      "destination": "/routes/central-canyon-ride.html"
     },
     {
       "source": "/routes/eastern-waterfalls-loop",
-      "destination": "/index.html"
+      "destination": "/routes/eastern-waterfalls-loop.html"
     },
     {
       "source": "/routes/northern-mountain-pass",
-      "destination": "/index.html"
+      "destination": "/routes/northern-mountain-pass.html"
     },
     {
       "source": "/routes/pelister-peaks-hike",
-      "destination": "/index.html"
+      "destination": "/routes/pelister-peaks-hike.html"
     },
     {
       "source": "/routes/prespa-hidden-shores",
-      "destination": "/index.html"
+      "destination": "/routes/prespa-hidden-shores.html"
     },
     {
       "source": "/routes/southern-winery-escape",
-      "destination": "/index.html"
+      "destination": "/routes/southern-winery-escape.html"
     },
     {
       "source": "/routes/western-lakes-tour",
-      "destination": "/index.html"
+      "destination": "/routes/western-lakes-tour.html"
     },
     {
       "source": "/signup",

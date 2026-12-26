@@ -130,14 +130,16 @@
     var heroSrc = routeHero[routeId];
     if (heroSrc) {
       preloadImage(base + heroSrc);
-      var bootHero = document.createElement("img");
-      bootHero.id = "boot-route-hero";
-      bootHero.src = base + heroSrc;
-      bootHero.alt = "";
-      bootHero.width = 480;
-      bootHero.height = 360;
-      bootHero.setAttribute("fetchpriority", "high");
-      document.body.insertBefore(bootHero, document.getElementById("root"));
+      if (!document.getElementById("boot-route-hero")) {
+        var bootHero = document.createElement("img");
+        bootHero.id = "boot-route-hero";
+        bootHero.src = base + heroSrc;
+        bootHero.alt = "";
+        bootHero.width = 480;
+        bootHero.height = 360;
+        bootHero.setAttribute("fetchpriority", "high");
+        document.body.insertBefore(bootHero, document.getElementById("root"));
+      }
     }
     preloadChunk("routeDetail");
   }

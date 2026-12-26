@@ -116,6 +116,26 @@ function spaFallbackPlugin(): Plugin {
       const urls = [`${origin}/`];
       for (const page of pages) {
         let html = withMeta(shell, escapeHtml(page.title), escapeHtml(page.description), page.pagePath, page.noindex);
+        const routeHeroes: Record<string, string> = {
+          "eastern-waterfalls-loop": "img/routes/eastern-waterfalls-loop/01-480.webp",
+          "western-lakes-tour": "img/routes/western-lakes-tour/01-480.webp",
+          "central-canyon-ride": "img/routes/central-canyon-ride/01-480.webp",
+          "northern-mountain-pass": "img/routes/northern-mountain-pass/02-480.webp",
+          "southern-winery-escape": "img/routes/southern-winery-escape/01-480.webp",
+          "pelister-peaks-hike": "img/routes/pelister-peaks-hike/02-480.webp",
+          "prespa-hidden-shores": "img/routes/prespa-hidden-shores/02-480.webp",
+        };
+        const routeHero = page.pagePath.startsWith("/routes/") ? routeHeroes[page.pagePath.slice("/routes/".length)] : "";
+        if (routeHero) {
+          html = html.replace(
+            "</head>",
+            `    <link rel="preload" as="image" href="${githubPagesBase()}${routeHero}" fetchpriority="high" />\n  </head>`,
+          );
+          html = html.replace(
+            '<script src="',
+            `<img id="boot-route-hero" src="${githubPagesBase()}${routeHero}" alt="" width="480" height="360" fetchpriority="high" />\n    <script src="`,
+          );
+        }
         if (page.pagePath === "/routes") {
           html = html.replace(
             "</head>",

@@ -98,7 +98,7 @@ export function createVercelConfig(spotIds, routeIds, imageUrls) {
     ],
     rewrites: knownSpaPaths(spotIds, routeIds).map((source) => ({
       source,
-      destination: source === "/routes" ? "/routes.html" : "/index.html",
+      destination: source === "/routes" || source.startsWith("/routes/") ? `${source}.html` : "/index.html",
     })),
     headers: [
       {
