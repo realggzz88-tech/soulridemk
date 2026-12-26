@@ -30,7 +30,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
   const holdHero = typeof document !== "undefined" && Boolean(document.getElementById("boot-routes-image"));
 
   useLayoutEffect(() => {
-    document.getElementById("boot-routes")?.remove();
+    document.querySelectorAll("#boot-routes").forEach((node) => node.remove());
     const boot = document.getElementById("boot-routes-image");
     const slot = document.querySelector("[data-route-hero]");
     if (boot && slot) {

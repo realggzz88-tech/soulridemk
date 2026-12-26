@@ -4,7 +4,7 @@ import {
   ArrowLeft, ChevronRight,
   Share2, Copy, Compass, AlertTriangle, Check, Coffee, Bed, Utensils, Eye, Info, Camera
 } from "lucide-react";
-import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo } from "react";
 import { toast } from "@/hooks/use-toast";
 import { StartRouteButton } from "@/components/StartDrivingButton";
 import RoutePhotoSlider from "@/components/RoutePhotoSlider";
@@ -36,11 +36,6 @@ const RouteDetailPage = () => {
   const [copied, setCopied] = useState(false);
 
   const [mapReady, setMapReady] = useState(false);
-
-  // Scroll to top on mount
-  useLayoutEffect(() => {
-    document.getElementById("boot-route-hero")?.remove();
-  }, [id]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });

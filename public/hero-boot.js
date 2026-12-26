@@ -86,7 +86,7 @@
   }
 
   if (path === "routes") {
-    preloadImage(base + "img/routes/eastern-waterfalls-loop.webp");
+    preloadImage(base + "img/routes/eastern-waterfalls-loop-480.webp");
     preloadChunk("routes");
     var routesBoot = document.getElementById("boot-routes") || document.createElement("div");
     routesBoot.id = "boot-routes";
@@ -103,13 +103,17 @@
     if (!routesImage) {
       routesImage = document.createElement("img");
       routesImage.id = "boot-routes-image";
-      routesImage.src = base + "img/routes/eastern-waterfalls-loop.webp";
+      routesImage.src = base + "img/routes/eastern-waterfalls-loop-480.webp";
       routesImage.alt = "";
-      routesImage.width = 800;
-      routesImage.height = 450;
+      routesImage.width = 480;
+      routesImage.height = 360;
       routesImage.setAttribute("fetchpriority", "high");
       document.body.insertBefore(routesImage, document.getElementById("root"));
     }
+    ["boot-routes", "boot-routes-image"].forEach(function (id) {
+      var nodes = document.querySelectorAll('[id="' + id + '"]');
+      for (var nodeIndex = 1; nodeIndex < nodes.length; nodeIndex += 1) nodes[nodeIndex].remove();
+    });
   }
 
   var routeHero = {

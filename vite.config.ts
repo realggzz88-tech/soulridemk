@@ -119,11 +119,11 @@ function spaFallbackPlugin(): Plugin {
         if (page.pagePath === "/routes") {
           html = html.replace(
             "</head>",
-            `    <link rel="preload" as="image" href="${githubPagesBase()}img/routes/eastern-waterfalls-loop.webp" fetchpriority="high" />\n  </head>`,
+            `    <link rel="preload" as="image" href="${githubPagesBase()}img/routes/eastern-waterfalls-loop-480.webp" fetchpriority="high" />\n  </head>`,
           );
           html = html.replace(
-            '<div id="root"></div>',
-            `<div id="boot-routes"><h1>Сите рути</h1><p>Патот го памети оној што вози со срце</p></div>\n    <img id="boot-routes-image" src="${githubPagesBase()}img/routes/eastern-waterfalls-loop.webp" alt="" width="800" height="450" fetchpriority="high" />\n    <div id="root"></div>`,
+            '<script src="',
+            `<div id="boot-routes"><h1>Сите рути</h1><p>Патот го памети оној што вози со срце</p></div>\n    <img id="boot-routes-image" src="${githubPagesBase()}img/routes/eastern-waterfalls-loop-480.webp" alt="" width="480" height="360" fetchpriority="high" />\n    <script src="`,
           );
         }
         const target = path.join(dist, page.file);
@@ -254,7 +254,7 @@ function fontPreloadPlugin(): Plugin {
         for (const name of readdirSync(dir)) {
           const full = path.join(dir, name);
           if (statSync(full).isDirectory()) walk(full);
-          else if (name.endsWith(".html")) inject(full);
+          else if (name.endsWith(".html") && !full.includes(`${path.sep}routes`) && name !== "routes.html") inject(full);
         }
       };
       walk(dist);
