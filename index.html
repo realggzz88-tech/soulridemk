@@ -34,7 +34,16 @@
       .vintage-boot-map .twine{stroke:#B8410F}
       .vintage-boot-map .twine-dash{stroke:#F47434;stroke-dasharray:4 4}
       #boot-route-hero{position:absolute;top:56px;left:0;z-index:2;display:block;width:100%;height:50vh;min-height:350px;max-height:500px;object-fit:cover;background:#120F0D}
-      #boot-signup{position:absolute;top:120px;left:0;right:0;z-index:2;display:flex;justify-content:center;padding:0 16px;background:transparent}
+      #boot-signup{display:flex;flex-direction:column;align-items:center;padding:88px 16px 16px;background:#120F0D;color:#D6C3A5}
+      #boot-signup[hidden]{display:none}
+      #boot-signup h1{margin:0 0 8px;max-width:28rem;text-align:center;font:700 30px/1.15 Oswald,"Arial Narrow",sans-serif;color:#fff}
+      #boot-signup .boot-lead{margin:0 0 24px;font:500 20px/1.2 Caveat,cursive;color:#C9A66B}
+      #boot-signup .passport-book{width:min(311px,100%);min-height:220px;padding:28px 22px;border-radius:10px;background:#1B1613;color:#D6C3A5}
+      #boot-signup .passport-title{margin:0;font:700 22px/1.1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#D6C3A5}
+      #boot-routes{position:absolute;top:72px;left:16px;right:16px;z-index:2;background:#120F0D}
+      #boot-routes h1{margin:0;font:700 36px/1.05 Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;color:#F8F5F1}
+      #boot-routes p{margin:6px 0 0;font:500 22px/1.2 Caveat,cursive;color:#C9A66B}
+      #boot-routes-image{position:absolute;top:280px;left:16px;z-index:2;display:block;width:calc(100% - 32px);aspect-ratio:16/9;object-fit:cover;background:#E4D5B8}
       @media (min-width:1280px){
         .vintage-boot{display:grid;grid-template-columns:5fr 7fr;gap:32px;max-width:1280px;margin:0 auto;padding:96px 32px;align-items:center}
         .vintage-boot h1,.vintage-boot-actions{grid-column:1}
@@ -57,6 +66,25 @@
       </div>
     </div>
     <script src="%BASE_URL%hero-boot.js"></script>
+    <div id="boot-signup">
+      <h1>Приклучи се на возењето</h1>
+      <p class="boot-lead">Започни го твоето патување со душа</p>
+      <div class="passport-book leather">
+        <p class="passport-title">ПАСОШ НА ВОЗАЧ</p>
+        <p class="vintage-note" style="margin-top:8px;color:#D6C3A5">Твоето патување. Твоите печати.</p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px">
+          <span class="stamp">ОХРИД</span><span class="stamp">МАВРОВО</span><span class="stamp">МАТКА</span><span class="stamp">ПЕЛИСТЕР</span><span class="stamp">КОКИНО</span>
+        </div>
+      </div>
+      <p id="boot-signup-note" style="margin:16px 0 0;max-width:311px;text-align:center;color:#D6C3A5;font:400 16px/1.45 Bitter,Georgia,serif">Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.</p>
+    </div>
+    <script>
+      (function () {
+        var boot = document.getElementById("boot-signup");
+        if (!boot) return;
+        if (!/\/signup\/?$/.test(location.pathname)) boot.remove();
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

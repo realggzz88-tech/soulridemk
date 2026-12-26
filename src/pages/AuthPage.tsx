@@ -56,9 +56,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
     setIsLogin(mode === "login");
   }, [mode]);
 
-  useLayoutEffect(() => {
-    document.getElementById("boot-signup")?.remove();
-  }, []);
+  const bootPassport = typeof document !== "undefined" && Boolean(document.getElementById("boot-signup"));
 
   const validateForm = () => {
     try {
@@ -171,23 +169,24 @@ const AuthPage = ({ mode }: AuthPageProps) => {
       />
       
       <div className="relative z-10 w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1
-            className="text-3xl sm:text-4xl font-bold tracking-tight mb-3"
-            style={{ color: 'hsl(0 0% 100%)' }}
-          >
-            {isLogin ? t("auth.loginTitle") : t("auth.signupTitle")}
-          </h1>
-          <p
-            className="text-xl font-script"
-            style={{ color: 'hsl(30 15% 60%)' }}
-          >
-            {isLogin ? t("auth.loginLead") : t("auth.signupLead")}
-          </p>
-        </div>
+        {!(bootPassport && !isLogin) && (
+          <div className="text-center mb-8">
+            <h1
+              className="text-3xl sm:text-4xl font-bold tracking-tight mb-3"
+              style={{ color: 'hsl(0 0% 100%)' }}
+            >
+              {isLogin ? t("auth.loginTitle") : t("auth.signupTitle")}
+            </h1>
+            <p
+              className="text-xl font-script"
+              style={{ color: 'hsl(30 15% 60%)' }}
+            >
+              {isLogin ? t("auth.loginLead") : t("auth.signupLead")}
+            </p>
+          </div>
+        )}
 
-        {!isLogin && (
+        {!isLogin && !bootPassport && (
           <div className="mb-6 leather-panel grain p-4">
             <PassportBook />
             <p className="vintage-body mt-4 text-center" style={{ color: "hsl(var(--parchment-text))" }}>

@@ -61,6 +61,25 @@
   if (path === "routes") {
     preloadImage(base + "img/routes/eastern-waterfalls-loop.webp");
     preloadChunk("routes");
+    var routesBoot = document.createElement("div");
+    routesBoot.id = "boot-routes";
+    routesBoot.innerHTML =
+      "<h1>" +
+      (lang === "en" ? "All routes" : "Сите рути") +
+      "</h1><p>" +
+      (lang === "en"
+        ? "The road remembers the rider who rides with heart"
+        : "Патот го памети оној што вози со срце") +
+      "</p>";
+    document.body.insertBefore(routesBoot, document.getElementById("root"));
+    var routesImage = document.createElement("img");
+    routesImage.id = "boot-routes-image";
+    routesImage.src = base + "img/routes/eastern-waterfalls-loop.webp";
+    routesImage.alt = "";
+    routesImage.width = 800;
+    routesImage.height = 450;
+    routesImage.setAttribute("fetchpriority", "high");
+    document.body.insertBefore(routesImage, document.getElementById("root"));
   }
 
   var routeHero = {
@@ -93,15 +112,28 @@
     preloadChunk("auth");
   }
 
-  if (path === "signup") {
-    var passport = document.createElement("div");
-    passport.id = "boot-signup";
-    passport.innerHTML =
-      '<div class="passport-book leather grain"><p class="passport-title">' +
-      (lang === "en" ? "RIDER PASSPORT" : "ПАСОШ НА ВОЗАЧ") +
-      '</p><p class="vintage-note" style="margin-top:8px;color:#D6C3A5">' +
-      (lang === "en" ? "Your journey. Your stamps." : "Твоето патување. Твоите печати.") +
-      "</p></div>";
-    document.body.insertBefore(passport, document.getElementById("root"));
+  var signupBoot = document.getElementById("boot-signup");
+  if (path === "signup" && signupBoot) {
+    var heading = signupBoot.querySelector("h1");
+    var lead = signupBoot.querySelector(".boot-lead");
+    if (heading) heading.textContent = lang === "en" ? "Join the ride" : "Приклучи се на возењето";
+    if (lead) lead.textContent = lang === "en" ? "Start your journey with soul" : "Започни го твоето патување со душа";
+    var title = signupBoot.querySelector(".passport-title");
+    var subtitle = signupBoot.querySelector(".vintage-note");
+    if (title) title.textContent = lang === "en" ? "RIDER PASSPORT" : "ПАСОШ НА ВОЗАЧ";
+    if (lang === "en") {
+      var stamps = signupBoot.querySelectorAll(".stamp");
+      var names = ["OHRID", "MAVROVO", "MATKA", "PELISTER", "KOKINO"];
+      stamps.forEach(function (stamp, index) { stamp.textContent = names[index] || stamp.textContent; });
+    }
+    if (subtitle) subtitle.textContent = lang === "en" ? "Your journey. Your stamps." : "Твоето патување. Твоите печати.";
+    var note = document.getElementById("boot-signup-note");
+    if (note) {
+      note.textContent =
+        lang === "en"
+          ? "Every account gets a vintage rider passport. Collect stamps from the places you ride."
+          : "Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.";
+    }
+    signupBoot.hidden = false;
   }
 })();

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CircleAlert, RefreshCw, Route, Search } from "lucide-react";
 import { useLang } from "@/features/shell/lang";
@@ -26,6 +26,11 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
   const [items, setItems] = useState<RouteListItem[] | null>(seeded);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(seeded ? "ready" : "loading");
   const [attempt, setAttempt] = useState(0);
+
+  useLayoutEffect(() => {
+    document.getElementById("boot-routes")?.remove();
+    document.getElementById("boot-routes-image")?.remove();
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
