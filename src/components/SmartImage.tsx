@@ -123,6 +123,7 @@ export function SmartImage({
         />
       ) : null}
       <picture>
+        <source media="(max-width: 767px)" srcSet={`${variantSrc(photo, 480, "webp")} 480w`} sizes="480px" />
         <img
           src={variantSrc(photo, priority ? 480 : 800, "webp")}
           srcSet={srcSet(photo)}
