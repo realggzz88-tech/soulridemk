@@ -136,6 +136,9 @@ function spaFallbackPlugin(): Plugin {
             `<img id="boot-route-hero" src="${githubPagesBase()}${routeHero}" alt="" width="480" height="360" fetchpriority="high" />\n    <script src="`,
           );
         }
+        if (page.pagePath === "/signup") {
+          html = html.replace('<div id="boot-signup" hidden>', '<div id="boot-signup">');
+        }
         if (page.pagePath === "/routes") {
           html = html.replace(
             "</head>",

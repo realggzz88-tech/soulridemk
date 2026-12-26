@@ -76,7 +76,7 @@
     },
     {
       "source": "/signup",
-      "destination": "/index.html"
+      "destination": "/signup.html"
     },
     {
       "source": "/spots",
