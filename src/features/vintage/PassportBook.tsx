@@ -10,25 +10,60 @@ export const PASSPORT_STAMPS = [
   { id: "kokino", mk: "КОКИНО", en: "KOKINO", nameMk: "Кокино", nameEn: "Kokino", shape: "circle", tone: "ember", rot: -5, art: "sun" },
 ] as const;
 
-function StampArt({ art }: { art: (typeof PASSPORT_STAMPS)[number]["art"] }) {
+export function StampArt({ art }: { art: (typeof PASSPORT_STAMPS)[number]["art"] }) {
   if (art === "waves") {
-    return <path d="M6 24 C12 16, 18 30, 24 22 C30 14, 36 28, 42 20 M8 32 C14 26, 20 36, 26 30 C32 24, 38 34, 42 28" fill="none" stroke="currentColor" strokeWidth="2.6" />;
+    return (
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <path d="M4 28 L12 16 L18 24 L26 12 L34 22 L44 14" />
+        <path d="M8 32 C14 28, 18 34, 24 30 C30 26, 34 33, 42 29" />
+        <path d="M6 37 C13 33, 18 39, 25 35 C32 31, 36 38, 43 34" />
+      </g>
+    );
   }
   if (art === "pine") {
-    return <path d="M24 6 L34 20 H14 Z M24 16 L36 32 H12 Z M24 32 V40" fill="none" stroke="currentColor" strokeWidth="2.6" />;
+    return (
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M16 8 L22 18 H10 Z M16 16 L24 28 H8 Z M16 28 V36" />
+        <path d="M32 6 L38 16 H26 Z M32 14 L40 28 H24 Z M32 28 V36" />
+        <path d="M6 38 H42" />
+      </g>
+    );
   }
   if (art === "canyon") {
-    return <path d="M8 36 L16 10 L24 26 L32 8 L40 36" fill="none" stroke="currentColor" strokeWidth="2.6" />;
+    return (
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M4 38 L12 8 L18 22 L22 38" />
+        <path d="M44 38 L36 6 L30 20 L26 38" />
+        <path d="M18 34 C22 30, 26 36, 30 32" />
+      </g>
+    );
   }
   if (art === "peak") {
-    return <path d="M6 36 L18 12 L26 24 L34 8 L44 36" fill="none" stroke="currentColor" strokeWidth="2.6" />;
+    return (
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M3 38 L14 14 L22 26 L30 8 L45 38" />
+        <path d="M14 14 L18 22 M30 8 L34 18" />
+        <path d="M8 38 H42" />
+      </g>
+    );
   }
   return (
-    <g fill="none" stroke="currentColor" strokeWidth="2.6">
-      <circle cx="24" cy="16" r="7" />
-      <path d="M24 4 V1 M24 31 V28 M12 16 H8 M40 16 H36" />
-      <path d="M10 38 H18 L22 34 H30 L34 38 H40" />
+    <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <circle cx="24" cy="14" r="6" />
+      <path d="M24 3 V6 M24 22 V25 M13 14 H16 M32 14 H35 M16 7 L18 9 M32 7 L30 9" />
+      <path d="M10 38 V28 H16 V38 M20 38 V24 H27 V38 M31 38 V30 H38 V38" />
+      <path d="M6 38 H42" />
     </g>
+  );
+}
+
+export function PassportEmblem() {
+  return (
+    <svg className="leather-wallet__emboss" viewBox="0 0 88 48" aria-hidden="true">
+      <path d="M4 38 L22 14 L34 28 L48 8 L68 38" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="74" cy="30" r="10" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M74 18 L77 28 L74 26 L71 28 Z" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -51,12 +86,7 @@ export function PassportBook({
       {preview ? <p className="leather-wallet__preview">{t("passport.preview")}</p> : null}
       <div className="leather-wallet__spread">
         <div className="leather-wallet__cover">
-          <svg className="leather-wallet__emboss" viewBox="0 0 88 48" aria-hidden="true">
-            <path d="M4 36 L22 12 L34 28 L46 8 L64 36" fill="none" stroke="currentColor" strokeWidth="2" />
-            <circle cx="70" cy="34" r="6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <circle cx="82" cy="34" r="6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M70 34 L76 22 H82 L84 34" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
+          <PassportEmblem />
           <p className="passport-title">{t("passport.cover")}</p>
           <p className="vintage-note">{t("passport.subtitle")}</p>
           <p className={`leather-wallet__owner${ownerName ? "" : " leather-wallet__owner--blank"}`}>

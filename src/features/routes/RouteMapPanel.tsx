@@ -17,8 +17,8 @@ export function RouteMapPanel({
   const spots = staticContentSpots();
 
   const pins: MapPin[] = routes.flatMap((route) => {
-    const startSlug = route.stops[0]?.spotSlug;
-    const start = spots.find((spot) => spot.slug === startSlug);
+    const endSlug = route.stops[route.stops.length - 1]?.spotSlug;
+    const start = spots.find((spot) => spot.slug === endSlug);
     if (!start) return [];
     const title = routeText(route.slug, lang, bundledRoute(route)).title;
     return [

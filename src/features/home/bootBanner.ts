@@ -90,6 +90,8 @@ export function enhanceBootBanner(
     }
   }
 
+  map.querySelector(".boot-x-marks")?.remove();
+
   if (!map.querySelector(".ink-trail")) {
     const ns = "http://www.w3.org/2000/svg";
     for (const route of routes) {
@@ -97,6 +99,7 @@ export function enhanceBootBanner(
         const spot = spots.find((item) => item.id === id);
         return spot ? [projectPoint(spot.coordinates.lat, spot.coordinates.lng)] : [];
       });
+      if (projected.length < 2) continue;
       const d = sagPath(projected);
       if (!d) continue;
       const path = document.createElementNS(ns, "path");
@@ -158,13 +161,13 @@ export function enhanceBootBanner(
     for (const item of placed) {
       const pin = document.createElement("a");
       pin.href = `${import.meta.env.BASE_URL}spots/${item.spot.id}`.replace(/\/{2,}/g, "/");
-      pin.className = "pushpin treasure-x";
+      pin.className = `pushpin treasure-x ${item.x > MAP_WIDTH * 0.52 ? "treasure-x--left" : "treasure-x--right"}`;
       pin.dataset.pin = item.id;
       pin.setAttribute("aria-label", spotText(item.spot.id, lang, item.spot).title);
       pin.style.left = `${(item.x / MAP_WIDTH) * 100}%`;
       pin.style.top = `${(item.y / MAP_HEIGHT) * 100}%`;
       pin.className = "pushpin treasure-x";
-      pin.innerHTML = '<span class="pushpin__label"></span>';
+      pin.innerHTML = '<span class="treasure-x__mark" aria-hidden="true">X</span><span class="pushpin__label"></span>';
       const label = pin.querySelector(".pushpin__label");
       if (label) label.textContent = spotText(item.spot.id, lang, item.spot).title;
       canvas.appendChild(pin);

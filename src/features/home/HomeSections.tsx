@@ -25,7 +25,7 @@ const ROOM_SEED = [
 
 function PatchMotif({ motif }: { motif: (typeof ROOM_SEED)[number]["motif"] }) {
   if (motif === "compass") {
-    return <CompassRose size={36} />;
+    return <CompassRose size={36} className="club-compass" />;
   }
   if (motif === "lake") {
     return (
@@ -183,8 +183,11 @@ export function HomeSections() {
                   places={builderPins.map((pin) => ({ id: pin.id, href: pin.href, label: pin.label }))}
                 />
               </div>
-              <div className="xl:col-span-5">
-                <button type="button" className="btn-ember" onClick={() => setBuilderOpen(true)}>
+              <div className="paper grain flex min-h-[180px] flex-col justify-center gap-4 p-5 xl:col-span-5">
+                <p className="vintage-body" style={{ color: "#2A1F17" }}>
+                  {t("home.builderBody")}
+                </p>
+                <button type="button" className="btn-ember self-start" onClick={() => setBuilderOpen(true)}>
                   {t("home.builderStart")}
                 </button>
               </div>
@@ -266,7 +269,7 @@ export function HomeSections() {
                 <Link
                   key={route.id}
                   to={`/routes/${route.id}`}
-                  className="ticket paper grain flex min-h-[48px] flex-col gap-3 p-4 no-underline md:flex-row"
+                  className="ticket paper grain flex min-h-[48px] flex-col items-stretch gap-3 p-4 no-underline md:flex-row"
                 >
                   <div className="flex-1">
                     <Stamp rotate={-2}>{t("home.fromRoute")}</Stamp>

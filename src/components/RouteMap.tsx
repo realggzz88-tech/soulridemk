@@ -247,56 +247,63 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
   }, [spots, userLocation, lang, t]);
 
   return (
-    <div
-      className={cn("vintage-map leather-frame relative overflow-hidden", isFullscreen && "fixed inset-2 z-50 sm:inset-4")}
-    >
-      {isMapLoading && <MapLoadingSpinner message={t("map.loadingRoute")} />}
-
-      <div
-        ref={mapContainerRef}
-        className={cn("w-full", isFullscreen ? "h-full" : "h-[320px] sm:h-[420px] md:h-[520px]")}
-        style={{ background: "#EFE3CC" }}
-        role="group"
-        aria-label={routeTitle}
-      />
-
+    <div>
       {!moveEnabled && (
-        <button
-          type="button"
-          className="btn-ember absolute left-3 top-3 z-[400]"
-          onClick={() => setMoveEnabled(true)}
-        >
-          {t("map.tapToMove")}
-        </button>
+        <p className="route-map-note">{t("map.tapToMove")}</p>
       )}
+      <div
+        className={cn("vintage-map relative overflow-hidden", isFullscreen && "fixed inset-2 z-50 sm:inset-4")}
+      >
+        {isMapLoading && <MapLoadingSpinner message={t("map.loadingRoute")} />}
 
-      <div className="absolute right-3 top-3 z-[400] flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={getUserLocation}
-          disabled={isLocating}
-          aria-label={locationButtonLabel}
-          className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#8C6A3A] bg-[#EFE3CC] px-3 text-sm text-[#2A1F17]"
-        >
-          {isLocating ? <Loader2 size={16} className="animate-spin" /> : locationStatus === "success" ? <Navigation size={16} /> : <Compass size={16} />}
-          <span className="hidden font-medium sm:inline">
-            {isLocating ? t("map.locating") : locationStatus === "success" ? t("map.located") : t("map.useLocation")}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-[#8C6A3A] bg-[#EFE3CC] text-[#2A1F17]"
-        >
-          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-        </button>
-      </div>
+        <p className="route-map-cartouche">{routeTitle}</p>
 
-      <div className="pointer-events-none absolute bottom-12 left-3 z-[400] opacity-90" aria-hidden="true">
-        <CompassRose size={88} />
+        <div
+          ref={mapContainerRef}
+          className={cn("w-full", isFullscreen ? "h-full" : "h-[320px] sm:h-[420px] md:h-[520px]")}
+          style={{ background: "#EFE3CC" }}
+          role="group"
+          aria-label={routeTitle}
+        />
+
+        {!moveEnabled && (
+          <button
+            type="button"
+            className="btn-ember absolute left-3 top-16 z-[400]"
+            onClick={() => setMoveEnabled(true)}
+          >
+            {t("map.tapToMove")}
+          </button>
+        )}
+
+        <div className="absolute right-4 top-16 z-[400] flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={getUserLocation}
+            disabled={isLocating}
+            aria-label={locationButtonLabel}
+            className="inline-flex min-h-12 items-center gap-2 border border-[#3B2416] bg-[#F6E7C4] px-3 text-sm text-[#2A1F17]"
+          >
+            {isLocating ? <Loader2 size={16} className="animate-spin" /> : locationStatus === "success" ? <Navigation size={16} /> : <Compass size={16} />}
+            <span className="hidden font-medium sm:inline">
+              {isLocating ? t("map.locating") : locationStatus === "success" ? t("map.located") : t("map.useLocation")}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
+            className="inline-flex h-12 w-12 items-center justify-center border border-[#3B2416] bg-[#F6E7C4] text-[#2A1F17]"
+          >
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
+        </div>
+
+        <div className="map-compass-leaflet opacity-90" aria-hidden="true">
+          <CompassRose size={72} />
+        </div>
+        <div className="physical-map__folds" aria-hidden="true" />
       </div>
-      <div className="physical-map__folds" aria-hidden="true" />
     </div>
   );
 };

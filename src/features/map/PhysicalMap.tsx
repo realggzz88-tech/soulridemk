@@ -54,8 +54,14 @@ export function PhysicalMap({
           <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#E4C98A" />
           <ellipse cx="168" cy="168" rx="54" ry="42" fill="#C4A06A" opacity="0.22" />
           <ellipse cx="820" cy="210" rx="70" ry="48" fill="#A67C4A" opacity="0.16" />
+          <ellipse cx="120" cy="700" rx="46" ry="28" fill="#A67C4A" opacity="0.14" />
           <circle cx="210" cy="560" r="38" fill="none" stroke="#8A5A32" strokeOpacity="0.28" strokeWidth="7" />
           <circle cx="760" cy="150" r="26" fill="none" stroke="#8A5A32" strokeOpacity="0.22" strokeWidth="5" />
+          <g stroke="#8A5A32" strokeOpacity="0.16" strokeWidth="1">
+            {Array.from({ length: 18 }, (_, index) => (
+              <line key={`hatch-${index}`} x1={40 + index * 18} y1="760" x2={90 + index * 18} y2="700" />
+            ))}
+          </g>
           {Array.from({ length: 16 }, (_, index) => {
             const angle = (index * Math.PI) / 8;
             const cx = 820;
@@ -98,6 +104,7 @@ export function PhysicalMap({
           ))}
           {twine.map((line) => {
             const projected = line.points.map((point) => projectPoint(point.lat, point.lng));
+            if (projected.length < 2) return null;
             const d = sagPath(projected);
             return <path key={line.id} className="ink-trail" d={d} />;
           })}
@@ -111,10 +118,9 @@ export function PhysicalMap({
               {subtitle ?? (lang === "en" ? "Map of the roads" : "Карта на патиштата")}
             </text>
           </g>
-          <g transform="translate(268 48)" fill="none" stroke="#3B2416" strokeWidth="1.6">
-            <circle cx="8" cy="16" r="6" />
-            <circle cx="28" cy="16" r="6" />
-            <path d="M8 16 L16 6 H24 L28 16 M16 6 L14 16" />
+          <g transform="translate(268 42)" fill="none" stroke="#3B2416" strokeWidth="1.4">
+            <circle cx="16" cy="16" r="14" />
+            <path d="M16 4 L19 14 L16 12 L13 14 Z" fill="#3B2416" />
           </g>
         </svg>
         <div className="physical-map__folds" aria-hidden="true" />
@@ -130,7 +136,7 @@ export function PhysicalMap({
             <Link
               key={pin.id}
               to={pin.href}
-              className={`pushpin treasure-x ${pin.selected ? "pushpin--teal" : ""}`}
+              className={`pushpin treasure-x ${point.x > MAP_WIDTH * 0.52 ? "treasure-x--left" : "treasure-x--right"} ${pin.selected ? "pushpin--teal" : ""}`}
               style={{
                 left: `${(point.x / MAP_WIDTH) * 100}%`,
                 top: `${(point.y / MAP_HEIGHT) * 100}%`,

@@ -227,7 +227,7 @@ export const ui = {
     builderStart: { mk: "Започни", en: "Start" },
     viewRoute: { mk: "Види ја рутата", en: "View route" },
     nearbySight: { mk: "Поглед на рутата", en: "Sight on the route" },
-    seasonTitle: { mk: "3 тури во сезона", en: "3 tours in season" },
+    seasonTitle: { mk: "Тури во сезона", en: "Tours in season" },
     seasonBody: { mk: "Рути што сега се во вистинско време.", en: "Routes that are at their best right now." },
     seasonWinter: {
       mk: "Зимски месеци: само {{n}} тури се во сезона. Другите доаѓаат наскоро.",
