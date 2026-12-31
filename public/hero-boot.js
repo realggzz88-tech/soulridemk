@@ -41,9 +41,11 @@
     var bootNote = passportBoot.querySelector(".vintage-note");
     if (bootTitle) bootTitle.textContent = "RIDER PASSPORT";
     if (bootNote) bootNote.textContent = "Your journey. Your stamps.";
-    var bootStamps = passportBoot.querySelectorAll(".stamp");
+    var bootStamps = passportBoot.querySelectorAll(".ink-stamp span");
+    var bootStates = passportBoot.querySelectorAll(".ink-stamp small");
     ["OHRID", "MAVROVO", "MATKA", "PELISTER", "KOKINO"].forEach(function (name, index) {
       if (bootStamps[index]) bootStamps[index].textContent = name;
+      if (bootStates[index]) bootStates[index].textContent = "not stamped yet";
     });
   } else if (passportBoot && path !== "profile") {
     passportBoot.remove();
