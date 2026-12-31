@@ -309,8 +309,13 @@ const ProfilePage = () => {
     <Seo title={seoLine(lang, profileSeo.title)} description={seoLine(lang, profileSeo.description)} path={profileSeo.path} noindex />
   );
 
+  const [bootPassport, setBootPassport] = useState(
+    () => typeof document !== "undefined" && Boolean(document.getElementById("boot-passport")),
+  );
+
   useLayoutEffect(() => {
-    if (user) document.getElementById("boot-passport")?.remove();
+    document.getElementById("boot-passport")?.remove();
+    setBootPassport(false);
   }, [user]);
 
   if (loading) {
@@ -323,7 +328,6 @@ const ProfilePage = () => {
   }
 
   if (!user || !profile) {
-    const bootPassport = typeof document !== "undefined" && Boolean(document.getElementById("boot-passport"));
     return (
       <div className="vintage-page passport-page pb-24 md:pb-12">
         {pageSeo}

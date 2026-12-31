@@ -1,4 +1,4 @@
-import { projectPoint } from "./macedonia-paths";
+import { mapPoint } from "./macedonia-paths";
 
 export const RANGES = [
   { id: "shar", lat: 42.0, lng: 20.8, mk: "Шар Планина", en: "Šar Mountains" },
@@ -14,9 +14,9 @@ export const LAKE_LABELS = [
 ] as const;
 
 export function rangeMarks(lang: string) {
-  return RANGES.map((range) => ({ ...range, label: lang === "en" ? range.en : range.mk, ...projectPoint(range.lat, range.lng) }));
+  return RANGES.map((range) => ({ ...range, label: lang === "en" ? range.en : range.mk, ...mapPoint(range.lat, range.lng) }));
 }
 
 export function lakeMarks(lang: string) {
-  return LAKE_LABELS.map((lake) => ({ ...lake, label: lang === "en" ? lake.en : lake.mk, ...projectPoint(lake.lat, lake.lng) }));
+  return LAKE_LABELS.map((lake) => ({ ...lake, label: lang === "en" ? lake.en : lake.mk, ...mapPoint(lake.lat, lake.lng) }));
 }

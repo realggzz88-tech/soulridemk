@@ -21,14 +21,9 @@ const mapFrame = "h-56 sm:h-64 md:h-80";
 const SpotsPage = () => {
   const t = usePhrase();
   const spots = useUiSpots();
-  const bootTitle = typeof document !== "undefined" && document.getElementById("boot-spots-title");
   useLayoutEffect(() => {
-    const title = document.getElementById("boot-spots-title");
-    if (title) title.textContent = t("spots.title");
-    return () => {
-      document.getElementById("boot-spots-title")?.remove();
-    };
-  }, [t]);
+    document.querySelectorAll("#boot-spots-title").forEach((node) => node.remove());
+  }, []);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -74,13 +69,9 @@ const SpotsPage = () => {
             </span>
           </div>
 
-          {bootTitle ? (
-            <div className="mb-4 h-12 sm:h-14 md:h-16" aria-hidden="true" />
-          ) : (
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4" style={{ color: "hsl(0 0% 100%)" }}>
-              {t("spots.title")}
-            </h1>
-          )}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4" style={{ color: "hsl(0 0% 100%)" }}>
+            {t("spots.title")}
+          </h1>
 
           <p className="text-lg max-w-2xl mx-auto mb-2 font-script" style={{ color: "hsl(30 15% 65%)" }}>
             {t("spots.tagline")}

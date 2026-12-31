@@ -99,7 +99,11 @@ export function PassportBook({
       <div className="leather-wallet__spread">
         <div className="leather-wallet__cover">
           <PassportEmblem />
-          <p className="passport-title">{t("passport.cover")}</p>
+          {preview ? (
+            <p className="passport-title">{t("passport.cover")}</p>
+          ) : (
+            <h1 className="passport-title">{t("passport.cover")}</h1>
+          )}
           <p className="vintage-note">{t("passport.subtitle")}</p>
           <p className={`leather-wallet__owner${ownerName ? "" : " leather-wallet__owner--blank"}`}>
             {ownerName ?? ""}

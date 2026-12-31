@@ -479,44 +479,28 @@
 .treasure-x .pushpin__label {
   z-index: 1;
   opacity: 1;
-  top: calc(50% + var(--label-shift, 0px));
+  left: calc(100% + 8px);
+  top: 50%;
+  right: auto;
   bottom: auto;
-  max-width: 132px;
-  white-space: normal;
+  max-width: none;
+  white-space: nowrap;
   font-family: "Caveat", cursive;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.05;
   background: #f6e7c4;
   border: 1px solid #3b2a1c;
   color: #2a1f17;
-  transform: translateY(-50%);
+  transform: none;
 }
 
-.treasure-x--right .pushpin__label {
-  left: calc(100% + 6px);
-  right: auto;
-}
-
-.treasure-x--left .pushpin__label {
-  left: auto;
-  right: calc(100% + 6px);
-}
-
+.treasure-x--left .pushpin__label,
+.treasure-x--right .pushpin__label,
 .treasure-x--above .pushpin__label,
 .treasure-x--below .pushpin__label {
-  left: 50%;
   right: auto;
-  transform: translateX(-50%);
-}
-
-.treasure-x--above .pushpin__label {
-  top: auto;
-  bottom: calc(100% + 4px + var(--label-shift, 0px));
-}
-
-.treasure-x--below .pushpin__label {
-  top: calc(100% + 4px + var(--label-shift, 0px));
   bottom: auto;
+  transform: none;
 }
 
 @media (max-width: 767px) {
@@ -578,11 +562,11 @@
 
 .map-compass {
   position: absolute;
-  right: 3%;
-  bottom: 7%;
-  top: auto;
+  right: 2%;
+  top: 3%;
+  bottom: auto;
   z-index: 3;
-  width: 16%;
+  width: 12%;
   opacity: 0.92;
   pointer-events: none;
 }
@@ -935,7 +919,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  overflow: hidden;
+  overflow: visible;
   border: 2px dashed currentColor;
   box-shadow:
     inset 0 0 0 1.5px currentColor,
@@ -956,9 +940,10 @@
   flex: 0 0 auto;
 }
 
-.ink-stamp svg {
-  opacity: 0.48;
-  filter: saturate(0.25);
+.ink-stamp:not(.ink-stamp--earned) svg {
+  opacity: 1;
+  filter: none;
+  color: #6b3a22;
 }
 
 .ink-stamp span {
@@ -968,9 +953,10 @@
 
 .ink-stamp span {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: clip;
+  overflow: visible;
   white-space: nowrap;
+  font-size: 9px;
+  letter-spacing: 0;
 }
 
 .ink-stamp--earned {
@@ -1132,17 +1118,17 @@ body:has(#boot-passport) #main {
 
 .physical-map__canvas .physical-map__credit {
   position: absolute;
-  right: 5%;
-  top: 4%;
+  right: 4%;
+  bottom: 3%;
   left: auto;
-  bottom: auto;
+  top: auto;
   z-index: 4;
-  max-width: 38%;
+  max-width: 46%;
   margin: 0;
   padding: 2px 6px;
-  background: rgb(246 231 196 / 0.88);
-  font: 400 11px/1.25 Inter, sans-serif;
-  color: #3b2416;
+  background: #f6e7c4;
+  font: 400 11px/1.25 "Bitter", serif;
+  color: #2a1f17;
 }
 
 .passport-title {
@@ -1158,8 +1144,10 @@ body:has(#boot-passport) #main {
 
 @media (max-width: 767px) {
   .physical-map__canvas .physical-map__credit {
-    top: 3%;
-    right: 4%;
+    right: 3%;
+    bottom: 2%;
+    left: auto;
+    top: auto;
     max-width: none;
     white-space: nowrap;
     font-size: 10px;
@@ -1183,11 +1171,35 @@ body:has(#boot-passport) #main {
   filter: sepia(1) saturate(0.18) contrast(0.92) brightness(0.9);
 }
 
-.vintage-map .leaflet-control-attribution {
-  margin: 0 10px 10px 0;
-  max-width: calc(100% - 28px);
-  background: rgb(246 231 196 / 0.92);
+.vintage-map .leaflet-container .leaflet-control-attribution,
+.vintage-map .leaflet-container .leaflet-control-attribution a {
+  margin: 0 18px 16px 0;
+  max-width: calc(100% - 36px);
+  background: #f6e7c4;
   color: #2a1f17;
+  box-shadow: none;
+  font: 400 11px/1.3 "Bitter", serif;
+}
+
+.route-map-scale {
+  margin: 8px 0 0;
+  min-height: 22px;
+  color: #2a1f17;
+  font: 600 13px/1.2 "Bitter", serif;
+}
+
+.route-map-scale .leaflet-control-scale {
+  position: static;
+  margin: 0;
+}
+
+.route-map-scale span {
+  display: inline-block;
+  min-width: 72px;
+  padding: 2px 6px 1px;
+  border: 1.5px solid #3b2416;
+  border-top: 0;
+  background: #f6e7c4;
 }
 
 .vintage-map .leaflet-control-scale {
@@ -1292,6 +1304,10 @@ body:has(#boot-passport) #main {
 .vintage-map .leaflet-bottom.leaflet-left {
   bottom: 8px;
   left: 8px;
+}
+
+.vintage-map .leaflet-control-zoom {
+  margin: 0 22px 22px 0;
 }
 
 .vintage-map::after {

@@ -1,7 +1,8 @@
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useLang } from "@/features/shell/lang";
-import { COUNTRY_PATH, LAKE_PATHS, MAP_HEIGHT, MAP_VIEWBOX, MAP_WIDTH, projectPoint } from "./macedonia-paths";
-import { placeLabels } from "./placeLabels";
+import { COUNTRY_PATH, LAKE_PATHS, MAP_ART_TRANSFORM, MAP_HEIGHT, MAP_VIEWBOX, MAP_WIDTH, mapPoint } from "./macedonia-paths";
+import { applyMapLabels, measureMapLabels, placeLabels } from "./placeLabels";
 import { spreadPins } from "./spreadPins";
 import { sagPath } from "./twine";
 import { lakeMarks, rangeMarks } from "./treasureArt";
@@ -43,9 +44,47 @@ export function PhysicalMap({
   const { lang } = useLang();
   const ranges = rangeMarks(lang);
   const lakes = lakeMarks(lang);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const placed = spreadPins(
+    pins.map((pin) => ({ ...pin, ...mapPoint(pin.lat, pin.lng) })),
+    MAP_WIDTH,
+    MAP_HEIGHT,
+  );
+  const labels = placeLabels(
+    placed.map((item) => ({
+      x: item.x,
+      y: item.y,
+      label: item.showLabel === false ? "" : item.label,
+      width: Math.max(72, item.label.length * 8),
+      height: 24,
+    })),
+    MAP_WIDTH,
+    MAP_HEIGHT,
+  );
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const layout = () => {
+      applyMapLabels(canvas, measureMapLabels(canvas));
+      applyMapLabels(canvas, measureMapLabels(canvas));
+    };
+    layout();
+    let active = true;
+    void document.fonts?.ready.then(() => {
+      if (active) layout();
+    });
+    const observer = new ResizeObserver(layout);
+    observer.observe(canvas);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [lang, pins]);
+
   return (
     <figure className="physical-map paper grain" role="group" aria-label={label}>
-      <div className="physical-map__canvas">
+      <div className="physical-map__canvas" ref={canvasRef}>
         <svg className="map-art" viewBox={MAP_VIEWBOX} aria-hidden="true">
           <defs>
             <filter id="ink-rough">
@@ -81,11 +120,13 @@ export function PhysicalMap({
               />
             );
           })}
+          <g transform={MAP_ART_TRANSFORM}>
           <path d={COUNTRY_PATH} fill="#F3E2B4" stroke="#3B2416" strokeWidth="4.2" filter="url(#ink-rough)" />
           <path d={LAKE_PATHS.ohrid} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
           <path d={LAKE_PATHS.prespa} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
           <path d={LAKE_PATHS.dojran} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
           <path d={LAKE_PATHS.mavrovo} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
+          </g>
           {lakes.map((lake) => (
             <g key={lake.id} stroke="#3B4A4C" strokeWidth="1" fill="none" opacity="0.7">
               <path d={`M${lake.x - 16} ${lake.y} Q${lake.x - 8} ${lake.y - 5} ${lake.x} ${lake.y} T${lake.x + 16} ${lake.y}`} />
@@ -105,7 +146,7 @@ export function PhysicalMap({
             </g>
           ))}
           {twine.map((line) => {
-            const projected = line.points.map((point) => projectPoint(point.lat, point.lng));
+            const projected = line.points.map((point) => mapPoint(point.lat, point.lng));
             if (projected.length < 2) return null;
             const d = sagPath(projected);
             return <path key={line.id} className="ink-trail" d={d} />;
@@ -128,19 +169,7 @@ export function PhysicalMap({
         <div className="physical-map__folds" aria-hidden="true" />
         <div className="physical-map__vignette" aria-hidden="true" />
         <div className="physical-map__age" aria-hidden="true" />
-        {(() => {
-          const placed = spreadPins(
-            pins.map((pin) => ({ ...pin, ...projectPoint(pin.lat, pin.lng) })),
-            MAP_WIDTH,
-            MAP_HEIGHT,
-          );
-          const labels = placeLabels(
-            placed.map((item) => ({ x: item.x, y: item.y, label: item.showLabel === false ? "" : item.label })),
-            MAP_WIDTH,
-            MAP_HEIGHT,
-          );
-          return placed.map((pin, index) => {
-          const point = pin;
+        {placed.map((pin, index) => {
           const placement = labels[index];
           return (
             <Link
@@ -148,22 +177,24 @@ export function PhysicalMap({
               to={pin.href}
               className={`pushpin treasure-x treasure-x--${placement.side} ${pin.selected ? "pushpin--teal" : ""}`}
               style={{
-                left: `${(point.x / MAP_WIDTH) * 100}%`,
-                top: `${(point.y / MAP_HEIGHT) * 100}%`,
+                left: `${(pin.x / MAP_WIDTH) * 100}%`,
+                top: `${(pin.y / MAP_HEIGHT) * 100}%`,
               }}
               aria-label={pin.label}
               aria-current={pin.selected ? "true" : undefined}
             >
               <span className="treasure-x__mark" aria-hidden="true">X</span>
-              {pin.showLabel === false || placement.hidden ? null : (
-                <span className="pushpin__label" style={{ ["--label-shift" as string]: `${placement.shift}px` }}>
+              {pin.showLabel === false ? null : (
+                <span
+                  className="pushpin__label"
+                  style={{ left: `${placement.dx + 14}px`, top: `${placement.dy + 14}px`, right: "auto", bottom: "auto", transform: "none" }}
+                >
                   {pin.label}
                 </span>
               )}
             </Link>
           );
-          });
-        })()}
+        })}
         <div className="map-compass" aria-hidden="true">
           <CompassRose size={168} />
         </div>

@@ -115,7 +115,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
         )}
 
         <div>
-          {mapOn && !showError && <RouteMapPanel className="mx-auto mt-6 hidden max-w-[820px] lg:block" />}
+          {mapOn && !showError && <RouteMapPanel className="mx-auto mt-6 max-w-[820px]" />}
           <div>
             {showLoading && <RouteSkeletons label={t("routes.loading")} />}
             {showError && (

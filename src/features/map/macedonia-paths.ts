@@ -28,3 +28,15 @@ export function projectPoint(lat: number, lng: number): { x: number; y: number }
   const y = ((42.40 - lat) - MIN_Y + PAD * SPAN_Y) * SCALE;
   return { x, y };
 }
+
+/** Shrink the country drawing so pins, labels, and the border stay inside the parchment. */
+export const MAP_INSET = { x: 118, y: 52, scale: 0.74 } as const;
+export const MAP_ART_TRANSFORM = `translate(${MAP_INSET.x} ${MAP_INSET.y}) scale(${MAP_INSET.scale})`;
+
+export function mapPoint(lat: number, lng: number): { x: number; y: number } {
+  const point = projectPoint(lat, lng);
+  return {
+    x: MAP_INSET.x + point.x * MAP_INSET.scale,
+    y: MAP_INSET.y + point.y * MAP_INSET.scale,
+  };
+}

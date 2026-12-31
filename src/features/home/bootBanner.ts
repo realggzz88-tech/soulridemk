@@ -1,7 +1,7 @@
 import { routes } from "@/data/routes";
 import { spots } from "@/data/spots";
-import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "@/features/map/macedonia-paths";
-import { placeLabels } from "@/features/map/placeLabels";
+import { MAP_ART_TRANSFORM, MAP_HEIGHT, MAP_WIDTH, mapPoint } from "@/features/map/macedonia-paths";
+import { applyMapLabels, measureMapLabels, placeLabels } from "@/features/map/placeLabels";
 import { spreadPins } from "@/features/map/spreadPins";
 import { sagPath } from "@/features/map/twine";
 import { lakeMarks, rangeMarks } from "@/features/map/treasureArt";
@@ -75,6 +75,7 @@ export function enhanceBootBanner(
       label.setAttribute("font-family", "Caveat, cursive");
       label.setAttribute("font-size", "16");
       label.textContent = range.label;
+      group.setAttribute("data-range-label", range.id);
       group.append(peak, label);
       map.appendChild(group);
     }
@@ -86,19 +87,40 @@ export function enhanceBootBanner(
       label.setAttribute("fill", "#3B2416");
       label.setAttribute("font-family", "Caveat, cursive");
       label.setAttribute("font-size", "18");
+      label.setAttribute("data-lake-label", lake.id);
       label.textContent = lake.label;
       map.appendChild(label);
+    }
+  } else {
+    const sub = map.querySelector(".map-cartouche-sub");
+    if (sub) sub.textContent = lang === "en" ? "Map of the roads" : "Карта на патиштата";
+    for (const range of rangeMarks(lang)) {
+      const label = map.querySelector(`[data-range-label="${range.id}"] text`);
+      if (label) label.textContent = range.label;
+    }
+    for (const lake of lakeMarks(lang)) {
+      const label = map.querySelector(`[data-lake-label="${lake.id}"]`);
+      if (label) label.textContent = lake.label;
     }
   }
 
   map.querySelector(".boot-x-marks")?.remove();
+  map.querySelectorAll(".twine, .twine-dash").forEach((node) => node.remove());
+  if (!map.querySelector("[data-map-art]")) {
+    const ns = "http://www.w3.org/2000/svg";
+    const group = document.createElementNS(ns, "g");
+    group.setAttribute("data-map-art", "true");
+    group.setAttribute("transform", MAP_ART_TRANSFORM);
+    [...map.querySelectorAll(":scope > path")].forEach((path) => group.appendChild(path));
+    map.appendChild(group);
+  }
 
   if (!map.querySelector(".ink-trail")) {
     const ns = "http://www.w3.org/2000/svg";
     for (const route of routes) {
       const projected = route.spotIds.flatMap((id) => {
         const spot = spots.find((item) => item.id === id);
-        return spot ? [projectPoint(spot.coordinates.lat, spot.coordinates.lng)] : [];
+        return spot ? [mapPoint(spot.coordinates.lat, spot.coordinates.lng)] : [];
       });
       if (projected.length < 2) continue;
       const d = sagPath(projected);
@@ -140,7 +162,7 @@ export function enhanceBootBanner(
 
   figure.setAttribute("aria-label", copy.mapLabel);
 
-  const canvas = figure.querySelector(".physical-map__canvas");
+  const canvas = figure.querySelector<HTMLElement>(".physical-map__canvas");
   if (canvas && !canvas.querySelector(".map-compass")) {
     const compass = document.createElement("div");
     compass.className = "map-compass";
@@ -157,13 +179,16 @@ export function enhanceBootBanner(
       ids.flatMap((id) => {
         const spot = spots.find((item) => item.id === id);
         if (!spot) return [];
-        return [{ id, spot, ...projectPoint(spot.coordinates.lat, spot.coordinates.lng) }];
+        return [{ id, spot, ...mapPoint(spot.coordinates.lat, spot.coordinates.lng) }];
       }),
       MAP_WIDTH,
       MAP_HEIGHT,
     );
     const labels = placeLabels(
-      placed.map((item) => ({ x: item.x, y: item.y, label: spotText(item.spot.id, lang, item.spot).title })),
+      placed.map((item) => {
+        const title = spotText(item.spot.id, lang, item.spot).title;
+        return { x: item.x, y: item.y, label: title, width: Math.max(72, title.length * 8), height: 24 };
+      }),
       MAP_WIDTH,
       MAP_HEIGHT,
     );
@@ -176,15 +201,20 @@ export function enhanceBootBanner(
       pin.setAttribute("aria-label", title);
       pin.style.left = `${(item.x / MAP_WIDTH) * 100}%`;
       pin.style.top = `${(item.y / MAP_HEIGHT) * 100}%`;
-      pin.innerHTML = labels[index].hidden
-        ? '<span class="treasure-x__mark" aria-hidden="true">X</span>'
-        : '<span class="treasure-x__mark" aria-hidden="true">X</span><span class="pushpin__label"></span>';
+      pin.innerHTML = '<span class="treasure-x__mark" aria-hidden="true">X</span><span class="pushpin__label"></span>';
       const label = pin.querySelector<HTMLElement>(".pushpin__label");
       if (label) {
         label.textContent = title;
-        label.style.setProperty("--label-shift", `${labels[index].shift}px`);
+        label.style.left = `${labels[index].dx + 14}px`;
+        label.style.top = `${labels[index].dy + 14}px`;
       }
       canvas.appendChild(pin);
+    });
+    applyMapLabels(canvas, measureMapLabels(canvas));
+    applyMapLabels(canvas, measureMapLabels(canvas));
+    void document.fonts?.ready.then(() => {
+      if (!canvas.isConnected) return;
+      applyMapLabels(canvas, measureMapLabels(canvas));
     });
   } else if (canvas) {
     for (const pin of canvas.querySelectorAll<HTMLAnchorElement>("[data-pin]")) {
@@ -196,6 +226,8 @@ export function enhanceBootBanner(
       const text = pin.querySelector(".pushpin__label");
       if (text) text.textContent = label;
     }
+    applyMapLabels(canvas, measureMapLabels(canvas));
+    applyMapLabels(canvas, measureMapLabels(canvas));
   }
 
   let caption = figure.querySelector("figcaption");

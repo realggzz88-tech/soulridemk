@@ -1,5 +1,5 @@
 import { usePhrase } from "@/locales/phrase";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Input } from "@/components/ui/input";
@@ -56,9 +56,16 @@ const AuthPage = ({ mode }: AuthPageProps) => {
     setIsLogin(mode === "login");
   }, [mode]);
 
-  const bootPassport =
-    typeof document !== "undefined" &&
-    Boolean(document.getElementById("boot-signup") && !document.getElementById("boot-signup")?.hidden);
+  const [bootPassport, setBootPassport] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      Boolean(document.getElementById("boot-signup") && !document.getElementById("boot-signup")?.hidden),
+  );
+
+  useLayoutEffect(() => {
+    document.getElementById("boot-signup")?.remove();
+    setBootPassport(false);
+  }, []);
 
   const validateForm = () => {
     try {
@@ -170,7 +177,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
         }}
       />
       
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-xl">
         {!(bootPassport && !isLogin) && (
           <div className="text-center mb-8">
             <h1
@@ -201,7 +208,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
 
         {/* Form Card */}
         <div
-          className="p-8 rounded-2xl"
+          className="mx-auto max-w-md p-8 rounded-2xl"
           style={{
             background: 'linear-gradient(180deg, hsl(20 18% 12%) 0%, hsl(25 15% 10%) 100%)',
             border: '1px solid hsl(25 15% 18%)',

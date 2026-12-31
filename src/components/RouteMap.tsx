@@ -20,7 +20,7 @@ interface RouteMapProps {
 function pinHtml(index: number) {
   return `
     <div style="position:relative;width:48px;height:56px;">
-      <div style="position:absolute;left:14px;top:0;color:#8E1E16;font:700 28px/1 Caveat,cursive;">X</div>
+      <div aria-hidden="true" style="position:absolute;left:14px;top:0;color:#8E1E16;font:700 28px/1 Caveat,cursive;">X</div>
       <div style="position:absolute;left:4px;top:30px;min-width:40px;padding:1px 4px;background:#F6E7C4;border:1px solid #3B2A1C;color:#2A1F17;font:700 16px/1.1 Caveat,cursive;text-align:center;">${index + 1}</div>
     </div>
   `;
@@ -106,6 +106,13 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
       L.control.scale({ metric: true, imperial: false, position: "bottomleft" }).addTo(map);
+      map.scrollWheelZoom.disable();
+      const enableWheel = () => map.scrollWheelZoom.enable();
+      const disableWheel = () => map.scrollWheelZoom.disable();
+      map.getContainer().addEventListener("click", enableWheel);
+      map.getContainer().addEventListener("focusin", enableWheel);
+      map.getContainer().addEventListener("mouseleave", disableWheel);
+      map.getContainer().tabIndex = 0;
 
       L.tileLayer(MAP_TILE_URL, {
         attribution: MAP_TILE_ATTRIBUTION,
@@ -136,6 +143,9 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       setIsMapLoading(false);
 
       return () => {
+        map.getContainer().removeEventListener("click", enableWheel);
+        map.getContainer().removeEventListener("focusin", enableWheel);
+        map.getContainer().removeEventListener("mouseleave", disableWheel);
         try {
           map.remove();
         } catch {
@@ -183,7 +193,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       }
 
       spots.forEach((spot, index) => {
-        const title = `${index + 1}. ${spotText(spot.id, lang, spot).title}`;
+        const title = `${index + 1}, ${spotText(spot.id, lang, spot).title}`;
         const icon = L.divIcon({
           className: "pushpin-marker",
           html: pinHtml(index),
@@ -239,7 +249,10 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       }
 
       if (waypoints.length) {
-        mapRef.current.fitBounds(L.latLngBounds(waypoints), { padding: [50, 50], animate: false });
+        mapRef.current.fitBounds(L.latLngBounds(waypoints), { padding: [78, 78], animate: false });
+        const scale = mapRef.current.getContainer().querySelector(".leaflet-control-scale");
+        const host = document.querySelector(".route-map-scale");
+        if (scale && host && scale.parentElement !== host) host.appendChild(scale);
       }
     } catch {
       // Keep the route page usable when the map cannot draw.
@@ -303,6 +316,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         </div>
         <div className="physical-map__folds" aria-hidden="true" />
       </div>
+      <p className="route-map-scale" aria-hidden="true" />
     </div>
   );
 };
