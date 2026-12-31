@@ -112,7 +112,7 @@ export function HomeSections() {
       <section className="vintage-section" aria-labelledby="passport-heading">
         <div className="mx-auto flex max-w-content flex-col items-start gap-4 sm:flex-row sm:items-center">
           <div className="passport-teaser" aria-hidden="true">
-            <PassportBook />
+            <PassportBook preview />
           </div>
           <div>
             <h2 id="passport-heading" className="vintage-h2">

@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { useLang } from "@/features/shell/lang";
 import { COUNTRY_PATH, LAKE_PATHS, MAP_HEIGHT, MAP_VIEWBOX, MAP_WIDTH, projectPoint } from "./macedonia-paths";
 import { spreadPins } from "./spreadPins";
 import { sagPath } from "./twine";
+import { lakeMarks, rangeMarks } from "./treasureArt";
 import { CompassRose } from "@/features/vintage/CompassRose";
 
 export interface MapPin {
@@ -26,6 +28,7 @@ export function PhysicalMap({
   attribution,
   linkedPlacesLabel,
   places,
+  subtitle,
 }: {
   pins: MapPin[];
   twine?: MapTwine[];
@@ -33,12 +36,22 @@ export function PhysicalMap({
   attribution: string;
   linkedPlacesLabel: string;
   places: Array<{ id: string; href: string; label: string }>;
+  subtitle?: string;
 }) {
+  const { lang } = useLang();
+  const ranges = rangeMarks(lang);
+  const lakes = lakeMarks(lang);
   return (
     <figure className="physical-map paper grain" role="group" aria-label={label}>
       <div className="physical-map__canvas">
         <svg className="map-art" viewBox={MAP_VIEWBOX} aria-hidden="true">
-          <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#E7D3A4" />
+          <defs>
+            <filter id="ink-rough">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" />
+            </filter>
+          </defs>
+          <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#E4C98A" />
           <ellipse cx="168" cy="168" rx="54" ry="42" fill="#C4A06A" opacity="0.22" />
           <ellipse cx="820" cy="210" rx="70" ry="48" fill="#A67C4A" opacity="0.16" />
           <circle cx="210" cy="560" r="38" fill="none" stroke="#8A5A32" strokeOpacity="0.28" strokeWidth="7" />
@@ -60,23 +73,48 @@ export function PhysicalMap({
               />
             );
           })}
-          <path d={COUNTRY_PATH} fill="#F0E0B8" stroke="#3B2A1C" strokeWidth="2.6" />
-          <path d={COUNTRY_PATH} fill="none" stroke="#6B4A2A" strokeWidth="0.7" strokeDasharray="1 3" />
-          <path d={LAKE_PATHS.ohrid} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
-          <path d={LAKE_PATHS.prespa} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
-          <path d={LAKE_PATHS.dojran} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
-          <path d={LAKE_PATHS.mavrovo} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
+          <path d={COUNTRY_PATH} fill="#F3E2B4" stroke="#3B2416" strokeWidth="4.2" filter="url(#ink-rough)" />
+          <path d={LAKE_PATHS.ohrid} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
+          <path d={LAKE_PATHS.prespa} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
+          <path d={LAKE_PATHS.dojran} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
+          <path d={LAKE_PATHS.mavrovo} fill="#8AA0A4" fillOpacity="0.35" stroke="#3B2416" strokeWidth="1.2" />
+          {lakes.map((lake) => (
+            <g key={lake.id} stroke="#3B4A4C" strokeWidth="1" fill="none" opacity="0.7">
+              <path d={`M${lake.x - 16} ${lake.y} Q${lake.x - 8} ${lake.y - 5} ${lake.x} ${lake.y} T${lake.x + 16} ${lake.y}`} />
+              <path d={`M${lake.x - 14} ${lake.y + 6} Q${lake.x - 6} ${lake.y + 1} ${lake.x + 2} ${lake.y + 6} T${lake.x + 16} ${lake.y + 6}`} />
+              <text x={lake.x} y={lake.y + 22} textAnchor="middle" fill="#3B2416" stroke="none" fontFamily="Caveat, cursive" fontSize="18">
+                {lake.label}
+              </text>
+            </g>
+          ))}
+          {ranges.map((range) => (
+            <g key={range.id} transform={`translate(${range.x} ${range.y})`}>
+              <path d="M-16 8 L-6 -10 L0 -2 L8 -14 L18 8 Z" fill="none" stroke="#3B2416" strokeWidth="1.4" />
+              <path d="M-10 8 L-4 0 M2 8 L8 -4" stroke="#6B4A2A" strokeWidth="0.8" />
+              <text y="22" textAnchor="middle" fill="#3B2416" fontFamily="Caveat, cursive" fontSize="16">
+                {range.label}
+              </text>
+            </g>
+          ))}
           {twine.map((line) => {
             const projected = line.points.map((point) => projectPoint(point.lat, point.lng));
             const d = sagPath(projected);
             return <path key={line.id} className="ink-trail" d={d} />;
           })}
           <g className="map-cartouche">
-            <rect x="36" y="28" width="168" height="52" rx="3" fill="#F6E7C4" stroke="#3B2A1C" strokeWidth="1.6" />
-            <rect x="42" y="34" width="156" height="40" fill="none" stroke="#6B4A2A" strokeWidth="0.7" />
-            <text x="120" y="62" textAnchor="middle" fill="#3B2A1C" fontFamily="Caveat, cursive" fontSize="28">
+            <path d="M28 34 H250 L238 78 H40 Z" fill="#F6E7C4" stroke="#3B2416" strokeWidth="1.8" />
+            <path d="M28 34 L16 46 L28 58 M250 34 L262 46 L250 58" fill="#E7D3A4" stroke="#3B2416" strokeWidth="1.4" />
+            <text x="139" y="58" textAnchor="middle" fill="#3B2416" fontFamily="Caveat, cursive" fontSize="30">
               SoulRide
             </text>
+            <text x="139" y="74" textAnchor="middle" fill="#5A2418" fontFamily="Caveat, cursive" fontSize="14">
+              {subtitle ?? (lang === "en" ? "Map of the roads" : "Карта на патиштата")}
+            </text>
+          </g>
+          <g transform="translate(268 48)" fill="none" stroke="#3B2416" strokeWidth="1.6">
+            <circle cx="8" cy="16" r="6" />
+            <circle cx="28" cy="16" r="6" />
+            <path d="M8 16 L16 6 H24 L28 16 M16 6 L14 16" />
           </g>
         </svg>
         <div className="physical-map__folds" aria-hidden="true" />
@@ -106,7 +144,7 @@ export function PhysicalMap({
           );
         })}
         <div className="map-compass" aria-hidden="true">
-          <CompassRose size={56} />
+          <CompassRose size={168} />
         </div>
       </div>
       <figcaption className="sr-only">{linkedPlacesLabel}</figcaption>

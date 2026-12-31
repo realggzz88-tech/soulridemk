@@ -3,9 +3,10 @@ import { spots } from "@/data/spots";
 import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "@/features/map/macedonia-paths";
 import { spreadPins } from "@/features/map/spreadPins";
 import { sagPath } from "@/features/map/twine";
+import { lakeMarks, rangeMarks } from "@/features/map/treasureArt";
 import { spotText } from "@/lib/place-copy";
 
-const COMPASS_SVG = `<svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#C9A66B" stroke-width="1.5"/><circle cx="32" cy="32" r="18" stroke="#C9A66B" stroke-width="1"/><path d="M32 4 L36 28 L32 32 L28 28 Z" fill="#C9A66B"/><path d="M32 60 L36 36 L32 32 L28 36 Z" fill="#8C6A3A"/><path d="M4 32 L28 28 L32 32 L28 36 Z" fill="#8C6A3A"/><path d="M60 32 L36 28 L32 32 L36 36 Z" fill="#C9A66B"/><circle cx="32" cy="32" r="3" fill="#C9A66B"/></svg>`;
+const COMPASS_SVG = `<svg aria-hidden="true" width="168" height="168" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" stroke="#3B2A1C" stroke-width="1.2"/><circle cx="32" cy="32" r="24" stroke="#6B4A2A" stroke-width="0.6"/><path d="M32 4 L36 28 L32 32 L28 28 Z" fill="#5A2418"/><path d="M32 60 L36 36 L32 32 L28 36 Z" fill="#8C6A3A"/><path d="M4 32 L28 28 L32 32 L28 36 Z" fill="#8C6A3A"/><path d="M60 32 L36 28 L32 32 L36 36 Z" fill="#5A2418"/><path d="M14 14 L30 30 L34 30 L18 12 Z" fill="#8C6A3A"/><path d="M50 14 L34 30 L30 30 L46 12 Z" fill="#5A2418"/><path d="M14 50 L30 34 L34 34 L18 52 Z" fill="#5A2418"/><path d="M50 50 L34 34 L30 34 L46 52 Z" fill="#8C6A3A"/><path d="M32 2 L36 12 L32 9 L28 12 Z" fill="#8E1E16"/><circle cx="32" cy="32" r="3" fill="#3B2A1C"/></svg>`;
 
 export function enhanceBootBanner(
   lang: string,
@@ -28,6 +29,51 @@ export function enhanceBootBanner(
 
   const map = node.querySelector("svg.vintage-boot-map");
   if (!map) return;
+  if (!map.querySelector(".map-cartouche-sub")) {
+    const ns = "http://www.w3.org/2000/svg";
+    const cartouche = map.querySelector(".map-cartouche");
+    if (cartouche) {
+      const sub = document.createElementNS(ns, "text");
+      sub.setAttribute("class", "map-cartouche-sub");
+      sub.setAttribute("x", "120");
+      sub.setAttribute("y", "74");
+      sub.setAttribute("text-anchor", "middle");
+      sub.setAttribute("fill", "#5A2418");
+      sub.setAttribute("font-family", "Caveat, cursive");
+      sub.setAttribute("font-size", "13");
+      sub.textContent = lang === "en" ? "Map of the roads" : "Карта на патиштата";
+      cartouche.appendChild(sub);
+    }
+    for (const range of rangeMarks(lang)) {
+      const group = document.createElementNS(ns, "g");
+      group.setAttribute("transform", `translate(${range.x} ${range.y})`);
+      const peak = document.createElementNS(ns, "path");
+      peak.setAttribute("d", "M-16 8 L-6 -10 L0 -2 L8 -14 L18 8 Z");
+      peak.setAttribute("fill", "none");
+      peak.setAttribute("stroke", "#3B2416");
+      peak.setAttribute("stroke-width", "1.4");
+      const label = document.createElementNS(ns, "text");
+      label.setAttribute("y", "22");
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("fill", "#3B2416");
+      label.setAttribute("font-family", "Caveat, cursive");
+      label.setAttribute("font-size", "16");
+      label.textContent = range.label;
+      group.append(peak, label);
+      map.appendChild(group);
+    }
+    for (const lake of lakeMarks(lang)) {
+      const label = document.createElementNS(ns, "text");
+      label.setAttribute("x", String(lake.x));
+      label.setAttribute("y", String(lake.y + 18));
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("fill", "#3B2416");
+      label.setAttribute("font-family", "Caveat, cursive");
+      label.setAttribute("font-size", "18");
+      label.textContent = lake.label;
+      map.appendChild(label);
+    }
+  }
 
   if (!map.querySelector(".ink-trail")) {
     const ns = "http://www.w3.org/2000/svg";
@@ -52,7 +98,7 @@ export function enhanceBootBanner(
     figure.className = "physical-map paper grain";
     figure.setAttribute("role", "group");
     const frame = document.createElement("div");
-    frame.className = "leather-frame grain";
+    frame.className = "map-table";
     map.parentElement?.insertBefore(frame, map);
     frame.appendChild(figure);
     const canvas = document.createElement("div");
@@ -71,12 +117,6 @@ export function enhanceBootBanner(
     age.className = "physical-map__age";
     age.setAttribute("aria-hidden", "true");
     canvas.appendChild(age);
-    for (const pos of ["left-2 top-2", "right-2 top-2", "bottom-2 left-2", "bottom-2 right-2"]) {
-      const rivet = document.createElement("span");
-      rivet.className = `rivet ${pos}`;
-      rivet.setAttribute("aria-hidden", "true");
-      frame.appendChild(rivet);
-    }
   }
 
   figure.setAttribute("aria-label", copy.mapLabel);
@@ -86,7 +126,7 @@ export function enhanceBootBanner(
     const compass = document.createElement("div");
     compass.className = "map-compass";
     compass.setAttribute("aria-hidden", "true");
-    compass.innerHTML = COMPASS_SVG;
+    compass.innerHTML = COMPASS_SVG.replace('width="56"', 'width="168"').replace('height="56"', 'height="168"');
     canvas.appendChild(compass);
   }
   if (canvas && !canvas.querySelector("[data-pin]")) {

@@ -259,6 +259,12 @@ export const ui = {
       mk: "Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.",
       en: "Every account gets a vintage rider passport. Collect stamps from the places you ride.",
     },
+    preview: { mk: "Пример", en: "Preview" },
+    unstamped: { mk: "сè уште нема печат", en: "not stamped yet" },
+    earn: {
+      mk: "Печатот се добива кога ќе се пријавиш на место.",
+      en: "A stamp is earned when you check in at a place.",
+    },
   },
   rooms: {
     motorbike: { mk: "Мотоциклисти", en: "Motorbike Riders" },

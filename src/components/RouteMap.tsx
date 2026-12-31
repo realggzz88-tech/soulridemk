@@ -228,8 +228,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
           }
         }
         const dashLine = L.polyline(sagged, {
-          color: "#5A2418",
-          weight: 3,
+          color: "#6B2418",
+          weight: 5,
           opacity: 0.95,
           dashArray: "10, 8",
           lineCap: "butt",
@@ -294,7 +294,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       </div>
 
       <div className="pointer-events-none absolute bottom-10 right-3 z-[400] opacity-80" aria-hidden="true">
-        <CompassRose size={56} />
+        <CompassRose size={120} />
       </div>
       <div className="physical-map__folds" aria-hidden="true" />
     </div>

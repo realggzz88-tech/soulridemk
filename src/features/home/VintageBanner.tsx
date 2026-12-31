@@ -61,11 +61,7 @@ export function VintageBanner() {
             )}
           </div>
         </div>
-        <div className="leather-frame grain xl:col-span-7 xl:row-span-2">
-          <span className="rivet left-2 top-2" aria-hidden="true" />
-          <span className="rivet right-2 top-2" aria-hidden="true" />
-          <span className="rivet bottom-2 left-2" aria-hidden="true" />
-          <span className="rivet bottom-2 right-2" aria-hidden="true" />
+        <div className="map-table xl:col-span-7 xl:row-span-2">
           <PhysicalMap
             pins={pins}
             twine={twine}

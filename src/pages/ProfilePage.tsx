@@ -1,6 +1,6 @@
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { PassportBook } from "@/features/vintage/PassportBook";
 import { useAuth } from "@/hooks/useAuth";
@@ -309,6 +309,10 @@ const ProfilePage = () => {
     <Seo title={seoLine(lang, profileSeo.title)} description={seoLine(lang, profileSeo.description)} path={profileSeo.path} noindex />
   );
 
+  useLayoutEffect(() => {
+    document.getElementById("boot-passport")?.remove();
+  }, []);
+
   if (loading) {
     return (
       <div className="min-h-screen pt-20 flex items-center justify-center">
@@ -323,7 +327,10 @@ const ProfilePage = () => {
       <div className="vintage-page min-h-screen px-4 pb-16 pt-24">
         {pageSeo}
         <section id="passport" className="mx-auto flex max-w-xl flex-col items-center gap-6">
-          {typeof document !== "undefined" && document.getElementById("boot-passport") ? null : <PassportBook />}
+          <PassportBook />
+          <p className="vintage-body text-center" style={{ color: "hsl(var(--parchment-text))" }}>
+            {t("passport.earn")}
+          </p>
           <Link to="/login" className="btn-ember">
             {t("nav.signIn")}
           </Link>

@@ -143,7 +143,7 @@ function spaFallbackPlugin(): Plugin {
         if (page.pagePath === "/profile") {
           html = html.replace(
             '<script src="',
-            `<div id="boot-passport" class="passport-book leather"><p class="passport-title">ПАСОШ НА ВОЗАЧ</p><p class="vintage-note" style="margin-top:8px;color:#D6C3A5">Твоето патување. Твоите печати.</p><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px"><span class="stamp">ОХРИД</span><span class="stamp">МАВРОВО</span><span class="stamp">МАТКА</span><span class="stamp">ПЕЛИСТЕР</span><span class="stamp">КОКИНО</span></div></div>\n    <script src="`,
+            `<div id="boot-passport" class="leather-wallet"><p class="passport-title">ПАСОШ НА ВОЗАЧ</p><p class="vintage-note">Твоето патување. Твоите печати.</p><p>ОХРИД · МАВРОВО · МАТКА · ПЕЛИСТЕР · КОКИНО</p></div>\n    <script src="`,
           );
         }
         if (page.pagePath === "/routes") {
