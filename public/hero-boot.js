@@ -47,6 +47,10 @@
       if (bootStamps[index]) bootStamps[index].textContent = name;
       if (bootStates[index]) bootStates[index].textContent = "not stamped yet";
     });
+    var earn = document.getElementById("boot-passport-earn");
+    var signin = document.getElementById("boot-passport-signin");
+    if (earn) earn.textContent = "A stamp is earned when you check in at a place.";
+    if (signin) signin.textContent = "Sign in";
   } else if (passportBoot && path !== "profile") {
     passportBoot.remove();
   }

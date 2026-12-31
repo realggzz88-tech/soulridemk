@@ -324,16 +324,20 @@ const ProfilePage = () => {
 
   if (!user || !profile) {
     return (
-      <div className="vintage-page min-h-screen px-4 pb-16 pt-24">
+      <div className="vintage-page min-h-screen px-4 pb-28 pt-24">
         {pageSeo}
         <section id="passport" className="mx-auto flex max-w-xl flex-col items-center gap-6">
-          {typeof document !== "undefined" && document.getElementById("boot-passport") ? null : <PassportBook />}
-          <p className="vintage-body text-center" style={{ color: "hsl(var(--parchment-text))" }}>
-            {t("passport.earn")}
-          </p>
-          <Link to="/login" className="btn-ember">
-            {t("nav.signIn")}
-          </Link>
+          {typeof document !== "undefined" && document.getElementById("boot-passport") ? null : (
+            <>
+              <PassportBook />
+              <p className="vintage-body text-center" style={{ color: "hsl(var(--parchment-text))" }}>
+                {t("passport.earn")}
+              </p>
+              <Link to="/login" className="btn-ember">
+                {t("nav.signIn")}
+              </Link>
+            </>
+          )}
         </section>
       </div>
     );
