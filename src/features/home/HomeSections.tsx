@@ -86,16 +86,17 @@ export function HomeSections() {
   }, [routes]);
 
   const comboRoutes = routes.slice(0, 3);
-  const builderPins: MapPin[] = [...new Set(routes.flatMap((route) => route.spotIds))].flatMap((id) => {
+  const builderPins: MapPin[] = routes.flatMap((route) => {
+    const id = route.spotIds[route.spotIds.length - 1];
     const spot = spots.find((item) => item.id === id);
     if (!spot) return [];
     return [
       {
-        id,
+        id: route.id,
         lat: spot.coordinates.lat,
         lng: spot.coordinates.lng,
-        label: spotText(id, lang, spot).title,
-        href: `/spots/${id}`,
+        label: spotText(spot.id, lang, spot).title,
+        href: `/routes/${route.id}`,
       },
     ];
   });

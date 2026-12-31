@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useLang } from "@/features/shell/lang";
 import { COUNTRY_PATH, LAKE_PATHS, MAP_HEIGHT, MAP_VIEWBOX, MAP_WIDTH, projectPoint } from "./macedonia-paths";
+import { placeLabels } from "./placeLabels";
 import { spreadPins } from "./spreadPins";
 import { sagPath } from "./twine";
 import { lakeMarks, rangeMarks } from "./treasureArt";
@@ -14,6 +15,7 @@ export interface MapPin {
   href: string;
   brass?: boolean;
   selected?: boolean;
+  showLabel?: boolean;
 }
 
 export interface MapTwine {
@@ -126,17 +128,25 @@ export function PhysicalMap({
         <div className="physical-map__folds" aria-hidden="true" />
         <div className="physical-map__vignette" aria-hidden="true" />
         <div className="physical-map__age" aria-hidden="true" />
-        {spreadPins(
-          pins.map((pin) => ({ ...pin, ...projectPoint(pin.lat, pin.lng) })),
-          MAP_WIDTH,
-          MAP_HEIGHT,
-        ).map((pin) => {
+        {(() => {
+          const placed = spreadPins(
+            pins.map((pin) => ({ ...pin, ...projectPoint(pin.lat, pin.lng) })),
+            MAP_WIDTH,
+            MAP_HEIGHT,
+          );
+          const labels = placeLabels(
+            placed.map((item) => ({ x: item.x, y: item.y, label: item.showLabel === false ? "" : item.label })),
+            MAP_WIDTH,
+            MAP_HEIGHT,
+          );
+          return placed.map((pin, index) => {
           const point = pin;
+          const placement = labels[index];
           return (
             <Link
               key={pin.id}
               to={pin.href}
-              className={`pushpin treasure-x ${point.x > MAP_WIDTH * 0.52 ? "treasure-x--left" : "treasure-x--right"} ${pin.selected ? "pushpin--teal" : ""}`}
+              className={`pushpin treasure-x treasure-x--${placement.side} ${pin.selected ? "pushpin--teal" : ""}`}
               style={{
                 left: `${(point.x / MAP_WIDTH) * 100}%`,
                 top: `${(point.y / MAP_HEIGHT) * 100}%`,
@@ -145,10 +155,15 @@ export function PhysicalMap({
               aria-current={pin.selected ? "true" : undefined}
             >
               <span className="treasure-x__mark" aria-hidden="true">X</span>
-              <span className="pushpin__label">{pin.label}</span>
+              {pin.showLabel === false || placement.hidden ? null : (
+                <span className="pushpin__label" style={{ ["--label-shift" as string]: `${placement.shift}px` }}>
+                  {pin.label}
+                </span>
+              )}
             </Link>
           );
-        })}
+          });
+        })()}
         <div className="map-compass" aria-hidden="true">
           <CompassRose size={168} />
         </div>

@@ -435,7 +435,7 @@
   position: relative;
   background: #e4c98a;
   color: #3b2a1c;
-  overflow: hidden;
+  overflow: visible;
   transform: rotate(-1.5deg);
   filter: drop-shadow(0 16px 22px rgb(0 0 0 / 0.45));
   clip-path: polygon(1% 4%, 7% 0, 16% 3%, 28% 1%, 41% 4%, 55% 0, 68% 3%, 82% 1%, 94% 4%, 100% 12%, 98% 28%, 100% 44%, 97% 61%, 100% 78%, 96% 93%, 88% 100%, 72% 97%, 58% 100%, 43% 96%, 29% 100%, 14% 97%, 3% 100%, 0 86%, 2% 68%, 0 51%, 3% 34%, 0 16%);
@@ -478,38 +478,53 @@
 
 .treasure-x .pushpin__label {
   z-index: 1;
-  opacity: 0;
-  top: 2px;
+  opacity: 1;
+  top: calc(50% + var(--label-shift, 0px));
   bottom: auto;
-  max-width: 118px;
+  max-width: 132px;
   white-space: normal;
   font-family: "Caveat", cursive;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.05;
   background: #f6e7c4;
-  border-color: #3b2a1c;
+  border: 1px solid #3b2a1c;
   color: #2a1f17;
+  transform: translateY(-50%);
 }
 
 .treasure-x--right .pushpin__label {
-  left: calc(100% + 4px);
-  transform: none;
+  left: calc(100% + 6px);
+  right: auto;
 }
 
 .treasure-x--left .pushpin__label {
   left: auto;
-  right: calc(100% + 4px);
-  transform: none;
+  right: calc(100% + 6px);
 }
 
-.treasure-x:nth-child(3n+1) .pushpin__label { top: -16px; }
-.treasure-x:nth-child(3n+2) .pushpin__label { top: 6px; }
-.treasure-x:nth-child(3n) .pushpin__label { top: 26px; }
+.treasure-x--above .pushpin__label,
+.treasure-x--below .pushpin__label {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
 
-@media (min-width: 768px) {
-  .treasure-x .pushpin__label,
-  .treasure-x:hover .pushpin__label,
-  .treasure-x:focus-visible .pushpin__label {
+.treasure-x--above .pushpin__label {
+  top: auto;
+  bottom: calc(100% + 4px + var(--label-shift, 0px));
+}
+
+.treasure-x--below .pushpin__label {
+  top: calc(100% + 4px + var(--label-shift, 0px));
+  bottom: auto;
+}
+
+@media (max-width: 767px) {
+  .physical-map .treasure-x .pushpin__label {
+    opacity: 0;
+  }
+
+  .physical-map .treasure-x:focus-visible .pushpin__label {
     opacity: 1;
   }
 }
@@ -554,7 +569,11 @@
   background:
     radial-gradient(ellipse at 0% 0%, rgb(90 60 30 / 0.28), transparent 42%),
     radial-gradient(ellipse at 100% 100%, rgb(90 60 30 / 0.22), transparent 40%),
-    radial-gradient(ellipse at 100% 0%, rgb(42 31 23 / 0.16), transparent 36%);
+    radial-gradient(ellipse at 100% 0%, rgb(42 31 23 / 0.16), transparent 36%),
+    radial-gradient(circle at 18% 78%, rgb(122 74 36 / 0.16) 0 7px, transparent 8px),
+    radial-gradient(circle at 72% 18%, rgb(122 74 36 / 0.14) 0 5px, transparent 6px),
+    radial-gradient(circle at 88% 62%, rgb(90 52 24 / 0.12) 0 9px, transparent 10px),
+    repeating-linear-gradient(135deg, rgb(90 60 30 / 0.05) 0 1px, transparent 1px 7px);
 }
 
 .map-compass {
@@ -575,6 +594,7 @@
 
 .leather-frame {
   position: relative;
+  overflow: visible;
   padding: 12px;
   background: hsl(var(--leather-raised));
   border-radius: 14px;
@@ -745,6 +765,7 @@
 }
 
 .leather-wallet {
+  position: relative;
   width: 100%;
   padding: 26px;
   border-radius: 22px;
@@ -765,7 +786,23 @@
     inset 0 1px 0 rgb(255 220 170 / 0.22),
     0 22px 34px rgb(0 0 0 / 0.48);
   outline: 2px dashed #f0d7a6;
-  outline-offset: -12px;
+  outline-offset: -10px;
+}
+
+.leather-wallet::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  z-index: 0;
+  border: 2px dashed #f0d7a6;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.leather-wallet__spread,
+.leather-wallet__preview {
+  position: relative;
+  z-index: 1;
 }
 
 .leather-wallet__preview {
@@ -900,7 +937,10 @@
   gap: 4px;
   overflow: hidden;
   border: 2px dashed currentColor;
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  box-shadow:
+    inset 0 0 0 1.5px currentColor,
+    inset 0 0 0 4px rgb(255 248 230 / 0.7),
+    inset 0 0 0 5.5px currentColor;
   font: 700 11px/1.1 "Oswald", sans-serif;
   letter-spacing: 0.04em;
   background: rgb(255 248 230 / 0.35);
@@ -910,7 +950,7 @@
 .ink-stamp:nth-child(5) { grid-column: 4 / span 2; }
 
 .ink-stamp svg {
-  width: 58%;
+  width: 72%;
   height: auto;
   flex: 0 0 auto;
 }
@@ -1027,6 +1067,10 @@ body:has(#boot-passport) #main {
     padding: 14px;
   }
 
+  .leather-wallet::before {
+    inset: 8px;
+  }
+
   .leather-wallet__spread {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -1082,8 +1126,10 @@ body:has(#boot-passport) #main {
 
 .physical-map__credit {
   position: absolute;
-  left: 7%;
-  bottom: 8%;
+  right: 8%;
+  top: 8%;
+  left: auto;
+  bottom: auto;
   z-index: 4;
   max-width: 42%;
   margin: 0;
@@ -1104,7 +1150,11 @@ body:has(#boot-passport) #main {
 
 @media (max-width: 767px) {
   .vintage-map .leaflet-bottom.leaflet-left {
-    bottom: 36px;
+    bottom: 10px;
+  }
+
+  .vintage-map .map-compass-leaflet {
+    bottom: 92px;
   }
 
   .vintage-map .leaflet-control-attribution {
@@ -1114,7 +1164,24 @@ body:has(#boot-passport) #main {
 }
 
 .vintage-map .leaflet-tile-pane {
-  filter: sepia(1) saturate(0.38) contrast(1.14) brightness(0.8);
+  filter: sepia(1) saturate(0.28) contrast(1.08) brightness(0.86);
+}
+
+.vintage-map .leaflet-control-attribution {
+  margin: 0 10px 10px 0;
+  max-width: calc(100% - 28px);
+  background: rgb(246 231 196 / 0.92);
+  color: #2a1f17;
+}
+
+.vintage-map .leaflet-control-scale {
+  margin: 0 0 12px 12px;
+}
+
+.vintage-map .leaflet-control-scale-line {
+  background: #f6e7c4;
+  border-color: #3b2416;
+  color: #2a1f17;
 }
 
 .vintage-map::before {
@@ -1126,10 +1193,11 @@ body:has(#boot-passport) #main {
   mix-blend-mode: multiply;
   opacity: 1;
   background:
-    radial-gradient(ellipse at 20% 30%, rgb(138 90 50 / 0.42), transparent 42%),
-    radial-gradient(ellipse at 80% 70%, rgb(90 52 24 / 0.36), transparent 40%),
-    repeating-linear-gradient(0deg, rgb(90 60 30 / 0.08) 0 2px, transparent 2px 5px),
-    linear-gradient(180deg, rgb(92 52 24 / 0.18), rgb(62 32 16 / 0.28));
+    radial-gradient(ellipse at 20% 30%, rgb(138 90 50 / 0.5), transparent 46%),
+    radial-gradient(ellipse at 80% 70%, rgb(90 52 24 / 0.46), transparent 44%),
+    repeating-linear-gradient(0deg, rgb(90 60 30 / 0.12) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgb(120 78 36 / 0.08) 0 1px, transparent 1px 6px),
+    linear-gradient(180deg, rgb(214 176 112 / 0.28), rgb(92 52 24 / 0.34));
 }
 
 .vintage-map .leaflet-control-zoom a {
@@ -1170,6 +1238,18 @@ body:has(#boot-passport) #main {
   stroke: #f0d7a6;
 }
 
+.club-compass {
+  filter: brightness(1.85) contrast(1.05);
+}
+
+@media (max-width: 767px) {
+  .ticket__stub {
+    border-left: 0;
+    border-top: 2px dashed #8c6a3a;
+    padding-top: 12px;
+  }
+}
+
 .route-filter-scroll {
   mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
 }
@@ -1186,10 +1266,16 @@ body:has(#boot-passport) #main {
 
 .vintage-map .map-compass-leaflet {
   position: absolute;
-  left: 14px;
-  bottom: 54px;
+  left: 16px;
+  bottom: 86px;
+  right: auto;
   z-index: 460;
   pointer-events: none;
+}
+
+.vintage-map .leaflet-bottom.leaflet-left {
+  bottom: 8px;
+  left: 8px;
 }
 
 .vintage-map::after {

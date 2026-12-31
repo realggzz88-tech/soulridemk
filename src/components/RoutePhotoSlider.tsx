@@ -111,7 +111,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
       />
 
       {/* Content Overlay */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center justify-end bg-[linear-gradient(to_top,rgb(12_8_6/0.94),rgb(12_8_6/0.78)_55%,transparent)] px-4 pb-16 pt-28">
+      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center justify-end bg-[linear-gradient(to_top,rgb(8_5_4/0.96),rgb(8_5_4/0.88)_62%,rgb(8_5_4/0.2)_100%)] px-4 pb-16 pt-28">
         {/* {t("profile.routeTitle")} */}
         <p 
           className="text-xs md:text-sm uppercase tracking-[0.3em] mb-3"
@@ -144,7 +144,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
             isTransitioning ? "opacity-0 translate-y-3" : "opacity-100 translate-y-0"
           )}
           style={{ 
-            color: "#F0D7A6",
+            color: "#F6E7C4",
             textShadow: "0 1px 2px rgb(0 0 0 / 0.85)"
           }}
         >

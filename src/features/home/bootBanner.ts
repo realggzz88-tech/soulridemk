@@ -1,6 +1,7 @@
 import { routes } from "@/data/routes";
 import { spots } from "@/data/spots";
 import { MAP_HEIGHT, MAP_WIDTH, projectPoint } from "@/features/map/macedonia-paths";
+import { placeLabels } from "@/features/map/placeLabels";
 import { spreadPins } from "@/features/map/spreadPins";
 import { sagPath } from "@/features/map/twine";
 import { lakeMarks, rangeMarks } from "@/features/map/treasureArt";
@@ -148,7 +149,10 @@ export function enhanceBootBanner(
     canvas.appendChild(compass);
   }
   if (canvas && !canvas.querySelector("[data-pin]")) {
-    const ids = [...new Set(routes.flatMap((route) => route.spotIds))];
+    const ids = routes.flatMap((route) => {
+      const id = route.spotIds[route.spotIds.length - 1];
+      return id ? [id] : [];
+    });
     const placed = spreadPins(
       ids.flatMap((id) => {
         const spot = spots.find((item) => item.id === id);
@@ -158,20 +162,30 @@ export function enhanceBootBanner(
       MAP_WIDTH,
       MAP_HEIGHT,
     );
-    for (const item of placed) {
+    const labels = placeLabels(
+      placed.map((item) => ({ x: item.x, y: item.y, label: spotText(item.spot.id, lang, item.spot).title })),
+      MAP_WIDTH,
+      MAP_HEIGHT,
+    );
+    placed.forEach((item, index) => {
       const pin = document.createElement("a");
+      const title = spotText(item.spot.id, lang, item.spot).title;
       pin.href = `${import.meta.env.BASE_URL}spots/${item.spot.id}`.replace(/\/{2,}/g, "/");
-      pin.className = `pushpin treasure-x ${item.x > MAP_WIDTH * 0.52 ? "treasure-x--left" : "treasure-x--right"}`;
+      pin.className = `pushpin treasure-x treasure-x--${labels[index].side}`;
       pin.dataset.pin = item.id;
-      pin.setAttribute("aria-label", spotText(item.spot.id, lang, item.spot).title);
+      pin.setAttribute("aria-label", title);
       pin.style.left = `${(item.x / MAP_WIDTH) * 100}%`;
       pin.style.top = `${(item.y / MAP_HEIGHT) * 100}%`;
-      pin.className = "pushpin treasure-x";
-      pin.innerHTML = '<span class="treasure-x__mark" aria-hidden="true">X</span><span class="pushpin__label"></span>';
-      const label = pin.querySelector(".pushpin__label");
-      if (label) label.textContent = spotText(item.spot.id, lang, item.spot).title;
+      pin.innerHTML = labels[index].hidden
+        ? '<span class="treasure-x__mark" aria-hidden="true">X</span>'
+        : '<span class="treasure-x__mark" aria-hidden="true">X</span><span class="pushpin__label"></span>';
+      const label = pin.querySelector<HTMLElement>(".pushpin__label");
+      if (label) {
+        label.textContent = title;
+        label.style.setProperty("--label-shift", `${labels[index].shift}px`);
+      }
       canvas.appendChild(pin);
-    }
+    });
   } else if (canvas) {
     for (const pin of canvas.querySelectorAll<HTMLAnchorElement>("[data-pin]")) {
       const id = pin.dataset.pin;
