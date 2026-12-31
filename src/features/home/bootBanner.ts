@@ -149,8 +149,7 @@ export function enhanceBootBanner(
       pin.style.left = `${(item.x / MAP_WIDTH) * 100}%`;
       pin.style.top = `${(item.y / MAP_HEIGHT) * 100}%`;
       pin.className = "pushpin treasure-x";
-      pin.innerHTML =
-        '<span class="treasure-x__mark" aria-hidden="true">X</span><span class="pushpin__label"></span>';
+      pin.innerHTML = '<span class="pushpin__label"></span>';
       const label = pin.querySelector(".pushpin__label");
       if (label) label.textContent = spotText(item.spot.id, lang, item.spot).title;
       canvas.appendChild(pin);
