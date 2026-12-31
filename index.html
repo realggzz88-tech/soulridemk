@@ -24,7 +24,7 @@
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <style>
       body{margin:0;background:#120F0D;color:#F8F5F1}
-      .vintage-boot{padding:72px 16px 24px;background:#120F0D;color:#F8F5F1}
+      .vintage-boot{padding:72px 16px 16px;background:#120F0D;color:#F8F5F1}
       .vintage-boot h1{font:700 44px/1.02 Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;margin:0 0 16px}
       .vintage-boot-actions{display:flex;flex-direction:column;gap:12px;margin-top:16px}
       .vintage-boot-actions a{display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:0 24px;background:#BA3F12;color:#F8F5F1;text-decoration:none}
@@ -36,9 +36,9 @@
       #boot-route-hero{position:absolute;top:56px;left:0;z-index:2;display:block;width:100%;height:50vh;min-height:350px;max-height:500px;object-fit:cover;background:#120F0D}
       #boot-signup{display:flex;flex-direction:column;align-items:center;padding:88px 16px 16px;background:#120F0D;color:#D6C3A5}
       #boot-signup[hidden]{display:none}
-      #boot-passport{margin:88px auto 24px}
-      #boot-passport-earn{margin:16px 0;text-align:center;color:#D6C3A5}
-      #boot-passport-signin{display:flex;width:max-content;margin:0 auto 96px}
+      #boot-passport{margin:0 auto 24px;padding:72px 16px 24px;background:#120F0D}
+      #boot-passport-earn{margin:16px 0;color:#D6C3A5}
+      #boot-passport-signin{display:inline-flex;width:max-content;margin:8px 0 0}
       #boot-signup h1{margin:0 0 8px;max-width:28rem;text-align:center;font:700 30px/1.15 Oswald,"Arial Narrow",sans-serif;color:#fff}
       #boot-signup .boot-lead{margin:0 0 24px;font:500 20px/1.2 Caveat,cursive;color:#C9A66B}
       #boot-signup .passport-book{width:min(311px,100%);min-height:220px;padding:28px 22px;border-radius:10px;background:#1B1613;color:#D6C3A5}
@@ -48,10 +48,10 @@
       #boot-routes p{margin:6px 0 0;font:500 22px/1.2 Caveat,cursive;color:#C9A66B}
       #boot-routes-image{position:absolute;top:315px;left:16px;z-index:2;display:block;width:calc(100% - 32px);aspect-ratio:16/9;object-fit:cover;background:#E4D5B8}
       @media (min-width:1280px){
-        .vintage-boot{display:grid;grid-template-columns:5fr 7fr;gap:32px;max-width:1280px;margin:0 auto;padding:96px 32px;align-items:center}
-        .vintage-boot-copy{grid-column:1}
-        .vintage-boot-map,.vintage-boot .map-table{grid-column:2;margin-top:0}
-        .vintage-boot-actions{flex-direction:row;margin-top:12px}
+        .vintage-boot{display:grid;grid-template-columns:5fr 7fr;gap:16px 32px;max-width:1280px;margin:0 auto;padding:88px 32px 32px;align-items:center}
+        .vintage-boot-copy,.vintage-boot-actions{grid-column:1}
+        .vintage-boot-map,.vintage-boot .map-table{grid-column:2;grid-row:1 / span 3;margin-top:0}
+        .vintage-boot-actions{flex-direction:row;margin-top:0}
         .vintage-boot h1{font-size:72px;line-height:1;margin:0}
         .vintage-boot-lead{margin:8px 0 0;font:500 28px/1.1 Caveat,cursive;color:#C9A66B}
       }

@@ -323,20 +323,49 @@ const ProfilePage = () => {
   }
 
   if (!user || !profile) {
+    const bootPassport = typeof document !== "undefined" && Boolean(document.getElementById("boot-passport"));
     return (
-      <div className="vintage-page min-h-screen px-4 pb-28 pt-24">
+      <div className="vintage-page passport-page pb-24 md:pb-12">
         {pageSeo}
-        <section id="passport" className="passport-home mx-auto grid max-w-5xl items-center gap-8 lg:grid-cols-2">
-          {typeof document !== "undefined" && document.getElementById("boot-passport") ? null : <PassportBook />}
-          <div className="passport-home__copy" hidden={typeof document !== "undefined" && Boolean(document.getElementById("boot-passport"))}>
-            <p className="vintage-body" style={{ color: "hsl(var(--parchment-text))" }}>
-              {t("passport.earn")}
-            </p>
-            <Link to="/login" className="btn-ember mt-5">
-              {t("nav.signIn")}
-            </Link>
-          </div>
-        </section>
+        {bootPassport ? null : (
+          <>
+            <section id="passport" className="passport-home mx-auto">
+              <PassportBook />
+              <div className="passport-home__copy">
+                <p className="vintage-body" style={{ color: "hsl(var(--parchment-text))" }}>
+                  {t("passport.earn")}
+                </p>
+                <Link to="/login" className="btn-ember mt-5">
+                  {t("nav.signIn")}
+                </Link>
+              </div>
+            </section>
+            <ol className="passport-steps">
+              <li>
+                <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M4 26 C10 18, 16 28, 22 20 C26 14, 30 18, 32 16" />
+                  <path d="M6 30 H30" />
+                </svg>
+                <span>{t("passport.howRide")}</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M18 32 C18 32, 8 22, 8 15 A10 10 0 1 1 28 15 C28 22, 18 32, 18 32 Z" />
+                  <circle cx="18" cy="15" r="3.2" />
+                </svg>
+                <span>{t("passport.howCheckin")}</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="18" cy="18" r="11" />
+                  <circle cx="18" cy="18" r="7" />
+                  <path d="M13 18 H23" />
+                </svg>
+                <span>{t("passport.howStamp")}</span>
+              </li>
+            </ol>
+          </>
+        )}
       </div>
     );
   }
@@ -348,8 +377,8 @@ const ProfilePage = () => {
     >
       {pageSeo}
       <div className="max-w-4xl mx-auto space-y-8">
-        <section id="passport" className="flex justify-center">
-          <PassportBook />
+        <section id="passport" className="passport-home mx-auto">
+          <PassportBook ownerName={profile.username} />
         </section>
         {/* {t("profile.title")} Header with Photos - Vintage Journal Style */}
         <div 

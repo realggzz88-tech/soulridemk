@@ -262,11 +262,14 @@ export const ui = {
     },
     preview: { mk: "Пример", en: "Preview" },
     unstamped: { mk: "сè уште нема печат", en: "not stamped yet" },
+    count: { mk: "{{n}} од 5 печати", en: "{{n}} of 5 stamps" },
     earn: {
       mk: "Печатот се добива кога ќе се пријавиш на место.",
       en: "A stamp is earned when you check in at a place.",
     },
-    owner: { mk: "Сопственик: сè уште нема", en: "Owner: not yet issued" },
+    howRide: { mk: "Вози", en: "Ride" },
+    howCheckin: { mk: "Пријави се на место", en: "Check in at the place" },
+    howStamp: { mk: "Добиј го печатот", en: "Get the stamp" },
   },
   rooms: {
     motorbike: { mk: "Мотоциклисти", en: "Motorbike Riders" },
