@@ -269,11 +269,10 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         {!moveEnabled && (
           <button
             type="button"
-            className="btn-ember absolute left-3 top-16 z-[400]"
+            className="absolute inset-0 z-[390] cursor-pointer bg-transparent"
+            aria-label={t("map.tapToMove")}
             onClick={() => setMoveEnabled(true)}
-          >
-            {t("map.tapToMove")}
-          </button>
+          />
         )}
 
         <div className="absolute right-4 top-16 z-[400] flex flex-col gap-2">

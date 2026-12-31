@@ -111,7 +111,7 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
       />
 
       {/* Content Overlay */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center justify-end px-4 pb-16 pt-24">
+      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center justify-end bg-[linear-gradient(to_top,rgb(12_8_6/0.94),rgb(12_8_6/0.78)_55%,transparent)] px-4 pb-16 pt-28">
         {/* {t("profile.routeTitle")} */}
         <p 
           className="text-xs md:text-sm uppercase tracking-[0.3em] mb-3"

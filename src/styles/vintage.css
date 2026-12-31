@@ -478,7 +478,7 @@
 
 .treasure-x .pushpin__label {
   z-index: 1;
-  opacity: 1;
+  opacity: 0;
   top: 2px;
   bottom: auto;
   max-width: 118px;
@@ -505,6 +505,14 @@
 .treasure-x:nth-child(3n+1) .pushpin__label { top: -16px; }
 .treasure-x:nth-child(3n+2) .pushpin__label { top: 6px; }
 .treasure-x:nth-child(3n) .pushpin__label { top: 26px; }
+
+@media (min-width: 768px) {
+  .treasure-x .pushpin__label,
+  .treasure-x:hover .pushpin__label,
+  .treasure-x:focus-visible .pushpin__label {
+    opacity: 1;
+  }
+}
 
 .physical-map__canvas {
   position: relative;
