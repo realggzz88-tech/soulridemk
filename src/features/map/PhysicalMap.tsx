@@ -146,6 +146,7 @@ export function PhysicalMap({
         <div className="map-compass" aria-hidden="true">
           <CompassRose size={168} />
         </div>
+        <p className="physical-map__credit">{attribution}</p>
       </div>
       <figcaption className="sr-only">{linkedPlacesLabel}</figcaption>
       <ol className="sr-only">
@@ -155,9 +156,6 @@ export function PhysicalMap({
           </li>
         ))}
       </ol>
-      <p className="px-3 py-2 text-[12px]" style={{ color: "#5A4A3C", fontFamily: "Inter, sans-serif" }}>
-        {attribution}
-      </p>
     </figure>
   );
 }

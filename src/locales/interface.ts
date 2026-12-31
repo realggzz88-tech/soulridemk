@@ -31,6 +31,7 @@ export const ui = {
     alt: { mk: "", en: "" },
     line1: { mk: "Возење што", en: "Rides you" },
     line2: { mk: "се памети", en: "remember" },
+    lead: { mk: "Карта на патиштата", en: "Map of the roads" },
     tagline: {
       mk: "„Патот ги памети оние што возат со срце“",
       en: "“The road remembers those who ride with heart”",
@@ -265,6 +266,7 @@ export const ui = {
       mk: "Печатот се добива кога ќе се пријавиш на место.",
       en: "A stamp is earned when you check in at a place.",
     },
+    owner: { mk: "Сопственик: сè уште нема", en: "Owner: not yet issued" },
   },
   rooms: {
     motorbike: { mk: "Мотоциклисти", en: "Motorbike Riders" },

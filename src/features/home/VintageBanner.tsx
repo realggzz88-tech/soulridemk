@@ -60,8 +60,17 @@ export function VintageBanner() {
               </h1>
             )}
           </div>
+          <p className="vintage-note mt-3">{t("hero.lead")}</p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <Link to="/routes" className="btn-ember w-full sm:w-auto">
+              {t("hero.cta")}
+            </Link>
+            <Link to={passportTo} className="btn-brass w-full sm:w-auto">
+              {t("hero.passport")}
+            </Link>
+          </div>
         </div>
-        <div className="map-table xl:col-span-7 xl:row-span-2">
+        <div className="map-table xl:col-span-7">
           <PhysicalMap
             pins={pins}
             twine={twine}
@@ -70,14 +79,6 @@ export function VintageBanner() {
             linkedPlacesLabel={t("map.linkedPlaces")}
             places={pins.map((pin) => ({ id: pin.id, href: pin.href, label: pin.label }))}
           />
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row xl:col-span-5">
-          <Link to="/routes" className="btn-ember w-full sm:w-auto">
-            {t("hero.cta")}
-          </Link>
-          <Link to={passportTo} className="btn-brass w-full sm:w-auto">
-            {t("hero.passport")}
-          </Link>
         </div>
       </div>
     </section>

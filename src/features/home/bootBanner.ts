@@ -23,6 +23,13 @@ export function enhanceBootBanner(
   if (!node) return;
   const title = document.getElementById("hero-title");
   if (title) title.textContent = copy.title;
+  let lead = node.querySelector(".vintage-boot-lead");
+  if (!lead) {
+    lead = document.createElement("p");
+    lead.className = "vintage-boot-lead";
+    title?.after(lead);
+  }
+  lead.textContent = lang === "en" ? "Map of the roads" : "Карта на патиштата";
   const links = [...node.querySelectorAll("a")].filter((link) => !(link as HTMLAnchorElement).dataset.pin);
   if (links[0]) links[0].textContent = copy.cta;
   if (links[1]) links[1].textContent = copy.passport;
@@ -198,9 +205,8 @@ export function enhanceBootBanner(
   if (!credit) {
     credit = document.createElement("p");
     credit.setAttribute("data-osm-credit", "true");
-    credit.className = "px-3 py-2 text-[12px]";
-    (credit as HTMLElement).style.color = "#5A4A3C";
-    figure.appendChild(credit);
+    credit.className = "physical-map__credit";
+    canvas?.appendChild(credit);
   }
   credit.textContent = copy.attribution;
 }

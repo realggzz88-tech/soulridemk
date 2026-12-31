@@ -110,8 +110,8 @@ export function HomeSections() {
   return (
     <div className="home-vintage">
       <section className="vintage-section" aria-labelledby="passport-heading">
-        <div className="mx-auto flex max-w-content flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <div className="passport-teaser" aria-hidden="true">
+        <div className="mx-auto flex max-w-content flex-col items-stretch gap-6 lg:flex-row lg:items-center">
+          <div className="passport-teaser w-full lg:w-[min(520px,48%)]" aria-hidden="true">
             <PassportBook preview />
           </div>
           <div>

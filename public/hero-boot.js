@@ -41,6 +41,8 @@
     var bootNote = passportBoot.querySelector(".vintage-note");
     if (bootTitle) bootTitle.textContent = "RIDER PASSPORT";
     if (bootNote) bootNote.textContent = "Your journey. Your stamps.";
+    var owner = passportBoot.querySelector(".leather-wallet__owner");
+    if (owner) owner.textContent = "Owner: not yet issued";
     var bootStamps = passportBoot.querySelectorAll(".ink-stamp span");
     var bootStates = passportBoot.querySelectorAll(".ink-stamp small");
     ["OHRID", "MAVROVO", "MATKA", "PELISTER", "KOKINO"].forEach(function (name, index) {

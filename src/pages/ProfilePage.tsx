@@ -326,18 +326,16 @@ const ProfilePage = () => {
     return (
       <div className="vintage-page min-h-screen px-4 pb-28 pt-24">
         {pageSeo}
-        <section id="passport" className="mx-auto flex max-w-xl flex-col items-center gap-6">
-          {typeof document !== "undefined" && document.getElementById("boot-passport") ? null : (
-            <>
-              <PassportBook />
-              <p className="vintage-body text-center" style={{ color: "hsl(var(--parchment-text))" }}>
-                {t("passport.earn")}
-              </p>
-              <Link to="/login" className="btn-ember">
-                {t("nav.signIn")}
-              </Link>
-            </>
-          )}
+        <section id="passport" className="passport-home mx-auto grid max-w-5xl items-center gap-8 lg:grid-cols-2">
+          {typeof document !== "undefined" && document.getElementById("boot-passport") ? null : <PassportBook />}
+          <div className="passport-home__copy" hidden={typeof document !== "undefined" && Boolean(document.getElementById("boot-passport"))}>
+            <p className="vintage-body" style={{ color: "hsl(var(--parchment-text))" }}>
+              {t("passport.earn")}
+            </p>
+            <Link to="/login" className="btn-ember mt-5">
+              {t("nav.signIn")}
+            </Link>
+          </div>
         </section>
       </div>
     );

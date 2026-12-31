@@ -194,7 +194,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           </p>
         )}
         {!isLogin && (
-          <div className="passport-teaser mx-auto mb-6">
+          <div className="passport-teaser mx-auto mb-6 w-full max-w-md">
             <PassportBook preview />
           </div>
         )}
