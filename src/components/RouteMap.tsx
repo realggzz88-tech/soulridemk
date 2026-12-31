@@ -18,14 +18,10 @@ interface RouteMapProps {
 }
 
 function pinHtml(index: number) {
-  const brass = index === 0;
-  const head = brass
-    ? "radial-gradient(circle at 32% 28%, #F1DFB5 0%, #C9A66B 45%, #7A5A2E 100%)"
-    : "radial-gradient(circle at 32% 28%, #FFD9BF 0%, #F47434 38%, #B8410F 78%, #6E2408 100%)";
   return `
-    <div style="position:relative;width:48px;height:48px;">
-      <div style="position:absolute;left:15px;top:6px;width:18px;height:18px;border-radius:50%;background:${head};filter:drop-shadow(3px 5px 3px rgb(0 0 0 / .45));display:flex;align-items:center;justify-content:center;color:#120F0D;font:700 10px/1 Oswald,sans-serif;">${index + 1}</div>
-      <div style="position:absolute;left:22px;top:22px;width:0;height:0;border-left:2px solid transparent;border-right:2px solid transparent;border-top:8px solid #2A1F17;"></div>
+    <div style="position:relative;width:48px;height:56px;">
+      <div style="position:absolute;left:14px;top:0;color:#8E1E16;font:700 28px/1 Caveat,cursive;">X</div>
+      <div style="position:absolute;left:4px;top:30px;min-width:40px;padding:1px 4px;background:#F6E7C4;border:1px solid #3B2A1C;color:#2A1F17;font:700 16px/1.1 Caveat,cursive;text-align:center;">${index + 1}</div>
     </div>
   `;
 }
@@ -231,22 +227,15 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
             sagged.push([lat, lng]);
           }
         }
-        const baseLine = L.polyline(sagged, {
-          color: "#B8410F",
-          weight: 3,
-          opacity: 0.95,
-          lineCap: "round",
-          lineJoin: "round",
-        }).addTo(mapRef.current);
         const dashLine = L.polyline(sagged, {
-          color: "#F47434",
+          color: "#5A2418",
           weight: 3,
           opacity: 0.95,
-          dashArray: "4, 4",
-          lineCap: "round",
+          dashArray: "10, 8",
+          lineCap: "butt",
           lineJoin: "round",
         }).addTo(mapRef.current);
-        routeLineRef.current = [baseLine, dashLine];
+        routeLineRef.current = [dashLine];
       }
 
       if (waypoints.length) {

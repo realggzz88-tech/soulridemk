@@ -38,22 +38,46 @@ export function PhysicalMap({
     <figure className="physical-map paper grain" role="group" aria-label={label}>
       <div className="physical-map__canvas">
         <svg className="map-art" viewBox={MAP_VIEWBOX} aria-hidden="true">
-          <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#EFE3CC" />
-          <path d={COUNTRY_PATH} fill="#E4D5B8" stroke="#2A1F17" strokeWidth="2.2" />
-          <path d={LAKE_PATHS.ohrid} fill="#35B6A5" fillOpacity="0.55" stroke="#0F5A51" strokeWidth="1" />
-          <path d={LAKE_PATHS.prespa} fill="#35B6A5" fillOpacity="0.55" stroke="#0F5A51" strokeWidth="1" />
-          <path d={LAKE_PATHS.dojran} fill="#35B6A5" fillOpacity="0.55" stroke="#0F5A51" strokeWidth="1" />
-          <path d={LAKE_PATHS.mavrovo} fill="#35B6A5" fillOpacity="0.55" stroke="#0F5A51" strokeWidth="1" />
+          <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#E7D3A4" />
+          <ellipse cx="168" cy="168" rx="54" ry="42" fill="#C4A06A" opacity="0.22" />
+          <ellipse cx="820" cy="210" rx="70" ry="48" fill="#A67C4A" opacity="0.16" />
+          <circle cx="210" cy="560" r="38" fill="none" stroke="#8A5A32" strokeOpacity="0.28" strokeWidth="7" />
+          <circle cx="760" cy="150" r="26" fill="none" stroke="#8A5A32" strokeOpacity="0.22" strokeWidth="5" />
+          {Array.from({ length: 16 }, (_, index) => {
+            const angle = (index * Math.PI) / 8;
+            const cx = 820;
+            const cy = 640;
+            return (
+              <line
+                key={angle}
+                x1={cx}
+                y1={cy}
+                x2={cx + Math.cos(angle) * 980}
+                y2={cy + Math.sin(angle) * 980}
+                stroke="#6B4A2A"
+                strokeOpacity="0.18"
+                strokeWidth="1"
+              />
+            );
+          })}
+          <path d={COUNTRY_PATH} fill="#F0E0B8" stroke="#3B2A1C" strokeWidth="2.6" />
+          <path d={COUNTRY_PATH} fill="none" stroke="#6B4A2A" strokeWidth="0.7" strokeDasharray="1 3" />
+          <path d={LAKE_PATHS.ohrid} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
+          <path d={LAKE_PATHS.prespa} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
+          <path d={LAKE_PATHS.dojran} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
+          <path d={LAKE_PATHS.mavrovo} fill="#7E8F78" fillOpacity="0.45" stroke="#3B2A1C" strokeWidth="1" />
           {twine.map((line) => {
             const projected = line.points.map((point) => projectPoint(point.lat, point.lng));
             const d = sagPath(projected);
-            return (
-              <g key={line.id} opacity="0.75">
-                <path className="twine" d={d} />
-                <path className="twine-dash" d={d} />
-              </g>
-            );
+            return <path key={line.id} className="ink-trail" d={d} />;
           })}
+          <g className="map-cartouche">
+            <rect x="36" y="28" width="168" height="52" rx="3" fill="#F6E7C4" stroke="#3B2A1C" strokeWidth="1.6" />
+            <rect x="42" y="34" width="156" height="40" fill="none" stroke="#6B4A2A" strokeWidth="0.7" />
+            <text x="120" y="62" textAnchor="middle" fill="#3B2A1C" fontFamily="Caveat, cursive" fontSize="28">
+              SoulRide
+            </text>
+          </g>
         </svg>
         <div className="physical-map__folds" aria-hidden="true" />
         <div className="physical-map__vignette" aria-hidden="true" />
@@ -68,7 +92,7 @@ export function PhysicalMap({
             <Link
               key={pin.id}
               to={pin.href}
-              className={`pushpin ${pin.brass ? "pushpin--brass" : ""} ${pin.selected ? "pushpin--teal" : ""}`}
+              className={`pushpin treasure-x ${pin.selected ? "pushpin--teal" : ""}`}
               style={{
                 left: `${(point.x / MAP_WIDTH) * 100}%`,
                 top: `${(point.y / MAP_HEIGHT) * 100}%`,
@@ -76,8 +100,7 @@ export function PhysicalMap({
               aria-label={pin.label}
               aria-current={pin.selected ? "true" : undefined}
             >
-              <span className="pushpin__head" aria-hidden="true" />
-              <span className="pushpin__needle" aria-hidden="true" />
+              <span className="treasure-x__mark" aria-hidden="true">X</span>
               <span className="pushpin__label">{pin.label}</span>
             </Link>
           );

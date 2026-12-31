@@ -29,7 +29,7 @@ export function enhanceBootBanner(
   const map = node.querySelector("svg.vintage-boot-map");
   if (!map) return;
 
-  if (!map.querySelector(".twine")) {
+  if (!map.querySelector(".ink-trail")) {
     const ns = "http://www.w3.org/2000/svg";
     for (const route of routes) {
       const projected = route.spotIds.flatMap((id) => {
@@ -38,16 +38,11 @@ export function enhanceBootBanner(
       });
       const d = sagPath(projected);
       if (!d) continue;
-      const group = document.createElementNS(ns, "g");
-      group.setAttribute("opacity", "0.75");
-      for (const className of ["twine", "twine-dash"]) {
-        const path = document.createElementNS(ns, "path");
-        path.setAttribute("class", className);
-        path.setAttribute("d", d);
-        path.setAttribute("fill", "none");
-        group.appendChild(path);
-      }
-      map.appendChild(group);
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("class", "ink-trail");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      map.appendChild(path);
     }
   }
 
@@ -108,13 +103,14 @@ export function enhanceBootBanner(
     for (const item of placed) {
       const pin = document.createElement("a");
       pin.href = `${import.meta.env.BASE_URL}spots/${item.spot.id}`.replace(/\/{2,}/g, "/");
-      pin.className = "pushpin";
+      pin.className = "pushpin treasure-x";
       pin.dataset.pin = item.id;
       pin.setAttribute("aria-label", spotText(item.spot.id, lang, item.spot).title);
       pin.style.left = `${(item.x / MAP_WIDTH) * 100}%`;
       pin.style.top = `${(item.y / MAP_HEIGHT) * 100}%`;
+      pin.className = "pushpin treasure-x";
       pin.innerHTML =
-        '<span class="pushpin__head" aria-hidden="true"></span><span class="pushpin__needle" aria-hidden="true"></span><span class="pushpin__label"></span>';
+        '<span class="treasure-x__mark" aria-hidden="true">X</span><span class="pushpin__label"></span>';
       const label = pin.querySelector(".pushpin__label");
       if (label) label.textContent = spotText(item.spot.id, lang, item.spot).title;
       canvas.appendChild(pin);

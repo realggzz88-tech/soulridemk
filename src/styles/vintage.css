@@ -419,9 +419,36 @@
 
 .physical-map {
   position: relative;
-  background: hsl(var(--paper));
-  color: hsl(var(--ink));
+  background: #e7d3a4;
+  color: #3b2a1c;
   overflow: hidden;
+  box-shadow:
+    inset 0 0 0 10px #c4a574,
+    inset 0 0 28px rgb(90 52 24 / 0.45);
+}
+
+.ink-trail {
+  fill: none;
+  stroke: #5a2418;
+  stroke-width: 2.4;
+  stroke-dasharray: 8 7;
+  stroke-linecap: butt;
+}
+
+.treasure-x__mark {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%) rotate(-8deg);
+  color: #8e1e16;
+  font: 700 28px/1 "Caveat", cursive;
+}
+
+.treasure-x .pushpin__label {
+  font-family: "Caveat", cursive;
+  font-size: 16px;
+  background: #f6e7c4;
+  border-color: #3b2a1c;
 }
 
 .physical-map__canvas {
@@ -468,9 +495,9 @@
 .map-compass {
   position: absolute;
   right: 10px;
-  bottom: 10px;
+  bottom: 36px;
   z-index: 3;
-  opacity: 0.55;
+  opacity: 0.85;
   pointer-events: none;
 }
 
@@ -663,7 +690,15 @@
 }
 
 .vintage-map .leaflet-tile-pane {
-  filter: sepia(0.55) saturate(0.7) contrast(0.92) brightness(1.02);
+  filter: sepia(0.88) saturate(0.48) contrast(0.92) brightness(1.06);
+}
+
+.vintage-map .leaflet-control-zoom a {
+  background: #f6e7c4;
+  color: #3b2a1c;
+  border-color: #6b4a2a;
+  font-family: "Caveat", cursive;
+  font-size: 22px;
 }
 
 .vintage-map::after {
