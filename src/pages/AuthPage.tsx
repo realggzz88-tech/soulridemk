@@ -10,6 +10,7 @@ import { z } from "zod";
 import Seo from "@/components/Seo";
 import { loginSeo, seoLine, signupSeo } from "@/lib/seo";
 import { useLang } from "@/features/shell/lang";
+import { PassportBook } from "@/features/vintage/PassportBook";
 
 function signUpSchema(t: (key: string) => string) {
   return z.object({
@@ -191,6 +192,11 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           <p className="vintage-body mb-6 text-center" style={{ color: "hsl(var(--parchment-text))" }}>
             {t("passport.signupNote")}
           </p>
+        )}
+        {!isLogin && (
+          <div className="passport-teaser mx-auto mb-6">
+            <PassportBook preview />
+          </div>
         )}
 
         {/* Form Card */}

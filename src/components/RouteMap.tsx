@@ -293,8 +293,8 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
         </button>
       </div>
 
-      <div className="pointer-events-none absolute bottom-10 right-3 z-[400] opacity-80" aria-hidden="true">
-        <CompassRose size={120} />
+      <div className="pointer-events-none absolute bottom-12 left-3 z-[400] opacity-90" aria-hidden="true">
+        <CompassRose size={88} />
       </div>
       <div className="physical-map__folds" aria-hidden="true" />
     </div>
