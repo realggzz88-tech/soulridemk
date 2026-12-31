@@ -37,6 +37,9 @@ export function placeLabels(
   mapHeight: number,
 ): LabelPlacement[] {
   const placed: Box[] = pins.map((pin) => ({ x: pin.x - 14, y: pin.y - 14, w: 28, h: 28 }));
+  // Keep labels off the credit plate and the compass rose.
+  placed.push({ x: mapWidth * 0.58, y: 8, w: mapWidth * 0.4, h: 42 });
+  placed.push({ x: mapWidth * 0.78, y: mapHeight * 0.74, w: mapWidth * 0.22, h: mapHeight * 0.24 });
   const sides: LabelSide[] = ["right", "left", "above", "below"];
   const shifts = [0, -22, 22, -40, 40];
 

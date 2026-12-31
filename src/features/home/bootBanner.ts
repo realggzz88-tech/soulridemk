@@ -226,12 +226,14 @@ export function enhanceBootBanner(
     list.appendChild(item);
   }
 
-  let credit = figure.querySelector("[data-osm-credit]");
+  let credit = figure.querySelector<HTMLElement>("[data-osm-credit]")
+    ?? node.querySelector<HTMLElement>(".physical-map__credit");
   if (!credit) {
     credit = document.createElement("p");
-    credit.setAttribute("data-osm-credit", "true");
     credit.className = "physical-map__credit";
-    canvas?.appendChild(credit);
   }
+  credit.setAttribute("data-osm-credit", "true");
+  credit.className = "physical-map__credit";
+  canvas?.appendChild(credit);
   credit.textContent = copy.attribution;
 }
