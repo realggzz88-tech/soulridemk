@@ -30,6 +30,13 @@ export function enhanceBootBanner(
     title?.after(lead);
   }
   lead.textContent = lang === "en" ? "Map of the roads" : "Карта на патиштата";
+  const actions = node.querySelector(".vintage-boot-actions");
+  if (title && lead && actions && !node.querySelector(".vintage-boot-copy")) {
+    const copyWrap = document.createElement("div");
+    copyWrap.className = "vintage-boot-copy";
+    node.insertBefore(copyWrap, title);
+    copyWrap.append(title, lead, actions);
+  }
   const links = [...node.querySelectorAll("a")].filter((link) => !(link as HTMLAnchorElement).dataset.pin);
   if (links[0]) links[0].textContent = copy.cta;
   if (links[1]) links[1].textContent = copy.passport;
