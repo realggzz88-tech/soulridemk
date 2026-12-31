@@ -1126,10 +1126,10 @@ body:has(#boot-passport) #main {
 
 .physical-map__credit {
   position: absolute;
-  right: 8%;
-  top: 8%;
-  left: auto;
-  bottom: auto;
+  left: 8%;
+  bottom: 4%;
+  right: auto;
+  top: auto;
   z-index: 4;
   max-width: 42%;
   margin: 0;
