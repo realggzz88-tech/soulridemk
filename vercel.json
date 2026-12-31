@@ -40,7 +40,7 @@
     },
     {
       "source": "/profile",
-      "destination": "/index.html"
+      "destination": "/profile.html"
     },
     {
       "source": "/routes",

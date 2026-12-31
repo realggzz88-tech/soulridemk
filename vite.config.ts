@@ -84,6 +84,7 @@ function spaFallbackPlugin(): Plugin {
         ["credits.html", "Фотографии и лиценци · SoulRide", "Автор и лиценца за секоја фотографија.", false],
         ["login.html", "Најава · SoulRide", "Најави се на SoulRide.", true],
         ["signup.html", "Регистрација · SoulRide", "Отвори профил на SoulRide.", true],
+        ["profile.html", "Профил · SoulRide", "Пасошот на возачот.", true],
         ["suggest.html", "Предложи скриено место · SoulRide", "Испрати место што го знаеш.", true],
         ["admin.html", "Модерација · SoulRide", "Ред за преглед на предложени места.", true],
         ["favorites.html", "Омилени места · SoulRide", "Зачувани места на овој уред.", true],
@@ -138,6 +139,12 @@ function spaFallbackPlugin(): Plugin {
         }
         if (page.pagePath === "/signup") {
           html = html.replace('<div id="boot-signup" hidden>', '<div id="boot-signup">');
+        }
+        if (page.pagePath === "/profile") {
+          html = html.replace(
+            '<script src="',
+            `<div id="boot-passport" class="passport-book leather"><p class="passport-title">ПАСОШ НА ВОЗАЧ</p><p class="vintage-note" style="margin-top:8px;color:#D6C3A5">Твоето патување. Твоите печати.</p><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px"><span class="stamp">ОХРИД</span><span class="stamp">МАВРОВО</span><span class="stamp">МАТКА</span><span class="stamp">ПЕЛИСТЕР</span><span class="stamp">КОКИНО</span></div></div>\n    <script src="`,
+          );
         }
         if (page.pagePath === "/routes") {
           html = html.replace(

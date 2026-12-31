@@ -323,7 +323,7 @@ const ProfilePage = () => {
       <div className="vintage-page min-h-screen px-4 pb-16 pt-24">
         {pageSeo}
         <section id="passport" className="mx-auto flex max-w-xl flex-col items-center gap-6">
-          <PassportBook />
+          {typeof document !== "undefined" && document.getElementById("boot-passport") ? null : <PassportBook />}
           <Link to="/login" className="btn-ember">
             {t("nav.signIn")}
           </Link>

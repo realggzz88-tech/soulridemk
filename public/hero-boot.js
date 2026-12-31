@@ -35,6 +35,20 @@
     document.head.appendChild(link);
   }
 
+  var passportBoot = document.getElementById("boot-passport");
+  if (path === "profile" && passportBoot && lang === "en") {
+    var bootTitle = passportBoot.querySelector(".passport-title");
+    var bootNote = passportBoot.querySelector(".vintage-note");
+    if (bootTitle) bootTitle.textContent = "RIDER PASSPORT";
+    if (bootNote) bootNote.textContent = "Your journey. Your stamps.";
+    var bootStamps = passportBoot.querySelectorAll(".stamp");
+    ["OHRID", "MAVROVO", "MATKA", "PELISTER", "KOKINO"].forEach(function (name, index) {
+      if (bootStamps[index]) bootStamps[index].textContent = name;
+    });
+  } else if (passportBoot && path !== "profile") {
+    passportBoot.remove();
+  }
+
   var signupBoot = document.getElementById("boot-signup");
   if (path === "signup" && signupBoot) {
     var signupHeading = signupBoot.querySelector("h1");

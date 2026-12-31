@@ -187,7 +187,7 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           </div>
         )}
 
-        {!isLogin && (
+        {!isLogin && !bootPassport && (
           <p className="vintage-body mb-6 text-center" style={{ color: "hsl(var(--parchment-text))" }}>
             {t("passport.signupNote")}
           </p>
