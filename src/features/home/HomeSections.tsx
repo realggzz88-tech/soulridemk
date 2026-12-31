@@ -9,7 +9,6 @@ import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/Physical
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { PassportBook } from "@/features/vintage/PassportBook";
-import { CompassDivider } from "@/features/vintage/CompassRose";
 import { CompassRose } from "@/features/vintage/CompassRose";
 import { Stamp } from "@/features/vintage/Stamp";
 import JourneyPlanner from "@/components/JourneyPlanner";
@@ -26,7 +25,7 @@ const ROOM_SEED = [
 
 function PatchMotif({ motif }: { motif: (typeof ROOM_SEED)[number]["motif"] }) {
   if (motif === "compass") {
-    return <CompassRose size={36} />;
+    return <CompassRose size={36} className="club-compass" />;
   }
   if (motif === "lake") {
     return (
@@ -87,16 +86,17 @@ export function HomeSections() {
   }, [routes]);
 
   const comboRoutes = routes.slice(0, 3);
-  const builderPins: MapPin[] = [...new Set(routes.flatMap((route) => route.spotIds))].flatMap((id) => {
+  const builderPins: MapPin[] = routes.flatMap((route) => {
+    const id = route.spotIds[route.spotIds.length - 1];
     const spot = spots.find((item) => item.id === id);
     if (!spot) return [];
     return [
       {
-        id,
+        id: route.id,
         lat: spot.coordinates.lat,
         lng: spot.coordinates.lng,
-        label: spotText(id, lang, spot).title,
-        href: `/spots/${id}`,
+        label: spotText(spot.id, lang, spot).title,
+        href: `/routes/${route.id}`,
       },
     ];
   });
@@ -110,31 +110,24 @@ export function HomeSections() {
 
   return (
     <div className="home-vintage">
-      <CompassDivider />
-
       <section className="vintage-section" aria-labelledby="passport-heading">
-        <div className="mx-auto grid max-w-content items-center gap-8 lg:grid-cols-12">
-          <div className="flex justify-center lg:col-span-5">
-            <PassportBook />
+        <div className="mx-auto flex max-w-content flex-col items-stretch gap-6 lg:flex-row lg:items-center">
+          <div className="passport-teaser w-full lg:w-[min(640px,52%)]" role="img" aria-label={t("home.passportTitle")}>
+            <PassportBook preview />
           </div>
-          <div className="lg:col-span-7">
+          <div>
             <h2 id="passport-heading" className="vintage-h2">
               {t("home.passportTitle")}
             </h2>
-            <div className="mt-4">
-              <Stamp hidden>{t("home.passportStamp")}</Stamp>
-            </div>
-            <p className="vintage-body mt-4 max-w-xl" style={{ color: "hsl(var(--parchment-text))" }}>
+            <p className="vintage-body mt-3 max-w-xl" style={{ color: "hsl(var(--parchment-text))" }}>
               {t("home.passportBody")}
             </p>
-            <Link to={user ? "/profile#passport" : "/signup"} className="btn-ember mt-6">
-              {user ? t("hero.passport") : t("home.claimPassport")}
+            <Link to="/profile#passport" className="btn-ember mt-5">
+              {t("hero.passport")}
             </Link>
           </div>
         </div>
       </section>
-
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="communities-heading">
         <div className="mx-auto max-w-content">
@@ -171,8 +164,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
-
       <section className="vintage-section" id="builder" aria-labelledby="builder-heading">
         <div className="mx-auto max-w-content">
           <h2 id="builder-heading" className="vintage-h2">
@@ -193,8 +184,11 @@ export function HomeSections() {
                   places={builderPins.map((pin) => ({ id: pin.id, href: pin.href, label: pin.label }))}
                 />
               </div>
-              <div className="xl:col-span-5">
-                <button type="button" className="btn-ember" onClick={() => setBuilderOpen(true)}>
+              <div className="paper grain flex min-h-[180px] flex-col justify-center gap-4 p-5 xl:col-span-5">
+                <p className="vintage-body" style={{ color: "#2A1F17" }}>
+                  {t("home.builderBody")}
+                </p>
+                <button type="button" className="btn-ember self-start" onClick={() => setBuilderOpen(true)}>
                   {t("home.builderStart")}
                 </button>
               </div>
@@ -207,7 +201,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="season-heading">
         <div className="mx-auto max-w-content">
@@ -235,7 +228,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="recommended-heading">
         <div className="mx-auto max-w-content">
@@ -256,7 +248,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="combos-heading">
         <div className="mx-auto max-w-content">
@@ -279,7 +270,7 @@ export function HomeSections() {
                 <Link
                   key={route.id}
                   to={`/routes/${route.id}`}
-                  className="ticket paper grain flex min-h-[48px] flex-col gap-3 p-4 no-underline md:flex-row"
+                  className="ticket paper grain flex min-h-[48px] flex-col items-stretch gap-3 p-4 no-underline md:flex-row"
                 >
                   <div className="flex-1">
                     <Stamp rotate={-2}>{t("home.fromRoute")}</Stamp>
@@ -304,7 +295,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section leather grain finale-stitch relative overflow-hidden" aria-labelledby="finale-heading">
         <div className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 opacity-40 xl:block" aria-hidden="true">

@@ -53,14 +53,14 @@ describe("rendered interface languages", () => {
   it("uses real nav labels on the desktop header in both languages", async () => {
     await renderLang("/", "mk");
     expect(screen.getAllByRole("link", { name: "Заедница" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: "За нас" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Нашата приказна" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "Најава" }).length).toBeGreaterThan(0);
     expect(text()).not.toContain("nav.community");
     cleanup();
 
     await renderLang("/", "en");
     expect(screen.getAllByRole("link", { name: "Community" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: "About" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Our story" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "Sign in" }).length).toBeGreaterThan(0);
     expect(text()).not.toMatch(/[А-Яа-яЃ-џ]{4,}/);
   });
@@ -127,7 +127,7 @@ describe("rendered interface languages", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Возење што се памети" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Истражи рути" })[0]).toHaveAttribute("href", "/routes");
     expect(screen.getByRole("heading", { level: 2, name: "Твојот винтиџ пасош" })).toBeInTheDocument();
-    expect(screen.getByText("ПАСОШ НА ВОЗАЧ")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Отвори го пасошот" })[0]).toHaveAttribute("href", "/profile#passport");
     expect(document.body.textContent).not.toContain("RIDER PASSPORT");
     expect(document.documentElement.lang).toBe("mk");
     cleanup();
@@ -136,7 +136,7 @@ describe("rendered interface languages", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Rides you remember" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Explore routes" })[0]).toHaveAttribute("href", "/routes");
     expect(screen.getByRole("heading", { level: 2, name: "Your vintage rider passport" })).toBeInTheDocument();
-    expect(screen.getByText("RIDER PASSPORT")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Open your passport" })[0]).toHaveAttribute("href", "/profile#passport");
     expect(document.documentElement.lang).toBe("en");
     await waitFor(() => expect(document.title).toContain("Rides you remember"));
   });

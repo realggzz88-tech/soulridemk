@@ -27,7 +27,7 @@ describe("vercel hosting", () => {
     expect(quotedIds("src/data/routes.ts")).toEqual(routes.map((route) => route.id));
     expect(config.rewrites.map((rewrite) => rewrite.source)).toEqual(paths);
     expect(config.rewrites.some((rewrite) => rewrite.source.includes("*"))).toBe(false);
-    expect(config.rewrites.every((rewrite) => rewrite.destination === (rewrite.source === "/routes" || rewrite.source === "/signup" || rewrite.source.startsWith("/routes/") ? `${rewrite.source}.html` : "/index.html"))).toBe(true);
+    expect(config.rewrites.every((rewrite) => rewrite.destination === (rewrite.source === "/routes" || rewrite.source === "/signup" || rewrite.source === "/profile" || rewrite.source.startsWith("/routes/") ? `${rewrite.source}.html` : "/index.html"))).toBe(true);
   });
 
   it("keeps known screens on 200 and unknown urls on 404", () => {

@@ -99,7 +99,7 @@ export function createVercelConfig(spotIds, routeIds, imageUrls) {
     rewrites: knownSpaPaths(spotIds, routeIds).map((source) => ({
       source,
       destination:
-        source === "/routes" || source === "/signup" || source.startsWith("/routes/")
+        source === "/routes" || source === "/signup" || source === "/profile" || source.startsWith("/routes/")
           ? `${source}.html`
           : "/index.html",
     })),

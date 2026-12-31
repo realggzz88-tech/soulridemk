@@ -18,14 +18,10 @@ interface RouteMapProps {
 }
 
 function pinHtml(index: number) {
-  const brass = index === 0;
-  const head = brass
-    ? "radial-gradient(circle at 32% 28%, #F1DFB5 0%, #C9A66B 45%, #7A5A2E 100%)"
-    : "radial-gradient(circle at 32% 28%, #FFD9BF 0%, #F47434 38%, #B8410F 78%, #6E2408 100%)";
   return `
-    <div style="position:relative;width:48px;height:48px;">
-      <div style="position:absolute;left:15px;top:6px;width:18px;height:18px;border-radius:50%;background:${head};filter:drop-shadow(3px 5px 3px rgb(0 0 0 / .45));display:flex;align-items:center;justify-content:center;color:#120F0D;font:700 10px/1 Oswald,sans-serif;">${index + 1}</div>
-      <div style="position:absolute;left:22px;top:22px;width:0;height:0;border-left:2px solid transparent;border-right:2px solid transparent;border-top:8px solid #2A1F17;"></div>
+    <div style="position:relative;width:48px;height:56px;">
+      <div aria-hidden="true" style="position:absolute;left:14px;top:0;color:#8E1E16;font:700 28px/1 Caveat,cursive;">X</div>
+      <div style="position:absolute;left:4px;top:30px;min-width:40px;padding:1px 4px;background:#F6E7C4;border:1px solid #3B2A1C;color:#2A1F17;font:700 16px/1.1 Caveat,cursive;text-align:center;">${index + 1}</div>
     </div>
   `;
 }
@@ -110,6 +106,13 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
       L.control.scale({ metric: true, imperial: false, position: "bottomleft" }).addTo(map);
+      map.scrollWheelZoom.disable();
+      const enableWheel = () => map.scrollWheelZoom.enable();
+      const disableWheel = () => map.scrollWheelZoom.disable();
+      map.getContainer().addEventListener("click", enableWheel);
+      map.getContainer().addEventListener("focusin", enableWheel);
+      map.getContainer().addEventListener("mouseleave", disableWheel);
+      map.getContainer().tabIndex = 0;
 
       L.tileLayer(MAP_TILE_URL, {
         attribution: MAP_TILE_ATTRIBUTION,
@@ -140,6 +143,9 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       setIsMapLoading(false);
 
       return () => {
+        map.getContainer().removeEventListener("click", enableWheel);
+        map.getContainer().removeEventListener("focusin", enableWheel);
+        map.getContainer().removeEventListener("mouseleave", disableWheel);
         try {
           map.remove();
         } catch {
@@ -187,7 +193,7 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
       }
 
       spots.forEach((spot, index) => {
-        const title = `${index + 1}. ${spotText(spot.id, lang, spot).title}`;
+        const title = `${index + 1}, ${spotText(spot.id, lang, spot).title}`;
         const icon = L.divIcon({
           className: "pushpin-marker",
           html: pinHtml(index),
@@ -231,26 +237,22 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
             sagged.push([lat, lng]);
           }
         }
-        const baseLine = L.polyline(sagged, {
-          color: "#B8410F",
-          weight: 3,
-          opacity: 0.95,
-          lineCap: "round",
-          lineJoin: "round",
-        }).addTo(mapRef.current);
         const dashLine = L.polyline(sagged, {
-          color: "#F47434",
-          weight: 3,
+          color: "#6B2418",
+          weight: 5,
           opacity: 0.95,
-          dashArray: "4, 4",
-          lineCap: "round",
+          dashArray: "10, 8",
+          lineCap: "butt",
           lineJoin: "round",
         }).addTo(mapRef.current);
-        routeLineRef.current = [baseLine, dashLine];
+        routeLineRef.current = [dashLine];
       }
 
       if (waypoints.length) {
-        mapRef.current.fitBounds(L.latLngBounds(waypoints), { padding: [50, 50], animate: false });
+        mapRef.current.fitBounds(L.latLngBounds(waypoints), { padding: [78, 78], animate: false });
+        const scale = mapRef.current.getContainer().querySelector(".leaflet-control-scale");
+        const host = document.querySelector(".route-map-scale");
+        if (scale && host && scale.parentElement !== host) host.appendChild(scale);
       }
     } catch {
       // Keep the route page usable when the map cannot draw.
@@ -258,56 +260,63 @@ const RouteMap = ({ spots, routeTitle }: RouteMapProps) => {
   }, [spots, userLocation, lang, t]);
 
   return (
-    <div
-      className={cn("vintage-map leather-frame relative overflow-hidden", isFullscreen && "fixed inset-2 z-50 sm:inset-4")}
-    >
-      {isMapLoading && <MapLoadingSpinner message={t("map.loadingRoute")} />}
-
-      <div
-        ref={mapContainerRef}
-        className={cn("w-full", isFullscreen ? "h-full" : "h-[320px] sm:h-[420px] md:h-[520px]")}
-        style={{ background: "#EFE3CC" }}
-        role="group"
-        aria-label={routeTitle}
-      />
-
+    <div>
       {!moveEnabled && (
-        <button
-          type="button"
-          className="btn-ember absolute left-3 top-3 z-[400]"
-          onClick={() => setMoveEnabled(true)}
-        >
-          {t("map.tapToMove")}
-        </button>
+        <p className="route-map-note">{t("map.tapToMove")}</p>
       )}
+      <div
+        className={cn("vintage-map relative overflow-hidden", isFullscreen && "fixed inset-2 z-50 sm:inset-4")}
+      >
+        {isMapLoading && <MapLoadingSpinner message={t("map.loadingRoute")} />}
 
-      <div className="absolute right-3 top-3 z-[400] flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={getUserLocation}
-          disabled={isLocating}
-          aria-label={locationButtonLabel}
-          className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-[#8C6A3A] bg-[#EFE3CC] px-3 text-sm text-[#2A1F17]"
-        >
-          {isLocating ? <Loader2 size={16} className="animate-spin" /> : locationStatus === "success" ? <Navigation size={16} /> : <Compass size={16} />}
-          <span className="hidden font-medium sm:inline">
-            {isLocating ? t("map.locating") : locationStatus === "success" ? t("map.located") : t("map.useLocation")}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-[#8C6A3A] bg-[#EFE3CC] text-[#2A1F17]"
-        >
-          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-        </button>
-      </div>
+        <p className="route-map-cartouche">{routeTitle}</p>
 
-      <div className="pointer-events-none absolute bottom-10 right-3 z-[400] opacity-80" aria-hidden="true">
-        <CompassRose size={56} />
+        <div
+          ref={mapContainerRef}
+          className={cn("w-full", isFullscreen ? "h-full" : "h-[320px] sm:h-[420px] md:h-[520px]")}
+          style={{ background: "#EFE3CC" }}
+          role="group"
+          aria-label={routeTitle}
+        />
+
+        {!moveEnabled && (
+          <button
+            type="button"
+            className="absolute inset-0 z-[390] cursor-pointer bg-transparent"
+            aria-label={t("map.tapToMove")}
+            onClick={() => setMoveEnabled(true)}
+          />
+        )}
+
+        <div className="absolute right-4 top-16 z-[400] flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={getUserLocation}
+            disabled={isLocating}
+            aria-label={locationButtonLabel}
+            className="inline-flex min-h-12 items-center gap-2 border border-[#3B2416] bg-[#F6E7C4] px-3 text-sm text-[#2A1F17]"
+          >
+            {isLocating ? <Loader2 size={16} className="animate-spin" /> : locationStatus === "success" ? <Navigation size={16} /> : <Compass size={16} />}
+            <span className="hidden font-medium sm:inline">
+              {isLocating ? t("map.locating") : locationStatus === "success" ? t("map.located") : t("map.useLocation")}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
+            className="inline-flex h-12 w-12 items-center justify-center border border-[#3B2416] bg-[#F6E7C4] text-[#2A1F17]"
+          >
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </button>
+        </div>
+
+        <div className="map-compass-leaflet opacity-90" aria-hidden="true">
+          <CompassRose size={72} />
+        </div>
+        <div className="physical-map__folds" aria-hidden="true" />
       </div>
-      <div className="physical-map__folds" aria-hidden="true" />
+      <p className="route-map-scale" aria-hidden="true" />
     </div>
   );
 };

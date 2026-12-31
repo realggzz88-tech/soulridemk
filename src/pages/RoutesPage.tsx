@@ -114,8 +114,9 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
           />
         )}
 
-        <div className={mapOn ? "lg:grid lg:grid-cols-12 lg:gap-6" : ""}>
-          <div className={mapOn ? "lg:col-span-7" : ""}>
+        <div>
+          {mapOn && !showError && <RouteMapPanel className="mx-auto mt-6 max-w-[820px]" />}
+          <div>
             {showLoading && <RouteSkeletons label={t("routes.loading")} />}
             {showError && (
               <StatusBlock
@@ -178,7 +179,7 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               </StatusBlock>
             )}
             {!showLoading && !showError && visible.length > 0 && (
-              <ul className={`grid grid-cols-1 gap-4 py-4 sm:grid-cols-2 md:gap-6 md:py-6 ${mapOn ? "xl:grid-cols-2" : "lg:grid-cols-3"} motion-safe:animate-fade-in`}>
+              <ul className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-2 md:gap-6 md:py-6 lg:grid-cols-3 motion-safe:animate-fade-in">
                 {visible.map((item, index) => (
                   <li key={item.id}>
                     <RouteCard item={item} priority={index === 0} reuseBootPhoto={index === 0 && holdHero} forceFail={preview === "imgfail" && (index === 1 || index === 4)} />
@@ -187,7 +188,6 @@ const RoutesPage = ({ loadRouteList = loadDefault }: RoutesPageProps) => {
               </ul>
             )}
           </div>
-          {mapOn && !showError && <RouteMapPanel className="mt-6 hidden lg:col-span-5 lg:mt-6 lg:block" />}
         </div>
       </div>
     </div>

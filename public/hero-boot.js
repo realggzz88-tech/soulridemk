@@ -35,6 +35,35 @@
     document.head.appendChild(link);
   }
 
+  var passportBoot = document.getElementById("boot-passport");
+  if (path === "profile" && passportBoot && lang === "en") {
+    var bootTitle = passportBoot.querySelector(".passport-title");
+    var bootNote = passportBoot.querySelector(".vintage-note");
+    if (bootTitle) bootTitle.textContent = "RIDER PASSPORT";
+    if (bootNote) bootNote.textContent = "Your journey. Your stamps.";
+    var bootStamps = passportBoot.querySelectorAll(".ink-stamp");
+    var bootNames = passportBoot.querySelectorAll(".ink-stamp span");
+    var enPlaces = ["Ohrid", "Mavrovo", "Matka", "Pelister", "Kokino"];
+    ["OHRID", "MAVROVO", "MATKA", "PELISTER", "KOKINO"].forEach(function (name, index) {
+      if (bootNames[index]) bootNames[index].textContent = name;
+      if (bootStamps[index]) bootStamps[index].setAttribute("aria-label", enPlaces[index] + ", not stamped yet");
+    });
+    var count = passportBoot.querySelector(".leather-wallet__count");
+    if (count) count.textContent = "0 of 5 stamps";
+    var earn = document.getElementById("boot-passport-earn");
+    var signin = document.getElementById("boot-passport-signin");
+    if (earn) earn.textContent = "A stamp is earned when you check in at a place.";
+    if (signin) signin.textContent = "Sign in";
+    var ride = document.getElementById("boot-passport-ride");
+    var checkin = document.getElementById("boot-passport-checkin");
+    var stampStep = document.getElementById("boot-passport-stamp");
+    if (ride) ride.textContent = "Ride";
+    if (checkin) checkin.textContent = "Check in at the place";
+    if (stampStep) stampStep.textContent = "Get the stamp";
+  } else if (passportBoot && path !== "profile") {
+    passportBoot.remove();
+  }
+
   var signupBoot = document.getElementById("boot-signup");
   if (path === "signup" && signupBoot) {
     var signupHeading = signupBoot.querySelector("h1");

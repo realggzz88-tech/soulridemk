@@ -31,6 +31,7 @@ export const ui = {
     alt: { mk: "", en: "" },
     line1: { mk: "Возење што", en: "Rides you" },
     line2: { mk: "се памети", en: "remember" },
+    lead: { mk: "Карта на патиштата", en: "Map of the roads" },
     tagline: {
       mk: "„Патот ги памети оние што возат со срце“",
       en: "“The road remembers those who ride with heart”",
@@ -207,8 +208,8 @@ export const ui = {
     passportTitle: { mk: "Твојот винтиџ пасош", en: "Your vintage rider passport" },
     passportStamp: { mk: "Вклучено со секоја сметка", en: "Included with every account" },
     passportBody: {
-      mk: "Секоја SoulRide сметка доаѓа со винтиџ пасош од кожа. Пријави се на местата што ги возиш и собирај печати со мастило: Охрид, Маврово, Матка, Пелистер, Кокино. Собери доволно места во еден регион и добиваш регионален беџ.",
-      en: "Every SoulRide account comes with a vintage leather passport. Check in at the places you ride and collect ink stamps: Ohrid, Mavrovo, Matka, Pelister, Kokino. Stamp enough places in one region to earn a region badge.",
+      mk: "Секоја сметка го носи пасошот на возачот. Отвори го на профилот.",
+      en: "Every account carries the rider passport. Open it on your profile.",
     },
     claimPassport: { mk: "Земи го својот пасош", en: "Claim your passport" },
     communitiesTitle: { mk: "Заедници", en: "Communities" },
@@ -226,7 +227,7 @@ export const ui = {
     builderStart: { mk: "Започни", en: "Start" },
     viewRoute: { mk: "Види ја рутата", en: "View route" },
     nearbySight: { mk: "Поглед на рутата", en: "Sight on the route" },
-    seasonTitle: { mk: "3 тури во сезона", en: "3 tours in season" },
+    seasonTitle: { mk: "Тури во сезона", en: "Tours in season" },
     seasonBody: { mk: "Рути што сега се во вистинско време.", en: "Routes that are at their best right now." },
     seasonWinter: {
       mk: "Зимски месеци: само {{n}} тури се во сезона. Другите доаѓаат наскоро.",
@@ -259,6 +260,16 @@ export const ui = {
       mk: "Секоја сметка добива винтиџ пасош на возач. Собирај печати од местата што ги возиш.",
       en: "Every account gets a vintage rider passport. Collect stamps from the places you ride.",
     },
+    preview: { mk: "Пример", en: "Preview" },
+    unstamped: { mk: "сè уште нема печат", en: "not stamped yet" },
+    count: { mk: "{{n}} од 5 печати", en: "{{n}} of 5 stamps" },
+    earn: {
+      mk: "Печатот се добива кога ќе се пријавиш на место.",
+      en: "A stamp is earned when you check in at a place.",
+    },
+    howRide: { mk: "Вози", en: "Ride" },
+    howCheckin: { mk: "Пријави се на место", en: "Check in at the place" },
+    howStamp: { mk: "Добиј го печатот", en: "Get the stamp" },
   },
   rooms: {
     motorbike: { mk: "Мотоциклисти", en: "Motorbike Riders" },

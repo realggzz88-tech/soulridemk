@@ -1,7 +1,8 @@
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { PassportBook } from "@/features/vintage/PassportBook";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { usePhotoUpload } from "@/hooks/use-photo-upload";
@@ -45,7 +46,6 @@ const ProfilePage = () => {
   const t = usePhrase();
   const { lang } = useLang();
   const { user, profile, loading } = useAuth();
-  const navigate = useNavigate();
   const [extendedProfile, setExtendedProfile] = useState<ExtendedProfile | null>(null);
   const [userRoutes, setUserRoutes] = useState<UserRoute[]>([]);
   const [loadingRoutes, setLoadingRoutes] = useState(true);
@@ -97,11 +97,6 @@ const ProfilePage = () => {
     },
   });
 
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate("/login");
-    }
-  }, [user, loading, navigate]);
 
   useEffect(() => {
     if (user) {
@@ -314,6 +309,15 @@ const ProfilePage = () => {
     <Seo title={seoLine(lang, profileSeo.title)} description={seoLine(lang, profileSeo.description)} path={profileSeo.path} noindex />
   );
 
+  const [bootPassport, setBootPassport] = useState(
+    () => typeof document !== "undefined" && Boolean(document.getElementById("boot-passport")),
+  );
+
+  useLayoutEffect(() => {
+    document.getElementById("boot-passport")?.remove();
+    setBootPassport(false);
+  }, [user]);
+
   if (loading) {
     return (
       <div className="min-h-screen pt-20 flex items-center justify-center">
@@ -324,7 +328,50 @@ const ProfilePage = () => {
   }
 
   if (!user || !profile) {
-    return pageSeo;
+    return (
+      <div className="vintage-page passport-page pb-24 md:pb-12">
+        {pageSeo}
+        {bootPassport ? null : (
+          <>
+            <section id="passport" className="passport-home mx-auto">
+              <PassportBook />
+              <div className="passport-home__copy">
+                <p className="vintage-body" style={{ color: "hsl(var(--parchment-text))" }}>
+                  {t("passport.earn")}
+                </p>
+                <Link to="/login" className="btn-ember mt-5">
+                  {t("nav.signIn")}
+                </Link>
+              </div>
+            </section>
+            <ol className="passport-steps">
+              <li>
+                <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M4 26 C10 18, 16 28, 22 20 C26 14, 30 18, 32 16" />
+                  <path d="M6 30 H30" />
+                </svg>
+                <span>{t("passport.howRide")}</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M18 32 C18 32, 8 22, 8 15 A10 10 0 1 1 28 15 C28 22, 18 32, 18 32 Z" />
+                  <circle cx="18" cy="15" r="3.2" />
+                </svg>
+                <span>{t("passport.howCheckin")}</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="18" cy="18" r="11" />
+                  <circle cx="18" cy="18" r="7" />
+                  <path d="M13 18 H23" />
+                </svg>
+                <span>{t("passport.howStamp")}</span>
+              </li>
+            </ol>
+          </>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -334,6 +381,9 @@ const ProfilePage = () => {
     >
       {pageSeo}
       <div className="max-w-4xl mx-auto space-y-8">
+        <section id="passport" className="passport-home mx-auto">
+          <PassportBook ownerName={profile.username} />
+        </section>
         {/* {t("profile.title")} Header with Photos - Vintage Journal Style */}
         <div 
           className="relative rounded-xl overflow-hidden p-8"

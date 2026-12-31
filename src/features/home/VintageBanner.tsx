@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
 import { routes } from "@/data/routes";
 import { spots } from "@/data/spots";
 
@@ -12,8 +11,7 @@ import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/Physical
 export function VintageBanner() {
   const t = usePhrase();
   const { lang } = useLang();
-  const { user } = useAuth();
-  const passportTo = user ? "/profile#passport" : "/signup";
+  const passportTo = "/profile#passport";
   const sectionRef = useRef<HTMLElement>(null);
   const [bootTitle] = useState(() => typeof document !== "undefined" && Boolean(document.getElementById("hero-title")));
 
@@ -29,17 +27,17 @@ export function VintageBanner() {
     boot?.remove();
   }, [t]);
 
-  const stopIds = [...new Set(routes.flatMap((route) => route.spotIds))];
-  const pins: MapPin[] = stopIds.flatMap((id) => {
+  const pins: MapPin[] = routes.flatMap((route) => {
+    const id = route.spotIds[route.spotIds.length - 1];
     const spot = spots.find((item) => item.id === id);
     if (!spot) return [];
     return [
       {
-        id,
+        id: route.id,
         lat: spot.coordinates.lat,
         lng: spot.coordinates.lng,
         label: spotText(spot.id, lang, spot).title,
-        href: `/spots/${spot.id}`,
+        href: `/routes/${route.id}`,
       },
     ];
   });
@@ -52,9 +50,9 @@ export function VintageBanner() {
   }));
 
   return (
-    <section ref={sectionRef} className="vintage-section leather grain home-vintage" aria-labelledby="hero-title">
-      <div className="mx-auto grid max-w-content items-center gap-6 xl:grid-cols-12 xl:gap-8">
-        <div className="xl:col-span-5">
+    <section ref={sectionRef} className="vintage-section vintage-section--hero leather grain home-vintage" aria-labelledby="hero-title">
+      <div className="hero-banner mx-auto grid max-w-content items-center gap-4 xl:grid-cols-12 xl:gap-x-8 xl:gap-y-4">
+        <div className="hero-banner__copy xl:col-span-5">
           <div data-hero-title="">
             {bootTitle ? null : (
               <h1 id="hero-title" className="vintage-h1">
@@ -62,12 +60,9 @@ export function VintageBanner() {
               </h1>
             )}
           </div>
+          <p className="vintage-note mt-3">{t("hero.lead")}</p>
         </div>
-        <div className="leather-frame grain xl:col-span-7 xl:row-span-2">
-          <span className="rivet left-2 top-2" aria-hidden="true" />
-          <span className="rivet right-2 top-2" aria-hidden="true" />
-          <span className="rivet bottom-2 left-2" aria-hidden="true" />
-          <span className="rivet bottom-2 right-2" aria-hidden="true" />
+        <div className="map-table xl:col-span-7 xl:row-span-2">
           <PhysicalMap
             pins={pins}
             twine={twine}
@@ -77,7 +72,7 @@ export function VintageBanner() {
             places={pins.map((pin) => ({ id: pin.id, href: pin.href, label: pin.label }))}
           />
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row xl:col-span-5">
+        <div className="hero-banner__actions flex flex-col gap-3 sm:flex-row xl:col-span-5">
           <Link to="/routes" className="btn-ember w-full sm:w-auto">
             {t("hero.cta")}
           </Link>

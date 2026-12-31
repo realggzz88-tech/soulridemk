@@ -1,6 +1,7 @@
-import { bundledRoute, staticContentRoutes, staticContentSpots } from "@/lib/content/static";
+import { spots } from "@/data/spots";
+import { bundledRoute, staticContentRoutes } from "@/lib/content/static";
 import { useLang } from "@/features/shell/lang";
-import { routeText } from "@/lib/place-copy";
+import { routeText, spotText } from "@/lib/place-copy";
 import { usePhrase } from "@/locales/phrase";
 import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/PhysicalMap";
 
@@ -14,19 +15,18 @@ export function RouteMapPanel({
   const t = usePhrase();
   const { lang } = useLang();
   const routes = staticContentRoutes();
-  const spots = staticContentSpots();
 
   const pins: MapPin[] = routes.flatMap((route) => {
-    const startSlug = route.stops[0]?.spotSlug;
-    const start = spots.find((spot) => spot.slug === startSlug);
-    if (!start) return [];
     const title = routeText(route.slug, lang, bundledRoute(route)).title;
+    const end = route.stops[route.stops.length - 1];
+    const spot = spots.find((item) => item.id === end?.spotSlug);
+    if (!spot) return [];
     return [
       {
         id: route.slug,
-        lat: start.lat,
-        lng: start.lng,
-        label: title,
+        lat: spot.coordinates.lat,
+        lng: spot.coordinates.lng,
+        label: spotText(spot.id, lang, spot).title,
         href: `/routes/${route.slug}`,
         selected: selectedId === route.slug,
         brass: true,
@@ -37,8 +37,8 @@ export function RouteMapPanel({
   const twine: MapTwine[] = routes.map((route) => ({
     id: route.slug,
     points: route.stops.flatMap((stop) => {
-      const spot = spots.find((item) => item.slug === stop.spotSlug);
-      return spot ? [{ lat: spot.lat, lng: spot.lng }] : [];
+      const spot = spots.find((item) => item.id === stop.spotSlug);
+      return spot ? [{ lat: spot.coordinates.lat, lng: spot.coordinates.lng }] : [];
     }),
   }));
 

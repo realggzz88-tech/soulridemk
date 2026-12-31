@@ -93,15 +93,14 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
               alt={photo.title}
               variant="hero"
               priority={index === 0}
-              imgStyle={{ filter: "brightness(0.5) contrast(1.1) saturate(0.9)" }}
+              imgStyle={{ filter: "brightness(0.72) contrast(1.05) saturate(0.9)" }}
             />
           )}
         </div>
       ))}
 
-      {/* Dark Gradient Overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(220_25%_6%/0.7)] via-transparent to-[hsl(220_20%_8%/0.9)] pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent pointer-events-none" />
+      {/* Dark scrim so caption text stays readable on bright slides */}
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(18_12_8/0.92)_0%,rgb(18_12_8/0.72)_38%,rgb(18_12_8/0.28)_68%,rgb(18_12_8/0.18)_100%)]" />
       
       {/* Vignette */}
       <div 
@@ -112,13 +111,13 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
       />
 
       {/* Content Overlay */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center z-10 px-4">
+      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center justify-end bg-[linear-gradient(to_top,rgb(8_5_4/0.96),rgb(8_5_4/0.88)_62%,rgb(8_5_4/0.2)_100%)] px-4 pb-16 pt-28">
         {/* {t("profile.routeTitle")} */}
         <p 
           className="text-xs md:text-sm uppercase tracking-[0.3em] mb-3"
           style={{ 
-            color: 'hsl(160 35% 50%)',
-            textShadow: '0 0 20px hsl(160 40% 35% / 0.4)'
+            color: "#F6E7C4",
+            textShadow: "0 1px 2px rgb(0 0 0 / 0.8)"
           }}
         >
           {routeTitle}
@@ -131,8 +130,8 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
             isTransitioning ? "opacity-0 translate-y-3" : "opacity-100 translate-y-0"
           )}
           style={{ 
-            color: 'hsl(40 20% 92%)',
-            textShadow: '0 0 30px hsl(32 50% 40% / 0.3), 0 4px 20px hsl(0 0% 0% / 0.5)'
+            color: "#F8F1DE",
+            textShadow: "0 1px 2px rgb(0 0 0 / 0.85)"
           }}
         >
           {currentPhoto.caption}
@@ -145,8 +144,8 @@ const RoutePhotoSlider = ({ photos, routeTitle }: RoutePhotoSliderProps) => {
             isTransitioning ? "opacity-0 translate-y-3" : "opacity-100 translate-y-0"
           )}
           style={{ 
-            color: 'hsl(32 45% 60%)',
-            textShadow: '0 2px 10px hsl(0 0% 0% / 0.4)'
+            color: "#F6E7C4",
+            textShadow: "0 1px 2px rgb(0 0 0 / 0.85)"
           }}
         >
           — {currentPhoto.title}
