@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
 import { routes } from "@/data/routes";
 import { spots } from "@/data/spots";
 
@@ -12,8 +11,7 @@ import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/Physical
 export function VintageBanner() {
   const t = usePhrase();
   const { lang } = useLang();
-  const { user } = useAuth();
-  const passportTo = user ? "/profile#passport" : "/signup";
+  const passportTo = "/profile#passport";
   const sectionRef = useRef<HTMLElement>(null);
   const [bootTitle] = useState(() => typeof document !== "undefined" && Boolean(document.getElementById("hero-title")));
 

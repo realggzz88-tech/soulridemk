@@ -9,7 +9,6 @@ import { PhysicalMap, type MapPin, type MapTwine } from "@/features/map/Physical
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { PassportBook } from "@/features/vintage/PassportBook";
-import { CompassDivider } from "@/features/vintage/CompassRose";
 import { CompassRose } from "@/features/vintage/CompassRose";
 import { Stamp } from "@/features/vintage/Stamp";
 import JourneyPlanner from "@/components/JourneyPlanner";
@@ -110,31 +109,24 @@ export function HomeSections() {
 
   return (
     <div className="home-vintage">
-      <CompassDivider />
-
       <section className="vintage-section" aria-labelledby="passport-heading">
-        <div className="mx-auto grid max-w-content items-center gap-8 lg:grid-cols-12">
-          <div className="flex justify-center lg:col-span-5">
+        <div className="mx-auto flex max-w-content flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <div className="passport-teaser" aria-hidden="true">
             <PassportBook />
           </div>
-          <div className="lg:col-span-7">
+          <div>
             <h2 id="passport-heading" className="vintage-h2">
               {t("home.passportTitle")}
             </h2>
-            <div className="mt-4">
-              <Stamp hidden>{t("home.passportStamp")}</Stamp>
-            </div>
-            <p className="vintage-body mt-4 max-w-xl" style={{ color: "hsl(var(--parchment-text))" }}>
+            <p className="vintage-body mt-3 max-w-xl" style={{ color: "hsl(var(--parchment-text))" }}>
               {t("home.passportBody")}
             </p>
-            <Link to={user ? "/profile#passport" : "/signup"} className="btn-ember mt-6">
-              {user ? t("hero.passport") : t("home.claimPassport")}
+            <Link to="/profile#passport" className="btn-ember mt-5">
+              {t("hero.passport")}
             </Link>
           </div>
         </div>
       </section>
-
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="communities-heading">
         <div className="mx-auto max-w-content">
@@ -171,8 +163,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
-
       <section className="vintage-section" id="builder" aria-labelledby="builder-heading">
         <div className="mx-auto max-w-content">
           <h2 id="builder-heading" className="vintage-h2">
@@ -207,7 +197,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="season-heading">
         <div className="mx-auto max-w-content">
@@ -235,7 +224,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="recommended-heading">
         <div className="mx-auto max-w-content">
@@ -256,7 +244,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section" aria-labelledby="combos-heading">
         <div className="mx-auto max-w-content">
@@ -304,7 +291,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <CompassDivider />
 
       <section className="vintage-section leather grain finale-stitch relative overflow-hidden" aria-labelledby="finale-heading">
         <div className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 opacity-40 xl:block" aria-hidden="true">

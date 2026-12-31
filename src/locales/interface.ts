@@ -207,8 +207,8 @@ export const ui = {
     passportTitle: { mk: "Твојот винтиџ пасош", en: "Your vintage rider passport" },
     passportStamp: { mk: "Вклучено со секоја сметка", en: "Included with every account" },
     passportBody: {
-      mk: "Секоја SoulRide сметка доаѓа со винтиџ пасош од кожа. Пријави се на местата што ги возиш и собирај печати со мастило: Охрид, Маврово, Матка, Пелистер, Кокино. Собери доволно места во еден регион и добиваш регионален беџ.",
-      en: "Every SoulRide account comes with a vintage leather passport. Check in at the places you ride and collect ink stamps: Ohrid, Mavrovo, Matka, Pelister, Kokino. Stamp enough places in one region to earn a region badge.",
+      mk: "Секоја сметка го носи пасошот на возачот. Отвори го на профилот.",
+      en: "Every account carries the rider passport. Open it on your profile.",
     },
     claimPassport: { mk: "Земи го својот пасош", en: "Claim your passport" },
     communitiesTitle: { mk: "Заедници", en: "Communities" },

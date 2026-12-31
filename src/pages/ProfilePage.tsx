@@ -1,7 +1,8 @@
 import { fill } from "@/locales/interface";
 import { usePhrase } from "@/locales/phrase";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { PassportBook } from "@/features/vintage/PassportBook";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { usePhotoUpload } from "@/hooks/use-photo-upload";
@@ -45,7 +46,6 @@ const ProfilePage = () => {
   const t = usePhrase();
   const { lang } = useLang();
   const { user, profile, loading } = useAuth();
-  const navigate = useNavigate();
   const [extendedProfile, setExtendedProfile] = useState<ExtendedProfile | null>(null);
   const [userRoutes, setUserRoutes] = useState<UserRoute[]>([]);
   const [loadingRoutes, setLoadingRoutes] = useState(true);
@@ -97,11 +97,6 @@ const ProfilePage = () => {
     },
   });
 
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate("/login");
-    }
-  }, [user, loading, navigate]);
 
   useEffect(() => {
     if (user) {
@@ -324,7 +319,17 @@ const ProfilePage = () => {
   }
 
   if (!user || !profile) {
-    return pageSeo;
+    return (
+      <div className="vintage-page min-h-screen px-4 pb-16 pt-24">
+        {pageSeo}
+        <section id="passport" className="mx-auto flex max-w-xl flex-col items-center gap-6">
+          <PassportBook />
+          <Link to="/login" className="btn-ember">
+            {t("nav.signIn")}
+          </Link>
+        </section>
+      </div>
+    );
   }
 
   return (
@@ -334,6 +339,9 @@ const ProfilePage = () => {
     >
       {pageSeo}
       <div className="max-w-4xl mx-auto space-y-8">
+        <section id="passport" className="flex justify-center">
+          <PassportBook />
+        </section>
         {/* {t("profile.title")} Header with Photos - Vintage Journal Style */}
         <div 
           className="relative rounded-xl overflow-hidden p-8"

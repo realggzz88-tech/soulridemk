@@ -62,12 +62,6 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            <Link to="/chat" className="inline-flex min-h-12 items-center rounded-lg px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground">
-              {t("nav.community")}
-            </Link>
-            <Link to="/about" className="inline-flex min-h-12 items-center rounded-lg px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground">
-              {t("nav.about")}
-            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <LangSwitch lang={lang} setLang={setLang} label={t("nav.language")} />
